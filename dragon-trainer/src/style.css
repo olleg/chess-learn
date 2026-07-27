@@ -24,11 +24,36 @@ h1 {
   text-align: center;
 }
 
+/* Two lines' worth of height is reserved so a longer side-line announcement
+   wrapping never pushes the board down mid-move. */
 #status-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   text-align: center;
   margin-bottom: 8px;
-  min-height: 1.5rem;
+  min-height: 2.7rem;
   font-size: 1rem;
+}
+
+#status-text {
+  padding: 5px 14px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+}
+
+#status-bar.side-line #status-text {
+  background: #fdf1d8;
+  border-color: #e0a94a;
+  color: #8a5600;
+  font-weight: 600;
+}
+
+#status-bar.returning #status-text {
+  background: #e4f3e4;
+  border-color: #79b979;
+  color: #23682c;
+  font-weight: 600;
 }
 
 #note-bar {
@@ -43,11 +68,66 @@ h1 {
   border-radius: 4px;
 }
 
+#alts-bar {
+  text-align: center;
+  margin-top: 4px;
+  padding: 4px 12px;
+  font-size: 0.85rem;
+  color: #777;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+#alts-bar .alt-line {
+  display: block;
+  width: 100%;
+  margin: 4px 0;
+  padding: 6px 10px;
+  background: #f5f5f5;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  text-align: center;
+}
+
+#alts-bar .alt-line:hover {
+  background: #ebebeb;
+}
+
+#alts-bar .alt-line.active {
+  background: #e3eeff;
+  border-color: #6aa4ff;
+  color: #1d4fb8;
+}
+
+#alts-bar .alt-label {
+  font-family: system-ui, -apple-system, sans-serif;
+  font-style: italic;
+  color: #8a7a4a;
+}
+
+/* Marks a side line that has sub-variations of its own — step into it and they
+   appear here as you reach the branching move. */
+#alts-bar .alt-more {
+  margin-left: 6px;
+  color: #6aa4ff;
+  font-weight: 700;
+}
+
 #board-wrap {
   width: min(calc(100vw - 32px), 560px);
   aspect-ratio: 1 / 1;
   margin: 0 auto;
   position: relative;
+}
+
+/* `outline` draws outside the box without taking layout space, so the board
+   never moves when a side line starts. 9px total reach fits the 16px body
+   padding even when the board is at full viewport width. */
+#board-wrap.side-line {
+  outline: 4px dashed #e0a94a;
+  outline-offset: 5px;
 }
 
 #board {

@@ -1,0 +1,149 @@
+{
+  "id": "dragon-kb1",
+  "title": "Sicilian Dragon",
+  "subtitle": "11.Kb1 Main Line — Play as Black",
+  "playerColor": "black",
+  "moves": [
+    {"moveIndex":0,"player":"white","from":"e2","to":"e4","san":"e4"},
+    {"moveIndex":1,"player":"black","from":"c7","to":"c5","san":"c5"},
+    {"moveIndex":2,"player":"white","from":"g1","to":"f3","san":"Nf3"},
+    {"moveIndex":3,"player":"black","from":"d7","to":"d6","san":"d6"},
+    {"moveIndex":4,"player":"white","from":"d2","to":"d4","san":"d4"},
+    {"moveIndex":5,"player":"black","from":"c5","to":"d4","san":"cxd4"},
+    {"moveIndex":6,"player":"white","from":"f3","to":"d4","san":"Nxd4"},
+    {"moveIndex":7,"player":"black","from":"g8","to":"f6","san":"Nf6"},
+    {"moveIndex":8,"player":"white","from":"b1","to":"c3","san":"Nc3"},
+    {"moveIndex":9,"player":"black","from":"g7","to":"g6","san":"g6"},
+    {"moveIndex":10,"player":"white","from":"c1","to":"e3","san":"Be3"},
+    {"moveIndex":11,"player":"black","from":"f8","to":"g7","san":"Bg7"},
+    {"moveIndex":12,"player":"white","from":"f2","to":"f3","san":"f3"},
+    {"moveIndex":13,"player":"black","from":"e8","to":"g8","san":"O-O"},
+    {"moveIndex":14,"player":"white","from":"f1","to":"c4","san":"Bc4"},
+    {"moveIndex":15,"player":"black","from":"b8","to":"c6","san":"Nc6"},
+    {"moveIndex":16,"player":"white","from":"d1","to":"d2","san":"Qd2"},
+    {"moveIndex":17,"player":"black","from":"c8","to":"d7","san":"Bd7"},
+    {"moveIndex":18,"player":"white","from":"e1","to":"c1","san":"O-O-O"},
+    {"moveIndex":19,"player":"black","from":"c6","to":"e5","san":"Ne5","note":"Порядок ходов изменён: сначала Ne5 (как в линии 13.h5), позиция та же."},
+    {"moveIndex":20,"player":"white","from":"c1","to":"b1","san":"Kb1","note":"Самое сильное продолжение!"},
+    {"moveIndex":21,"player":"black","from":"d8","to":"a5","san":"Qa5"},
+    {"moveIndex":22,"player":"white","from":"c4","to":"b3","san":"Bb3"},
+    {"moveIndex":23,"player":"black","from":"f8","to":"c8","san":"Rfc8"},
+    {"moveIndex":24,"player":"white","from":"h2","to":"h4","san":"h4","alternatives":[
+      {"drill":true,"moves":[
+        {"player":"white","from":"g2","to":"g4","san":"g4"},
+        {"player":"black","from":"b7","to":"b5","san":"b5"}
+      ]}
+    ]},
+    {"moveIndex":25,"player":"black","from":"e5","to":"c4","san":"Nc4"},
+    {"moveIndex":26,"player":"white","from":"b3","to":"c4","san":"Bxc4"},
+    {"moveIndex":27,"player":"black","from":"c8","to":"c4","san":"Rxc4"},
+    {"moveIndex":28,"player":"white","from":"d4","to":"b3","san":"Nb3"},
+    {"moveIndex":29,"player":"black","from":"a5","to":"c7","san":"Qc7"},
+    {"moveIndex":30,"player":"white","from":"e3","to":"d4","san":"Bd4","alternatives":[
+      {"label":"Очень сильное продолжение","drill":true,"moves":[
+        {"player":"white","from":"g2","to":"g4","san":"g4"},
+        {"player":"black","from":"a8","to":"c8","san":"Rc8"},
+        {"player":"white","from":"e4","to":"e5","san":"e5","glyph":"↑","alternatives":[
+          {"moves":[
+            {"player":"white","from":"h4","to":"h5","san":"h5","glyph":"?"},
+            {"player":"black","from":"d7","to":"g4","san":"Bxg4"},
+            {"player":"white","from":"f3","to":"g4","san":"fxg4"},
+            {"player":"black","from":"f6","to":"e4","san":"Nxe4"},
+            {"player":"white","from":"d2","to":"d3","san":"Qd3","alternatives":[
+              {"moves":[
+                {"player":"white","from":"c3","to":"e4","san":"Nxe4"},
+                {"player":"black","from":"c4","to":"c2","san":"Rxc2"},
+                {"player":"white","from":"d1","to":"c1","san":"Rc1"},
+                {"player":"black","from":"c2","to":"d2","san":"Rxd2","glyph":"↓"}
+              ]}
+            ]},
+            {"player":"black","from":"e4","to":"c3","san":"Nxc3+"},
+            {"player":"white","from":"b2","to":"c3","san":"bxc3"},
+            {"player":"black","from":"c4","to":"c3","san":"Rxc3","glyph":"↓"}
+          ]}
+        ]}
+      ]},
+      {"label":"стандартная жертва, примерно равная игра","drill":true,"moves":[
+        {"player":"white","from":"h4","to":"h5","san":"h5"},
+        {"player":"black","from":"c4","to":"c3","san":"Rxc3"},
+        {"player":"white","from":"b2","to":"c3","san":"bxc3"},
+        {"player":"black","from":"f6","to":"h5","san":"Nxh5"}
+      ]}
+    ]},
+    {"moveIndex":31,"player":"black","from":"d7","to":"e6","san":"Be6"},
+    {"moveIndex":32,"player":"white","from":"h4","to":"h5","san":"h5"},
+    {"moveIndex":33,"player":"black","from":"a7","to":"a5","san":"a5"},
+    {"moveIndex":34,"player":"white","from":"h5","to":"g6","san":"hxg6","alternatives":[
+      {"label":"перестановка, смотри партию","drill":true,"moves":[
+        {"player":"white","from":"a2","to":"a4","san":"a4"},
+        {"player":"black","from":"c4","to":"b4","san":"Rb4"},
+        {"player":"white","from":"h5","to":"g6","san":"hxg6"},
+        {"player":"black","from":"h7","to":"g6","san":"hxg6"}
+      ]}
+    ]},
+    {"moveIndex":35,"player":"black","from":"h7","to":"g6","san":"hxg6"},
+    {"moveIndex":36,"player":"white","from":"a2","to":"a4","san":"a4"},
+    {"moveIndex":37,"player":"black","from":"c4","to":"b4","san":"Rb4"},
+    {"moveIndex":38,"player":"white","from":"h1","to":"h4","san":"Rh4"},
+    {"moveIndex":39,"player":"black","from":"b7","to":"b5","san":"b5"},
+    {"moveIndex":40,"player":"white","from":"c3","to":"b5","san":"Nxb5"},
+    {"moveIndex":41,"player":"black","from":"c7","to":"b7","san":"Qb7","note":"Теперь висит на a4."},
+    {"moveIndex":42,"player":"white","from":"b5","to":"c3","san":"Nc3"},
+    {"moveIndex":43,"player":"black","from":"a8","to":"b8","san":"Rb8"},
+    {"moveIndex":44,"player":"white","from":"d1","to":"h1","san":"Rdh1"},
+    {"moveIndex":45,"player":"black","from":"e6","to":"b3","san":"Bxb3"},
+    {"moveIndex":46,"player":"white","from":"c2","to":"b3","san":"cxb3"},
+    {"moveIndex":47,"player":"black","from":"b4","to":"d4","san":"Rxd4"},
+    {"moveIndex":48,"player":"white","from":"d2","to":"d4","san":"Qxd4"},
+    {"moveIndex":49,"player":"black","from":"b7","to":"b3","san":"Qxb3"},
+    {"moveIndex":50,"player":"white","from":"c3","to":"d1","san":"Nd1","alternatives":[
+      {"drill":true,"moves":[
+        {"player":"white","from":"c3","to":"b5","san":"Nb5"},
+        {"player":"black","from":"f6","to":"h5","san":"Nh5","glyph":"↑"},
+        {"player":"white","from":"d4","to":"d2","san":"Qd2","glyph":"?!"},
+        {"player":"black","from":"b3","to":"a4","san":"Qxa4"}
+      ]}
+    ]},
+    {"moveIndex":51,"player":"black","from":"b8","to":"b4","san":"Rb4","glyph":"?!","note":"Неточно! Сильнее 26…Nh5.","alternatives":[
+      {"label":"сильнее, с ничьей","drill":true,"moves":[
+        {"player":"black","from":"f6","to":"h5","san":"Nh5"},
+        {"player":"white","from":"d4","to":"d2","san":"Qd2"},
+        {"player":"black","from":"b8","to":"c8","san":"Rc8"},
+        {"player":"white","from":"h4","to":"g4","san":"Rg4"},
+        {"player":"black","from":"g7","to":"h6","san":"Bh6","alternatives":[
+          {"label":"на борьбу!","moves":[
+            {"player":"black","from":"c8","to":"c4","san":"Rc4"}
+          ]}
+        ]},
+        {"player":"white","from":"d2","to":"h6","san":"Qxh6"},
+        {"player":"black","from":"b3","to":"c2","san":"Qc2+"},
+        {"player":"white","from":"b1","to":"a2","san":"Ka2"},
+        {"player":"black","from":"c2","to":"a4","san":"Qxa4+"}
+      ]}
+    ]},
+    {"moveIndex":52,"player":"white","from":"d4","to":"c3","san":"Qc3"},
+    {"moveIndex":53,"player":"black","from":"b3","to":"a4","san":"Qxa4"},
+    {"moveIndex":54,"player":"white","from":"c3","to":"c8","san":"Qc8+"},
+    {"moveIndex":55,"player":"black","from":"a4","to":"e8","san":"Qe8"},
+    {"moveIndex":56,"player":"white","from":"c8","to":"e8","san":"Qxe8+"},
+    {"moveIndex":57,"player":"black","from":"f6","to":"e8","san":"Nxe8","note":"Главное получить закрытую позицию!"},
+    {"moveIndex":58,"player":"white","from":"g2","to":"g3","san":"g3"},
+    {"moveIndex":59,"player":"black","from":"g7","to":"e5","san":"Be5"},
+    {"moveIndex":60,"player":"white","from":"h4","to":"h2","san":"R4h2"},
+    {"moveIndex":61,"player":"black","from":"e8","to":"c7","san":"Nc7"},
+    {"moveIndex":62,"player":"white","from":"h2","to":"c2","san":"Rc2"},
+    {"moveIndex":63,"player":"black","from":"c7","to":"e6","san":"Ne6"},
+    {"moveIndex":64,"player":"white","from":"f3","to":"f4","san":"f4"},
+    {"moveIndex":65,"player":"black","from":"e5","to":"d4","san":"Bd4"},
+    {"moveIndex":66,"player":"white","from":"h1","to":"e1","san":"Re1"},
+    {"moveIndex":67,"player":"black","from":"e6","to":"c5","san":"Nc5"},
+    {"moveIndex":68,"player":"white","from":"e1","to":"e2","san":"Ree2"},
+    {"moveIndex":69,"player":"black","from":"e7","to":"e5","san":"e5"},
+    {"moveIndex":70,"player":"white","from":"c2","to":"d2","san":"Rcd2"},
+    {"moveIndex":71,"player":"black","from":"g8","to":"g7","san":"Kg7"},
+    {"moveIndex":72,"player":"white","from":"b1","to":"c2","san":"Kc2"},
+    {"moveIndex":73,"player":"black","from":"b4","to":"c4","san":"Rc4+"},
+    {"moveIndex":74,"player":"white","from":"c2","to":"b1","san":"Kb1"},
+    {"moveIndex":75,"player":"black","from":"c5","to":"b3","san":"Nb3","glyph":"!","note":"В партии здесь согласились на ничью. 38…Nb3 давало отличные шансы на победу!"}
+  ]
+}

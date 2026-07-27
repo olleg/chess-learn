@@ -26,30 +26,174 @@
     {"moveIndex":19,"player":"black","from":"d8","to":"a5","san":"Qa5"},
     {"moveIndex":20,"player":"white","from":"e1","to":"c1","san":"O-O-O"},
     {"moveIndex":21,"player":"black","from":"f8","to":"c8","san":"Rfc8"},
-    {"moveIndex":22,"player":"white","from":"g2","to":"g4","san":"g4","note":"Как только пешка g двинулась вперед, имеем право на ход b5!"},
+    {"moveIndex":22,"player":"white","from":"g2","to":"g4","san":"g4","note":"Как только пешка g двинулась вперёд, имеем право на ход b5!","alternatives":[
+      {"drill":true,"moves":[
+        {"player":"white","from":"h2","to":"h4","san":"h4"},
+        {"player":"black","from":"c6","to":"e5","san":"Ne5"},
+        {"player":"white","from":"g2","to":"g4","san":"g4"},
+        {"player":"black","from":"b7","to":"b5","san":"b5","note":"Брать нельзя, так как провисает пешка f3!"},
+        {"player":"white","from":"c3","to":"b5","san":"Ncxb5"},
+        {"player":"black","from":"a5","to":"d2","san":"Qxd2+"},
+        {"player":"white","from":"d1","to":"d2","san":"Rxd2"},
+        {"player":"black","from":"d7","to":"b5","san":"Bxb5"},
+        {"player":"white","from":"d4","to":"b5","san":"Nxb5"},
+        {"player":"black","from":"e5","to":"f3","san":"Nxf3"}
+      ]}
+    ]},
     {"moveIndex":23,"player":"black","from":"c6","to":"e5","san":"Ne5"},
     {"moveIndex":24,"player":"white","from":"c1","to":"b1","san":"Kb1"},
     {"moveIndex":25,"player":"black","from":"b7","to":"b5","san":"b5"},
-    {"moveIndex":26,"player":"white","from":"h2","to":"h4","san":"h4"},
+    {"moveIndex":26,"player":"white","from":"h2","to":"h4","san":"h4","alternatives":[
+      {"label":"На 14.g5 есть хороший промежуток","drill":true,"moves":[
+        {"player":"white","from":"g4","to":"g5","san":"g5"},
+        {"player":"black","from":"b5","to":"b4","san":"b4"}
+      ]}
+    ]},
     {"moveIndex":27,"player":"black","from":"b5","to":"b4","san":"b4"},
-    {"moveIndex":28,"player":"white","from":"c3","to":"d5","san":"Nd5"},
+    {"moveIndex":28,"player":"white","from":"c3","to":"d5","san":"Nd5","alternatives":[
+      {"drill":true,"moves":[
+        {"player":"white","from":"c3","to":"e2","san":"Nce2"},
+        {"player":"black","from":"e5","to":"c4","san":"Nc4"},
+        {"player":"white","from":"b3","to":"c4","san":"Bxc4"},
+        {"player":"black","from":"c8","to":"c4","san":"Rxc4"},
+        {"player":"white","from":"h4","to":"h5","san":"h5"},
+        {"player":"black","from":"a8","to":"c8","san":"Rac8"},
+        {"player":"white","from":"e3","to":"h6","san":"Bh6","alternatives":[
+          {"moves":[
+            {"player":"white","from":"h5","to":"g6","san":"hxg6"},
+            {"player":"black","from":"f7","to":"g6","san":"fxg6","alternatives":[
+              {"label":"плохо","moves":[
+                {"player":"black","from":"h7","to":"g6","san":"hxg6"},
+                {"player":"white","from":"e3","to":"h6","san":"Bh6"},
+                {"player":"black","from":"g7","to":"h8","san":"Bh8"},
+                {"player":"white","from":"h6","to":"f8","san":"Bf8","glyph":"!"}
+              ]}
+            ]},
+            {"player":"white","from":"e3","to":"h6","san":"Bh6"},
+            {"player":"black","from":"g7","to":"h8","san":"Bh8"}
+          ]}
+        ]},
+        {"player":"black","from":"g7","to":"h8","san":"Bh8","glyph":"↑"}
+      ]}
+    ]},
     {"moveIndex":29,"player":"black","from":"f6","to":"d5","san":"Nxd5"},
-    {"moveIndex":30,"player":"white","from":"b3","to":"d5","san":"Bxd5"},
+    {"moveIndex":30,"player":"white","from":"b3","to":"d5","san":"Bxd5","alternatives":[
+      {"moves":[
+        {"player":"white","from":"e4","to":"d5","san":"exd5"},
+        {"player":"black","from":"e5","to":"c4","san":"Nc4"},
+        {"player":"white","from":"b3","to":"c4","san":"Bxc4"},
+        {"player":"black","from":"c8","to":"c4","san":"Rxc4"},
+        {"player":"white","from":"h4","to":"h5","san":"h5"},
+        {"player":"black","from":"a5","to":"d5","san":"Qxd5"},
+        {"player":"white","from":"h5","to":"g6","san":"hxg6"},
+        {"player":"black","from":"f7","to":"g6","san":"fxg6"},
+        {"player":"white","from":"d2","to":"h2","san":"Qh2"},
+        {"player":"black","from":"d5","to":"e5","san":"Qe5"},
+        {"player":"white","from":"h2","to":"h7","san":"Qxh7+"},
+        {"player":"black","from":"g8","to":"f7","san":"Kf7"},
+        {"player":"white","from":"h1","to":"h6","san":"Rh6"},
+        {"player":"black","from":"e5","to":"e3","san":"Qxe3"},
+        {"player":"white","from":"h7","to":"g6","san":"Qxg6+"},
+        {"player":"black","from":"f7","to":"g8","san":"Kg8"},
+        {"player":"white","from":"d1","to":"h1","san":"Rdh1"},
+        {"player":"black","from":"e3","to":"h6","san":"Qxh6"},
+        {"player":"white","from":"h1","to":"h6","san":"Rxh6"},
+        {"player":"black","from":"c4","to":"d4","san":"Rxd4"},
+        {"player":"white","from":"c2","to":"c3","san":"c3"},
+        {"player":"black","from":"d4","to":"f4","san":"Rf4"}
+      ]}
+    ]},
     {"moveIndex":31,"player":"black","from":"e5","to":"c4","san":"Nc4"},
     {"moveIndex":32,"player":"white","from":"d5","to":"c4","san":"Bxc4"},
     {"moveIndex":33,"player":"black","from":"c8","to":"c4","san":"Rxc4"},
     {"moveIndex":34,"player":"white","from":"h4","to":"h5","san":"h5"},
-    {"moveIndex":35,"player":"black","from":"a5","to":"e5","san":"Qe5","note":"Не даём белым пойти Qh2 и прицеливаемся к пешке b2."},
+    {"moveIndex":35,"player":"black","from":"a5","to":"e5","san":"Qe5","note":"Не даём белым пойти Qh2 и прицеливаемся к пешке b2.","alternatives":[
+      {"moves":[
+        {"player":"black","from":"a8","to":"c8","san":"Rac8"},
+        {"player":"white","from":"h5","to":"g6","san":"hxg6"},
+        {"player":"black","from":"f7","to":"g6","san":"fxg6"},
+        {"player":"white","from":"d2","to":"h2","san":"Qh2"}
+      ]}
+    ]},
     {"moveIndex":36,"player":"white","from":"h5","to":"g6","san":"hxg6"},
     {"moveIndex":37,"player":"black","from":"f7","to":"g6","san":"fxg6","note":"При слоне на d4 бьём пешкой h."},
     {"moveIndex":38,"player":"white","from":"d2","to":"d3","san":"Qd3"},
     {"moveIndex":39,"player":"black","from":"a8","to":"c8","san":"Rac8"},
     {"moveIndex":40,"player":"white","from":"f3","to":"f4","san":"f4"},
     {"moveIndex":41,"player":"black","from":"e5","to":"a5","san":"Qa5"},
-    {"moveIndex":42,"player":"white","from":"f4","to":"f5","san":"f5"},
+    {"moveIndex":42,"player":"white","from":"f4","to":"f5","san":"f5","alternatives":[
+      {"drill":true,"moves":[
+        {"player":"white","from":"g4","to":"g5","san":"g5"},
+        {"player":"black","from":"g7","to":"d4","san":"Bxd4","note":"(комп)","alternatives":[
+          {"label":"Идея, которую я считал во время партии","moves":[
+            {"player":"black","from":"c4","to":"c3","san":"Rc3","glyph":"!?"},
+            {"player":"white","from":"b2","to":"c3","san":"bxc3"},
+            {"player":"black","from":"c8","to":"c3","san":"Rxc3"},
+            {"player":"white","from":"d3","to":"d2","san":"Qd2","alternatives":[
+              {"moves":[
+                {"player":"white","from":"d4","to":"b3","san":"Nb3"},
+                {"player":"black","from":"c3","to":"d3","san":"Rxd3"},
+                {"player":"white","from":"b3","to":"a5","san":"Nxa5"},
+                {"player":"black","from":"d3","to":"e3","san":"Rxe3"},
+                {"player":"white","from":"e4","to":"e5","san":"e5"}
+              ]},
+              {"moves":[
+                {"player":"white","from":"d3","to":"e2","san":"Qe2"},
+                {"player":"black","from":"d7","to":"e6","san":"Be6"},
+                {"player":"white","from":"d4","to":"b3","san":"Nb3"},
+                {"player":"black","from":"e6","to":"b3","san":"Bxb3"},
+                {"player":"white","from":"c2","to":"b3","san":"cxb3"}
+              ]}
+            ]},
+            {"player":"black","from":"d7","to":"e6","san":"Be6"},
+            {"player":"white","from":"d4","to":"b3","san":"Nb3","alternatives":[
+              {"moves":[
+                {"player":"white","from":"d4","to":"e6","san":"Nxe6"},
+                {"player":"black","from":"a5","to":"a2","san":"Qxa2+"},
+                {"player":"white","from":"b1","to":"a2","san":"Kxa2"},
+                {"player":"black","from":"c3","to":"a3","san":"Ra3+"},
+                {"player":"white","from":"a2","to":"b1","san":"Kb1"},
+                {"player":"black","from":"a3","to":"a1","san":"Ra1#"}
+              ]}
+            ]},
+            {"player":"black","from":"e6","to":"b3","san":"Bxb3"},
+            {"player":"white","from":"c2","to":"b3","san":"cxb3"},
+            {"player":"black","from":"c3","to":"b3","san":"Rxb3+"},
+            {"player":"white","from":"a2","to":"b3","san":"axb3"},
+            {"player":"black","from":"a5","to":"a1","san":"Qa1+"},
+            {"player":"white","from":"b1","to":"c2","san":"Kc2"},
+            {"player":"black","from":"a1","to":"a2","san":"Qa2+"},
+            {"player":"white","from":"c2","to":"d3","san":"Kd3"},
+            {"player":"black","from":"a2","to":"a6","san":"Qa6+"}
+          ]}
+        ]},
+        {"player":"white","from":"e3","to":"d4","san":"Bxd4"},
+        {"player":"black","from":"c4","to":"c2","san":"Rxc2","note":"Мне не нравится."}
+      ]}
+    ]},
     {"moveIndex":43,"player":"black","from":"a5","to":"e5","san":"Qe5"},
     {"moveIndex":44,"player":"white","from":"d1","to":"d2","san":"Rd2"},
-    {"moveIndex":45,"player":"black","from":"a7","to":"a5","san":"a5"},
+    {"moveIndex":45,"player":"black","from":"a7","to":"a5","san":"a5","alternatives":[
+      {"moves":[
+        {"player":"black","from":"d7","to":"b5","san":"Bb5"},
+        {"player":"white","from":"d3","to":"b3","san":"Qb3"},
+        {"player":"black","from":"e5","to":"e4","san":"Qxe4"},
+        {"player":"white","from":"h1","to":"e1","san":"Re1"},
+        {"player":"black","from":"g7","to":"d4","san":"Bxd4"},
+        {"player":"white","from":"d2","to":"d4","san":"Rxd4"},
+        {"player":"black","from":"e4","to":"c2","san":"Qxc2+"},
+        {"player":"white","from":"b3","to":"c2","san":"Qxc2"},
+        {"player":"black","from":"c4","to":"c2","san":"Rxc2"},
+        {"player":"white","from":"f5","to":"g6","san":"fxg6"},
+        {"player":"black","from":"h7","to":"g6","san":"hxg6"},
+        {"player":"white","from":"d4","to":"b4","san":"Rxb4"},
+        {"player":"black","from":"a7","to":"a6","san":"a6"},
+        {"player":"white","from":"e3","to":"d4","san":"Bd4"}
+      ]},
+      {"label":"(Стец)","moves":[
+        {"player":"black","from":"d7","to":"e8","san":"Be8","glyph":"!?"}
+      ]}
+    ]},
     {"moveIndex":46,"player":"white","from":"e3","to":"f2","san":"Bf2"},
     {"moveIndex":47,"player":"black","from":"g6","to":"g5","san":"g5"},
     {"moveIndex":48,"player":"white","from":"d3","to":"h3","san":"Qh3"},
@@ -57,14 +201,72 @@
     {"moveIndex":50,"player":"white","from":"f2","to":"g3","san":"Bg3"},
     {"moveIndex":51,"player":"black","from":"e5","to":"e4","san":"Qxe4"},
     {"moveIndex":52,"player":"white","from":"h1","to":"e1","san":"Re1"},
-    {"moveIndex":53,"player":"black","from":"c4","to":"d4","san":"Rxd4"},
+    {"moveIndex":53,"player":"black","from":"c4","to":"d4","san":"Rxd4","glyph":"!"},
     {"moveIndex":54,"player":"white","from":"e1","to":"e4","san":"Rxe4"},
     {"moveIndex":55,"player":"black","from":"d4","to":"d2","san":"Rxd2"},
-    {"moveIndex":56,"player":"white","from":"c2","to":"c3","san":"c3"},
+    {"moveIndex":56,"player":"white","from":"c2","to":"c3","san":"c3","alternatives":[
+      {"drill":true,"moves":[
+        {"player":"white","from":"e4","to":"e1","san":"Re1"},
+        {"player":"black","from":"c8","to":"c2","san":"Rcxc2"}
+      ]}
+    ]},
     {"moveIndex":57,"player":"black","from":"b4","to":"c3","san":"bxc3"},
     {"moveIndex":58,"player":"white","from":"b2","to":"c3","san":"bxc3"},
-    {"moveIndex":59,"player":"black","from":"g7","to":"c3","san":"Bxc3"},
-    {"moveIndex":60,"player":"white","from":"g3","to":"e5","san":"Be5"},
+    {"moveIndex":59,"player":"black","from":"g7","to":"c3","san":"Bxc3","alternatives":[
+      {"moves":[
+        {"player":"black","from":"c8","to":"c3","san":"Rxc3"},
+        {"player":"white","from":"e4","to":"e7","san":"Rxe7"},
+        {"player":"black","from":"d2","to":"d1","san":"Rd1+"},
+        {"player":"white","from":"b1","to":"b2","san":"Kb2"},
+        {"player":"black","from":"c3","to":"c2","san":"Rc2+","glyph":"!!","alternatives":[
+          {"moves":[
+            {"player":"black","from":"c3","to":"g3","san":"Rxg3+"},
+            {"player":"white","from":"e7","to":"g7","san":"Rxg7+"},
+            {"player":"black","from":"g8","to":"g7","san":"Kxg7"},
+            {"player":"white","from":"h3","to":"g3","san":"Qxg3"}
+          ]}
+        ]},
+        {"player":"white","from":"b2","to":"c2","san":"Kxc2","alternatives":[
+          {"moves":[
+            {"player":"white","from":"b2","to":"b3","san":"Kb3"},
+            {"player":"black","from":"c2","to":"b2","san":"Rb2+"},
+            {"player":"white","from":"b3","to":"c4","san":"Kc4","alternatives":[
+              {"moves":[
+                {"player":"white","from":"b3","to":"a3","san":"Ka3"},
+                {"player":"black","from":"d1","to":"d3","san":"Rd3#"}
+              ]}
+            ]},
+            {"player":"black","from":"d7","to":"b5","san":"Bb5#"}
+          ]}
+        ]},
+        {"player":"black","from":"d7","to":"a4","san":"Ba4#"}
+      ]}
+    ]},
+    {"moveIndex":60,"player":"white","from":"g3","to":"e5","san":"Be5","alternatives":[
+      {"drill":true,"moves":[
+        {"player":"white","from":"g3","to":"e1","san":"Be1"},
+        {"player":"black","from":"d2","to":"b2","san":"Rb2+"},
+        {"player":"white","from":"b1","to":"c1","san":"Kc1","alternatives":[
+          {"moves":[
+            {"player":"white","from":"b1","to":"a1","san":"Ka1"},
+            {"player":"black","from":"b2","to":"h2","san":"Rh2+"},
+            {"player":"white","from":"e1","to":"c3","san":"Bxc3"},
+            {"player":"black","from":"h2","to":"h3","san":"Rxh3"}
+          ]}
+        ]},
+        {"player":"black","from":"c3","to":"d4","san":"Bd4+"},
+        {"player":"white","from":"c1","to":"d1","san":"Kd1"},
+        {"player":"black","from":"d7","to":"a4","san":"Ba4+"}
+      ]},
+      {"drill":true,"moves":[
+        {"player":"white","from":"h3","to":"h6","san":"Qxh6"},
+        {"player":"black","from":"d2","to":"b2","san":"Rb2+"},
+        {"player":"white","from":"b1","to":"c1","san":"Kc1"},
+        {"player":"black","from":"c3","to":"g7","san":"Bg7+"},
+        {"player":"white","from":"c1","to":"d1","san":"Kd1"},
+        {"player":"black","from":"g7","to":"h6","san":"Bxh6"}
+      ]}
+    ]},
     {"moveIndex":61,"player":"black","from":"d6","to":"e5","san":"dxe5"},
     {"moveIndex":62,"player":"white","from":"h3","to":"h6","san":"Qxh6"},
     {"moveIndex":63,"player":"black","from":"d2","to":"b2","san":"Rb2+"},

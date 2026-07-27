@@ -4,8 +4,10 @@ import './style.css';
 import dragonData from '../data/dragon-main-line.json';
 import italianData from '../data/italian-giuoco.json';
 import dragonG4Data from '../data/dragon-g4.json';
+import dragonH5Data from '../data/dragon-h5.json';
+import dragonKb1Data from '../data/dragon-kb1.json';
 
-const LINES = [dragonData, dragonG4Data, italianData];
+const LINES = [dragonData, dragonKb1Data, dragonG4Data, dragonH5Data, italianData];
 
 // ── State ──────────────────────────────────────────────────────────────────────
 
@@ -17,6 +19,10 @@ let appMode = 'learn'; // 'learn' | 'practice'
 const learn = {
   chess: new Chess(),
   step: 0,
+  // Alt exploration. Each frame is one level of nesting; Prev/Next operate on
+  // the top frame, or on the main line when the stack is empty.
+  // Frame: { chess, moves, step, siblings, altIdx, branchPly, basePath, baseGlyphs }
+  stack: [],
 };
 
 // Practice state
@@ -25,6 +31,15 @@ const practice = {
   moveIndex: 0,
   hintLevel: 0,
   runComplete: false,
+  // Branching: while inAlt, currentAltMoves is either an array of moves OR
+  // the sentinel 'main' (meaning the queued main-line move is up next).
+  inAlt: false,
+  altQueue: [],
+  currentAltMoves: null,
+  altIndex: 0,
+  altTotal: 0,
+  altCurrent: 0,
+  branchHistoryLength: 0,
 };
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
@@ -58,6 +73,51 @@ function showNote(text) {
   }
 }
 
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"]/g, c =>
+    ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+}
+
+// `startPly` is the half-move number the variation branches at, so the move
+// numbers line up with the main game.
+function formatAltMoves(moves, startPly) {
+  let line = '';
+  for (let i = 0; i < moves.length; i++) {
+    const m = moves[i];
+    const num = Math.floor((startPly + i) / 2) + 1;
+    const san = m.san + (m.glyph || '');
+    if (m.player === 'white') {
+      line += (i > 0 ? ' ' : '') + `${num}.${san}`;
+    } else if (i === 0) {
+      line += `${num}...${san}`;
+    } else {
+      line += ` ${san}`;
+    }
+  }
+  return line;
+}
+
+// groups: [{ items, startPly, activeIdx, group }] — `group` is the value handed
+// back to the click handler ('sibling' switches level, 'child' descends).
+function showAlts(groups) {
+  const el = document.getElementById('alts-bar');
+  const list = (groups || []).filter(g => g && g.items && g.items.length);
+  if (!list.length) {
+    el.hidden = true;
+    el.innerHTML = '';
+    return;
+  }
+  el.innerHTML = list.map(g => g.items.map((alt, idx) => {
+    const line = formatAltMoves(alt.moves, g.startPly);
+    const activeCls = idx === g.activeIdx ? ' active' : '';
+    const label = alt.label ? `<span class="alt-label">${escapeHtml(alt.label)}</span> ` : '';
+    const deeper = alt.moves.some(m => m.alternatives) ? '<span class="alt-more">⋯</span>' : '';
+    return `<button class="alt-line${activeCls}" data-group="${g.group}" data-idx="${idx}">` +
+           `${label}[ ${escapeHtml(line)} ]${deeper}</button>`;
+  }).join('')).join('');
+  el.hidden = false;
+}
+
 function flashError() {
   const wrap = document.getElementById('board-wrap');
   wrap.classList.remove('error-flash');
@@ -66,14 +126,145 @@ function flashError() {
   setTimeout(() => wrap.classList.remove('error-flash'), 500);
 }
 
+// Learn and Practice share one visual language for "this is a what-if line":
+// a dashed frame around the board plus a coloured status pill. The frame is an
+// `outline`, so switching it on never moves the board.
+function setSideLineChrome({ frame, pill }) {
+  document.getElementById('board-wrap').classList.toggle('side-line', !!frame);
+  const bar = document.getElementById('status-bar');
+  bar.classList.toggle('side-line', pill === 'side');
+  bar.classList.toggle('returning', pill === 'return');
+}
+
 function isUserTurn(moveIndex) {
   const move = currentLine.moves[moveIndex];
   return move && move.player === currentLine.playerColor;
 }
 
+// ── Branching helpers ─────────────────────────────────────────────────────────
+
+function getCurrentMove() {
+  if (practice.inAlt && practice.currentAltMoves !== 'main') {
+    return practice.currentAltMoves[practice.altIndex];
+  }
+  return currentLine.moves[practice.moveIndex];
+}
+
+// Only alternatives explicitly flagged `drill: true` are practised. The rest —
+// rejected tries and deep analysis lines — are Learn-mode study material, so a
+// practice run stays a drill of the moves that should be memorised.
+//
+// The flag is honoured on the player's own moves too: where the annotator marks
+// the game continuation as inferior, the improvement is a player-side variation
+// and is exactly the move worth drilling.
+function drillableAlts(move) {
+  if (!move || !move.alternatives) return [];
+  return move.alternatives.filter(a => a.drill === true);
+}
+
+function startBranching(alternatives) {
+  practice.inAlt = true;
+  practice.branchHistoryLength = practice.chess.history().length;
+  practice.altQueue = [...alternatives.map(a => a.moves), 'main'];
+  practice.altTotal = alternatives.length;
+  practice.altCurrent = 1;
+  practice.currentAltMoves = practice.altQueue.shift();
+  practice.altIndex = 0;
+}
+
+function exitBranching() {
+  practice.inAlt = false;
+  practice.altQueue = [];
+  practice.currentAltMoves = null;
+  practice.altIndex = 0;
+  practice.altTotal = 0;
+  practice.altCurrent = 0;
+  practice.branchHistoryLength = 0;
+}
+
+function advancePosition() {
+  if (!practice.inAlt) {
+    practice.moveIndex++;
+    return { atAltEnd: false };
+  }
+  if (practice.currentAltMoves === 'main') {
+    exitBranching();
+    practice.moveIndex++;
+    return { atAltEnd: false };
+  }
+  practice.altIndex++;
+  return { atAltEnd: practice.altIndex >= practice.currentAltMoves.length };
+}
+
+// Side line finished: hold on the final position with a green "returning" pill,
+// rewind the board (visibly), then either announce the next side line or drop
+// the frame because we are back on the main line.
+function finishSideLine() {
+  const backToMain = practice.altQueue[0] === 'main';
+  setSideLineChrome({ frame: true, pill: 'return' });
+  setStatus(backToMain ? '↩ Back to the main line' : '⤷ Now the other side line…');
+
+  setTimeout(() => {
+    rewindFromAlt();
+    if (inSideLine()) {
+      refreshPracticeChrome();
+      setStatus(sideLineIntro());
+    } else {
+      setSideLineChrome({ frame: false, pill: 'return' });
+      setStatus('↩ Back to the main line');
+    }
+    setTimeout(playAutoMove, 800);
+  }, 900);
+}
+
+function rewindFromAlt() {
+  while (practice.chess.history().length > practice.branchHistoryLength) {
+    practice.chess.undo();
+  }
+  practice.currentAltMoves = practice.altQueue.shift();
+  practice.altIndex = 0;
+  if (practice.currentAltMoves !== 'main') {
+    practice.altCurrent++;
+  }
+  setPosition(cg, {
+    fen: practice.chess.fen(),
+    lastMove: getLastMoveCoords(practice.chess),
+    movableColor: 'none',
+  });
+  updateMoveList(practice.chess);
+}
+
+function inSideLine() {
+  return practice.inAlt && practice.currentAltMoves !== 'main';
+}
+
+function refreshPracticeChrome() {
+  const side = inSideLine();
+  setSideLineChrome({ frame: side, pill: side ? 'side' : null });
+}
+
+function sideLineCount() {
+  return practice.altTotal > 1 ? ` ${practice.altCurrent}/${practice.altTotal}` : '';
+}
+
+// Announced on entry: names the deviation and the main move it replaces, so the
+// board jumping to a different move never looks like a glitch.
+function sideLineIntro() {
+  const main = currentLine.moves[practice.moveIndex];
+  const num = Math.floor(practice.moveIndex / 2) + 1;
+  const sep = main.player === 'white' ? '.' : '…';
+  const played = practice.currentAltMoves[0].san;
+  return `⤷ Side line${sideLineCount()} — ${num}${sep}${played} instead of ${num}${sep}${main.san}`;
+}
+
+function userTurnStatus() {
+  if (inSideLine()) return `⤷ Side line${sideLineCount()} — your turn`;
+  return `Move ${Math.ceil(practice.moveIndex / 2) + 1} — your turn`;
+}
+
 // ── Move list ─────────────────────────────────────────────────────────────────
 
-function updateMoveList(chess) {
+function updateMoveList(chess, glyphs) {
   const el = document.getElementById('move-list');
   const history = chess.history();
   if (!history.length) { el.innerHTML = ''; return; }
@@ -81,10 +272,11 @@ function updateMoveList(chess) {
   let html = '';
   for (let i = 0; i < history.length; i++) {
     const isLast = i === history.length - 1;
+    const san = escapeHtml(history[i] + ((glyphs && glyphs[i]) || ''));
     if (i % 2 === 0) {
-      html += `<span class="move-item${isLast ? ' current' : ''}">${Math.floor(i / 2) + 1}. ${history[i]}</span> `;
+      html += `<span class="move-item${isLast ? ' current' : ''}">${Math.floor(i / 2) + 1}. ${san}</span> `;
     } else {
-      html += `<span class="move-item${isLast ? ' current' : ''}">${history[i]}</span>  `;
+      html += `<span class="move-item${isLast ? ' current' : ''}">${san}</span>  `;
     }
   }
   el.innerHTML = html;
@@ -103,47 +295,145 @@ function enterLearnMode() {
 
   learn.chess = new Chess();
   learn.step = 0;
+  learn.stack = [];
 
   showNote(null);
-  renderLearnStep();
+  renderLearn();
   setStatus('Step through the line, then click Practice to drill it.');
 }
 
-function renderLearnStep() {
-  const lastMove = getLastMoveCoords(learn.chess);
+// The level currently being stepped through: the top alt frame, or the main line.
+function learnView() {
+  const frame = learn.stack[learn.stack.length - 1] || null;
+  if (frame) {
+    return {
+      frame,
+      chess: frame.chess,
+      moves: frame.moves,
+      step: frame.step,
+      startPly: frame.branchPly,
+      glyphs: frame.baseGlyphs.concat(
+        frame.moves.slice(0, frame.step).map(m => m.glyph || '')
+      ),
+    };
+  }
+  return {
+    frame: null,
+    chess: learn.chess,
+    moves: currentLine.moves,
+    step: learn.step,
+    startPly: 0,
+    glyphs: currentLine.moves.slice(0, learn.step).map(m => m.glyph || ''),
+  };
+}
+
+function makeFrame(basePath, baseGlyphs, siblings, altIdx, branchPly) {
+  const chess = new Chess();
+  for (const m of basePath) {
+    chess.move({ from: m.from, to: m.to, promotion: m.promotion || 'q' });
+  }
+  return {
+    chess,
+    moves: siblings[altIdx].moves,
+    label: siblings[altIdx].label || null,
+    step: 0,
+    siblings,
+    altIdx,
+    branchPly,
+    basePath,
+    baseGlyphs,
+  };
+}
+
+function renderLearn() {
+  const view = learnView();
   setPosition(cg, {
-    fen: learn.chess.fen(),
-    lastMove,
+    fen: view.chess.fen(),
+    lastMove: getLastMoveCoords(view.chess),
     movableColor: 'none',
   });
 
-  const total = currentLine.moves.length;
-  document.getElementById('learn-counter').textContent = `${learn.step} / ${total}`;
+  const total = view.moves.length;
+  const crumb = learn.stack.map(f => f.moves[0].san).join(' › ');
+  document.getElementById('learn-counter').textContent =
+    crumb ? `${crumb} — ${view.step} / ${total}` : `${view.step} / ${total}`;
 
-  const prevMove = learn.step > 0 ? currentLine.moves[learn.step - 1] : null;
-  showNote(prevMove?.note || null);
+  const played = view.step > 0 ? view.moves[view.step - 1] : null;
+  showNote(played?.note || (view.step === 0 ? view.frame?.label : null) || null);
 
-  // Disable/enable nav buttons
-  document.getElementById('learn-prev-btn').disabled = learn.step === 0;
-  document.getElementById('learn-next-btn').disabled = learn.step === total;
+  // Siblings of the level we are inside (switch between them), plus any
+  // sub-variation branching off the move just played (descend into it).
+  showAlts([
+    view.frame && {
+      items: view.frame.siblings,
+      startPly: view.frame.branchPly,
+      activeIdx: view.frame.altIdx,
+      group: 'sibling',
+    },
+    played?.alternatives && {
+      items: played.alternatives,
+      startPly: view.startPly + view.step - 1,
+      activeIdx: -1,
+      group: 'child',
+    },
+  ]);
 
-  // Show move list in learn mode too
-  updateMoveList(learn.chess);
+  document.getElementById('learn-prev-btn').disabled = view.step === 0;
+  document.getElementById('learn-next-btn').disabled = view.step === total;
+  document.getElementById('learn-exit-alt-btn').hidden = learn.stack.length === 0;
+  document.getElementById('learn-exit-alt-btn').textContent =
+    learn.stack.length > 1 ? '↩ Back' : '↩ Main line';
+  document.getElementById('learn-practice-btn').hidden = learn.stack.length > 0;
+  setSideLineChrome({ frame: learn.stack.length > 0, pill: null });
+
+  updateMoveList(view.chess, view.glyphs);
+}
+
+function enterLearnAlt(group, idx) {
+  const view = learnView();
+
+  if (group === 'sibling') {
+    const f = learn.stack.pop();
+    if (!f.siblings[idx]) { learn.stack.push(f); return; }
+    learn.stack.push(makeFrame(f.basePath, f.baseGlyphs, f.siblings, idx, f.branchPly));
+  } else {
+    if (view.step === 0) return;
+    const played = view.moves[view.step - 1];
+    if (!played.alternatives || !played.alternatives[idx]) return;
+    const path = view.chess.history({ verbose: true });
+    learn.stack.push(makeFrame(
+      path.slice(0, -1),
+      view.glyphs.slice(0, -1),
+      played.alternatives,
+      idx,
+      path.length - 1
+    ));
+  }
+  renderLearn();
+}
+
+function exitLearnAlt() {
+  learn.stack.pop();
+  renderLearn();
 }
 
 function learnNext() {
-  if (learn.step >= currentLine.moves.length) return;
-  const m = currentLine.moves[learn.step];
-  learn.chess.move({ from: m.from, to: m.to, promotion: 'q' });
-  learn.step++;
-  renderLearnStep();
+  const view = learnView();
+  if (view.step >= view.moves.length) return;
+  const m = view.moves[view.step];
+  view.chess.move({ from: m.from, to: m.to, promotion: 'q' });
+  if (view.frame) view.frame.step++;
+  else learn.step++;
+  renderLearn();
 }
 
 function learnPrev() {
-  if (learn.step === 0) return;
-  learn.chess.undo();
-  learn.step--;
-  renderLearnStep();
+  const view = learnView();
+  if (view.step === 0) return;
+  view.chess.undo();
+  if (view.frame) view.frame.step--;
+  else learn.step--;
+  renderLearn();
 }
 
 // ── Practice mode ─────────────────────────────────────────────────────────────
@@ -163,11 +453,14 @@ function resetPractice() {
   practice.moveIndex = 0;
   practice.hintLevel = 0;
   practice.runComplete = false;
+  exitBranching();
 
   const hintBtn = document.getElementById('hint-btn');
   if (!hintBtn.hidden) hintBtn.disabled = false;
 
   showNote(null);
+  showAlts(null);
+  setSideLineChrome({ frame: false, pill: null });
   setPosition(cg, {
     fen: practice.chess.fen(),
     lastMove: [],
@@ -181,64 +474,74 @@ function resetPractice() {
 // Plays the computer's side (whichever color is NOT playerColor).
 // If it's already the user's turn, just enables the board.
 function playAutoMove() {
-  const move = currentLine.moves[practice.moveIndex];
-  if (!move || move.player === currentLine.playerColor) {
-    if (move) {
-      setPosition(cg, {
-        fen: practice.chess.fen(),
-        lastMove: getLastMoveCoords(practice.chess),
-        movableColor: currentLine.playerColor,
-        dests: getLegalDests(),
-      });
-      const moveNum = Math.ceil(practice.moveIndex / 2) + 1;
-      setStatus(`Move ${moveNum} — your turn`);
+  // Maybe enter a branching point: only when not already inside an alt and the
+  // upcoming main-line move is an opponent move with alternatives.
+  if (!practice.inAlt) {
+    const alts = drillableAlts(currentLine.moves[practice.moveIndex]);
+    if (alts.length > 0) {
+      // Announce the branch and give it a beat before White deviates.
+      startBranching(alts);
+      refreshPracticeChrome();
+      setStatus(sideLineIntro());
+      setTimeout(playAutoMove, 900);
+      return;
     }
+  }
+  refreshPracticeChrome();
+
+  const move = getCurrentMove();
+  if (!move) {
+    handlePracticeComplete();
+    return;
+  }
+  if (move.player === currentLine.playerColor) {
+    setPosition(cg, {
+      fen: practice.chess.fen(),
+      lastMove: getLastMoveCoords(practice.chess),
+      movableColor: currentLine.playerColor,
+      dests: getLegalDests(),
+    });
+    setStatus(userTurnStatus());
     return;
   }
 
   practice.chess.move({ from: move.from, to: move.to, promotion: 'q' });
   const lastMove = [move.from, move.to];
   showNote(move.note || null);
-  practice.moveIndex++;
 
   setPosition(cg, { fen: practice.chess.fen(), lastMove, movableColor: 'none' });
   updateMoveList(practice.chess);
 
-  // Consecutive auto-moves (shouldn't happen but guard anyway)
-  if (practice.moveIndex < currentLine.moves.length &&
-      currentLine.moves[practice.moveIndex].player !== currentLine.playerColor) {
-    setTimeout(playAutoMove, 700);
+  const result = advancePosition();
+
+  if (result.atAltEnd) {
+    finishSideLine();
     return;
   }
 
-  if (practice.moveIndex >= currentLine.moves.length) {
+  if (!practice.inAlt && practice.moveIndex >= currentLine.moves.length) {
     handlePracticeComplete();
     return;
   }
 
-  setTimeout(() => {
-    setPosition(cg, {
-      fen: practice.chess.fen(),
-      lastMove,
-      movableColor: currentLine.playerColor,
-      dests: getLegalDests(),
-    });
-    const moveNum = Math.ceil(practice.moveIndex / 2) + 1;
-    setStatus(`Move ${moveNum} — your turn`);
-  }, 150);
+  // Re-enter for whatever comes next: another auto-move at conversation pace, or
+  // the user's turn. Going back through the top of this function is what lets a
+  // player-side variation be picked up before the board is handed over.
+  const nextMove = getCurrentMove();
+  const opponentToMove = nextMove && nextMove.player !== currentLine.playerColor;
+  setTimeout(playAutoMove, opponentToMove ? 700 : 150);
 }
 
 function handleUserMove(from, to) {
   if (appMode !== 'practice' || practice.runComplete) return;
 
-  const expected = currentLine.moves[practice.moveIndex];
+  const expected = getCurrentMove();
   if (!expected || expected.player !== currentLine.playerColor) return;
 
   if (from === expected.from && to === expected.to) {
     practice.chess.move({ from, to, promotion: 'q' });
     practice.hintLevel = 0;
     showNote(expected.note || null);
-    practice.moveIndex++;
 
     setPosition(cg, {
       fen: practice.chess.fen(),
@@ -247,7 +550,15 @@ function handleUserMove(from, to) {
     });
     cg.setAutoShapes([]);
     updateMoveList(practice.chess);
-    if (practice.moveIndex >= currentLine.moves.length) {
+
+    const result = advancePosition();
+
+    if (result.atAltEnd) {
+      finishSideLine();
+      return;
+    }
+
+    if (!practice.inAlt && practice.moveIndex >= currentLine.moves.length) {
       handlePracticeComplete();
     } else {
       setTimeout(playAutoMove, 700);
@@ -266,7 +577,7 @@ function handleUserMove(from, to) {
 
 function handleHint() {
   if (practice.runComplete) return;
-  const expected = currentLine.moves[practice.moveIndex];
+  const expected = getCurrentMove();
   if (!expected || expected.player !== currentLine.playerColor) return;
 
   practice.hintLevel++;
@@ -283,6 +594,7 @@ function handleHint() {
 
 function handlePracticeComplete() {
   practice.runComplete = true;
+  setSideLineChrome({ frame: false, pill: null });
   setStatus('Well done! Line complete!');
   setPosition(cg, {
     fen: practice.chess.fen(),
@@ -334,6 +646,13 @@ function init() {
   document.getElementById('practice-tab-btn').addEventListener('click', enterPracticeMode);
   document.getElementById('hint-btn').addEventListener('click', handleHint);
   document.getElementById('new-game-btn').addEventListener('click', resetPractice);
+  document.getElementById('learn-exit-alt-btn').addEventListener('click', exitLearnAlt);
+  document.getElementById('alts-bar').addEventListener('click', (e) => {
+    if (appMode !== 'learn') return;
+    const btn = e.target.closest('.alt-line');
+    if (!btn || btn.tagName !== 'BUTTON') return;
+    enterLearnAlt(btn.dataset.group, parseInt(btn.dataset.idx, 10));
+  });
 
   enterLearnMode();
 }

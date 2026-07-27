@@ -1,0 +1,142 @@
+{
+  "id": "dragon-h5",
+  "title": "Sicilian Dragon",
+  "subtitle": "13.h5 Line (Bc4) — Play as Black",
+  "playerColor": "black",
+  "moves": [
+    {"moveIndex":0,"player":"white","from":"e2","to":"e4","san":"e4"},
+    {"moveIndex":1,"player":"black","from":"c7","to":"c5","san":"c5"},
+    {"moveIndex":2,"player":"white","from":"g1","to":"f3","san":"Nf3"},
+    {"moveIndex":3,"player":"black","from":"d7","to":"d6","san":"d6"},
+    {"moveIndex":4,"player":"white","from":"d2","to":"d4","san":"d4"},
+    {"moveIndex":5,"player":"black","from":"c5","to":"d4","san":"cxd4"},
+    {"moveIndex":6,"player":"white","from":"f3","to":"d4","san":"Nxd4"},
+    {"moveIndex":7,"player":"black","from":"g8","to":"f6","san":"Nf6"},
+    {"moveIndex":8,"player":"white","from":"b1","to":"c3","san":"Nc3"},
+    {"moveIndex":9,"player":"black","from":"g7","to":"g6","san":"g6"},
+    {"moveIndex":10,"player":"white","from":"c1","to":"e3","san":"Be3"},
+    {"moveIndex":11,"player":"black","from":"f8","to":"g7","san":"Bg7"},
+    {"moveIndex":12,"player":"white","from":"f1","to":"c4","san":"Bc4","alternatives":[
+      {"moves":[
+        {"player":"white","from":"f1","to":"e2","san":"Be2"},
+        {"player":"black","from":"e8","to":"g8","san":"O-O"},
+        {"player":"white","from":"e1","to":"g1","san":"O-O"},
+        {"player":"black","from":"b8","to":"c6","san":"Nc6"},
+        {"player":"white","from":"h2","to":"h3","san":"h3"},
+        {"player":"black","from":"d6","to":"d5","san":"d5"},
+        {"player":"white","from":"e4","to":"d5","san":"exd5","alternatives":[
+          {"moves":[
+            {"player":"white","from":"d4","to":"c6","san":"Nxc6"},
+            {"player":"black","from":"b7","to":"c6","san":"bxc6"},
+            {"player":"white","from":"e4","to":"e5","san":"e5"},
+            {"player":"black","from":"f6","to":"d7","san":"Nd7"},
+            {"player":"white","from":"f2","to":"f4","san":"f4"},
+            {"player":"black","from":"e7","to":"e6","san":"e6","note":"…f6"}
+          ]}
+        ]},
+        {"player":"black","from":"f6","to":"d5","san":"Nxd5"},
+        {"player":"white","from":"c3","to":"d5","san":"Nxd5"},
+        {"player":"black","from":"c6","to":"d4","san":"Nxd4"},
+        {"player":"white","from":"e3","to":"d4","san":"Bxd4"},
+        {"player":"black","from":"d8","to":"d5","san":"Qxd5"},
+        {"player":"white","from":"d4","to":"g7","san":"Bxg7"},
+        {"player":"black","from":"d5","to":"d1","san":"Qxd1"},
+        {"player":"white","from":"f1","to":"d1","san":"Rfxd1"},
+        {"player":"black","from":"g8","to":"g7","san":"Kxg7"},
+        {"player":"white","from":"e2","to":"f3","san":"Bf3"},
+        {"player":"black","from":"c8","to":"e6","san":"Be6","glyph":"="}
+      ]},
+      {"label":"классический вариант дракона","moves":[
+        {"player":"white","from":"d4","to":"b3","san":"Nb3"}
+      ]}
+    ]},
+    {"moveIndex":13,"player":"black","from":"e8","to":"g8","san":"O-O"},
+    {"moveIndex":14,"player":"white","from":"f2","to":"f3","san":"f3","alternatives":[
+      {"drill":true,"moves":[
+        {"player":"white","from":"d1","to":"d2","san":"Qd2"},
+        {"player":"black","from":"f6","to":"g4","san":"Ng4"}
+      ]}
+    ]},
+    {"moveIndex":15,"player":"black","from":"b8","to":"c6","san":"Nc6"},
+    {"moveIndex":16,"player":"white","from":"d1","to":"d2","san":"Qd2"},
+    {"moveIndex":17,"player":"black","from":"c8","to":"d7","san":"Bd7"},
+    {"moveIndex":18,"player":"white","from":"e1","to":"c1","san":"O-O-O"},
+    {"moveIndex":19,"player":"black","from":"c6","to":"e5","san":"Ne5","note":"Избегаем варианта 10…Qa5 11.Nb3.","alternatives":[
+      {"label":"этого и избегаем","moves":[
+        {"player":"black","from":"d8","to":"a5","san":"Qa5"},
+        {"player":"white","from":"d4","to":"b3","san":"Nb3"}
+      ]}
+    ]},
+    {"moveIndex":20,"player":"white","from":"c4","to":"b3","san":"Bb3"},
+    {"moveIndex":21,"player":"black","from":"d8","to":"a5","san":"Qa5"},
+    {"moveIndex":22,"player":"white","from":"h2","to":"h4","san":"h4"},
+    {"moveIndex":23,"player":"black","from":"f8","to":"c8","san":"Rfc8"},
+    {"moveIndex":24,"player":"white","from":"h4","to":"h5","san":"h5","alternatives":[
+      {"moves":[
+        {"player":"white","from":"c1","to":"b1","san":"Kb1"}
+      ]},
+      {"moves":[
+        {"player":"white","from":"g2","to":"g4","san":"g4"}
+      ]}
+    ]},
+    {"moveIndex":25,"player":"black","from":"f6","to":"h5","san":"Nxh5","glyph":"!","note":"Как только съели пешку, можем жертвовать на c3 ладью!"},
+    {"moveIndex":26,"player":"white","from":"g2","to":"g4","san":"g4"},
+    {"moveIndex":27,"player":"black","from":"h5","to":"f6","san":"Nf6"},
+    {"moveIndex":28,"player":"white","from":"e3","to":"h6","san":"Bh6"},
+    {"moveIndex":29,"player":"black","from":"g7","to":"h6","san":"Bxh6"},
+    {"moveIndex":30,"player":"white","from":"h1","to":"h6","san":"Rxh6","alternatives":[
+      {"drill":true,"moves":[
+        {"player":"white","from":"d2","to":"h6","san":"Qxh6"},
+        {"player":"black","from":"c8","to":"c3","san":"Rxc3"},
+        {"player":"white","from":"b2","to":"c3","san":"bxc3"},
+        {"player":"black","from":"a5","to":"c3","san":"Qxc3"},
+        {"player":"white","from":"g4","to":"g5","san":"g5"},
+        {"player":"black","from":"c3","to":"a1","san":"Qa1+"},
+        {"player":"white","from":"c1","to":"d2","san":"Kd2"},
+        {"player":"black","from":"a1","to":"d4","san":"Qxd4+","glyph":"↓"}
+      ]}
+    ]},
+    {"moveIndex":31,"player":"black","from":"c8","to":"c3","san":"Rxc3"},
+    {"moveIndex":32,"player":"white","from":"d2","to":"c3","san":"Qxc3"},
+    {"moveIndex":33,"player":"black","from":"a5","to":"c3","san":"Qxc3"},
+    {"moveIndex":34,"player":"white","from":"b2","to":"c3","san":"bxc3"},
+    {"moveIndex":35,"player":"black","from":"a8","to":"c8","san":"Rc8","note":"Получился стандартный эндшпиль! Главное — не даём вскрывать линии!"},
+    {"moveIndex":36,"player":"white","from":"c1","to":"b2","san":"Kb2"},
+    {"moveIndex":37,"player":"black","from":"a7","to":"a5","san":"a5"},
+    {"moveIndex":38,"player":"white","from":"d1","to":"h1","san":"Rdh1"},
+    {"moveIndex":39,"player":"black","from":"a5","to":"a4","san":"a4"},
+    {"moveIndex":40,"player":"white","from":"g4","to":"g5","san":"g5","alternatives":[
+      {"drill":true,"moves":[
+        {"player":"white","from":"b3","to":"d5","san":"Bd5"},
+        {"player":"black","from":"e7","to":"e6","san":"e6"},
+        {"player":"white","from":"d5","to":"b7","san":"Bxb7"},
+        {"player":"black","from":"c8","to":"b8","san":"Rb8"}
+      ]}
+    ]},
+    {"moveIndex":41,"player":"black","from":"f6","to":"h5","san":"Nh5"},
+    {"moveIndex":42,"player":"white","from":"f3","to":"f4","san":"f4"},
+    {"moveIndex":43,"player":"black","from":"a4","to":"b3","san":"axb3","glyph":"?!","note":"Ход партии. Сильнее было 22…Nxf4!","alternatives":[
+      {"label":"сильнее","drill":true,"moves":[
+        {"player":"black","from":"h5","to":"f4","san":"Nxf4","glyph":"!"},
+        {"player":"white","from":"h6","to":"h7","san":"Rxh7"},
+        {"player":"black","from":"f4","to":"h5","san":"Nh5"}
+      ]}
+    ]},
+    {"moveIndex":44,"player":"white","from":"f4","to":"e5","san":"fxe5"},
+    {"moveIndex":45,"player":"black","from":"d6","to":"e5","san":"dxe5"},
+    {"moveIndex":46,"player":"white","from":"d4","to":"b3","san":"Nxb3"},
+    {"moveIndex":47,"player":"black","from":"d7","to":"c6","san":"Bc6"},
+    {"moveIndex":48,"player":"white","from":"b3","to":"d2","san":"Nd2"},
+    {"moveIndex":49,"player":"black","from":"g8","to":"g7","san":"Kg7"},
+    {"moveIndex":50,"player":"white","from":"d2","to":"f1","san":"Nf1"},
+    {"moveIndex":51,"player":"black","from":"c6","to":"e4","san":"Bxe4"},
+    {"moveIndex":52,"player":"white","from":"h1","to":"h4","san":"Rh4"},
+    {"moveIndex":53,"player":"black","from":"e4","to":"f3","san":"Bf3"},
+    {"moveIndex":54,"player":"white","from":"f1","to":"h2","san":"Nh2"},
+    {"moveIndex":55,"player":"black","from":"e5","to":"e4","san":"e4"},
+    {"moveIndex":56,"player":"white","from":"h2","to":"f3","san":"Nxf3"},
+    {"moveIndex":57,"player":"black","from":"e4","to":"f3","san":"exf3"},
+    {"moveIndex":58,"player":"white","from":"h6","to":"h5","san":"R6xh5"},
+    {"moveIndex":59,"player":"black","from":"g6","to":"h5","san":"gxh5","note":"Материальный перевес реализован. Окончание партии: 31.Rf4 Rc5 32.Rxf3 Rxg5 33.a4 h4 34.Rh3 Rh5 35.Kb3 Kg6 36.c4 Kg5 37.c5 Kg4 38.Rc3 h3 39.Rc4 Kg3 40.Rc3 Kg2 41.a5 h2 42.a6 bxa6 43.c6 h1=Q 44.c7 Rb5+ 45.Kc4 Qf1+ 46.Rd3 Qf4+ 0–1."}
+  ]
+}

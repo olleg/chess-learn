@@ -1,6 +1,6 @@
 # Dragon Trainer — Architecture Reference
 
-A client-side chess opening trainer for practicing the Sicilian Dragon (Yugoslav Attack) as Black. Designed for a single user on a tablet.
+A client-side chess opening trainer. Five annotated lines — four Sicilian Dragons and one Italian — each played from Black's side. Designed for a single user on a tablet.
 
 ## Running the project
 
@@ -8,7 +8,7 @@ A client-side chess opening trainer for practicing the Sicilian Dragon (Yugoslav
 npm install
 npm run dev        # Vite dev server → http://localhost:5173
 npm run build      # production build → dist/
-npm run validate   # verify all moves in data/dragon-main-line.json
+npm run validate   # replay every move of every line through chess.js
 ```
 
 ## Stack
@@ -28,34 +28,38 @@ dragon-trainer/
 ├── index.html                  # app shell
 ├── src/
 │   ├── main.js                 # trainer state and all game logic
-│   ├── style.css               # layout, touch polish, animations
-│   ├── audio.js                # Web Audio API sound effects
+│   ├── style.css               # layout, touch polish, side-line chrome
 │   └── chess/
 │       └── board.js            # chessground init + setPosition wrapper
 ├── data/
-│   └── dragon-main-line.json   # 30 half-moves, Yugoslav Attack Dragon
+│   ├── dragon-main-line.json   # 30 half-moves, Yugoslav Attack Dragon
+│   ├── dragon-kb1.json         # 76 half-moves, 11.Kb1 main line + variations
+│   ├── dragon-g4.json          # 68 half-moves, g4 Attack + variations
+│   ├── dragon-h5.json          # 60 half-moves, 13.h5 line + variations
+│   └── italian-giuoco.json     # 35 half-moves, Möller Attack
 └── scripts/
     └── validate-line.js        # Node.js script: verifies JSON against chess.js
 ```
 
 ## How the trainer works
 
-The board is always oriented with Black at the bottom. White's moves play automatically; the user plays Black.
+The board is oriented with the player's colour at the bottom. The opponent's moves play automatically. Two modes share one board: **Learn** steps through the line with commentary, **Practice** drills it.
 
-**Flow:**
-1. Page loads → 700 ms delay → White plays `1.e4` automatically.
-2. Black's legal destinations are shown (via `movable.dests` from chess.js).
-3. User drags or taps a piece. `movable.events.after(from, to)` fires.
-4. `handleUserMove` checks `from`/`to` against `moves[state.moveIndex]`.
-   - **Correct:** apply to chess.js, advance `moveIndex`, play sound, schedule White's reply in 700 ms.
-   - **Wrong:** lock board, red flash, "Wrong move — restarting..." status, call `resetGame()` after 1.2 s.
-5. After all 30 half-moves, `handleComplete()` fires — "Well done! Line complete!".
+**Practice flow:**
+1. `resetPractice()` → 700 ms delay → `playAutoMove()`.
+2. `playAutoMove` first checks whether the upcoming move has drillable variations and, if so, announces a branch. Otherwise it either plays the opponent's move or hands the board over by re-entering itself.
+3. Legal destinations come from `movable.dests`, so any legal move can be attempted.
+4. `handleUserMove` compares `from`/`to` against `getCurrentMove()`.
+   - **Correct:** apply to chess.js, `advancePosition()`, schedule `playAutoMove` in 700 ms.
+   - **Wrong:** lock board, red flash, "Wrong move — restarting…", `resetPractice()` after 1.2 s.
+5. When the moves run out, `handlePracticeComplete()` fires — "Well done! Line complete!".
 
 **State (all in `main.js`):**
 
 ```js
-state = { moveIndex, chess, hintLevel }
-runComplete  // boolean, module-level flag
+learn    = { chess, step, stack }          // stack = one frame per variation level
+practice = { chess, moveIndex, hintLevel, runComplete,
+             inAlt, altQueue, currentAltMoves, altIndex, ... }
 ```
 
 chess.js is the single source of truth for position. chessground is always synced to `chess.fen()`.
@@ -70,24 +74,52 @@ chess.js is the single source of truth for position. chessground is always synce
 
 **`movable.dests` shows all legal moves, not just the correct one.** The kid can attempt any legal move; wrong ones snap back. This lets them explore without being told which piece to move (unless they ask for a hint).
 
+**Practice drills only what should be memorised.** A variation is played in Practice only if it carries `drill: true`. Everything else — deep engine analysis, rejected tries — lives in Learn mode. Without this, restart-on-mistake would force the user through ~30 extra half-moves of computer analysis to complete a run.
+
+The flag is honoured on the player's own moves too. Where an annotator marks the game continuation as inferior (`dragon-h5` 22…axb3, `dragon-kb1` 26…Rb4), the improvement is a *player-side* variation, and it is precisely the move worth drilling — so both get `drill: true` and Practice makes you play the better move as well as the game move. A player-side variation without the flag (a rejected try like `dragon-g4` 18…Rac8) is never drilled, so a mistake can't be trained as if it were the move.
+
+Because of this, `playAutoMove` must run its branch check before handing the board over — it re-enters itself for the user's turn rather than enabling the board inline. Do not "optimise" that back into a direct `setPosition` call; player-side variations would silently stop being drilled.
+
+**Learn mode navigates variations as a stack.** `learn.stack` holds one frame per nesting level; the top frame (or the main line when empty) is what Back/Next step through. Each frame rebuilds its position by replaying `basePath` from the initial position, so switching between sibling variations is just pop-and-push. The alts bar shows two groups: the siblings of the level you are in (highlighted, click to switch) and any sub-variation of the move just played (click to descend). `⋯` marks a variation that has sub-variations inside it.
+
 **Hint button hidden by default; visible at `?admin`.** Navigate to `http://localhost:5173/?admin` to show the Hint button. Three stages: (1) blue circle on the from-square, (2) blue arrow from→to, (3) auto-play.
 
 **chessground FEN note.** `cg.set({fen: chess.fen()})` works correctly — chessground stops parsing at the first space in the FEN string, so the full chess.js FEN can be passed directly.
 
 ## Opening data
 
-`data/dragon-main-line.json` — 30 half-moves of the Yugoslav Attack Dragon:
+One JSON file per line, listed in `LINES` in `main.js` (that array's order is the dropdown order). Each file is `{ id, title, subtitle, playerColor, moves }`.
 
-```
-1.e4 c5 2.Nf3 d6 3.d4 cxd4 4.Nxd4 Nf6 5.Nc3 g6
-6.Be3 Bg7 7.f3 O-O 8.Qd2 Nc6 9.O-O-O d5
-10.exd5 Nxd5 11.Nxc6 bxc6 12.Bd4 e5 13.Bc5 Be6
-14.Ne4 Re8 15.Be2 h6
-```
+Each move entry: `{ moveIndex, player, from, to, san }`. `san` strings are authoritative — they were verified against chess.js. `from`/`to` coordinates are derived from them.
 
-Each entry: `{ moveIndex, player, from, to, san }`. `san` strings are authoritative — they were verified against chess.js. `from`/`to` coordinates are derived from them.
+Optional per-move fields:
 
-Run `npm run validate` any time after editing the JSON.
+| Field | Meaning |
+|---|---|
+| `note` | Prose shown in the note bar once the move has been played |
+| `glyph` | `!`, `!?`, `!!`, `↑` … appended to the SAN in the move list and variation text |
+| `alternatives` | Variations that **replace** this move — see below |
+
+**Variations.** `alternatives` is an array of `{ label?, drill?, moves }`. Each `moves` entry has the same shape as a main-line move minus `moveIndex`, so variations nest to any depth (`dragon-g4.json` goes three deep).
+
+- `label` — attribution or prose from the source (`"(Стец)"`, `"плохо"`).
+- `drill: true` — practise this variation. Anything without the flag is Learn-mode study material only.
+
+Run `npm run validate` any time after editing the JSON. It replays every variation at every depth through chess.js; `--verbose` lists each move. 493 moves across the five files as of the last import.
+
+## Editorial decisions on the imported games
+
+The three annotated Dragons were transcribed from PDF game scores. Where the source and a usable trainer disagreed, these calls were made — revisit them before re-importing:
+
+**Move orders were normalised so the lines don't contradict each other.** `dragon-h5` and `dragon-kb1` reach an identical position after 10.O-O-O. The source played 10…Ne5 in one and 10…Qa5 in the other — and the h5 notes explicitly warn against 10…Qa5. `dragon-kb1` was therefore reordered to 10…Ne5 11.Kb1 Qa5 12.Bb3 Rfc8, a transposition verified to reach the same FEN by move 13. Both lines now train the same reply. **If you add another Dragon, check this first** — two lines demanding different moves from one position means Practice punishes the user for what the other line taught.
+
+**Check markers come from chess.js, not the PDF.** The sources omit most of them; 16 moves across the three games gained a `+` or `#`. Several are discovered checks (an opening c-file behind Rc8, the long diagonal behind Bg7) — exactly the tactical point, so they are worth showing.
+
+**`dragon-h5` stops at 30…gxh5.** The game runs to move 46, but everything past 30 is rook-endgame technique rather than opening knowledge, and 46 Black moves under restart-on-mistake is punishing. The remaining moves are preserved verbatim in the closing note.
+
+**`dragon-kb1` ends on 38…Nb3, which was not played.** The game was agreed drawn at 38.Kb1; the annotator notes 38…Nb3 would have given winning chances. It is appended so the run ends on a Black move, and the note says plainly that the game was drawn there.
+
+**Inferior game moves stay in the main line.** They are marked `?!` with a note, and the annotator's improvement is a drilled side line. Promoting the improvement instead is not possible: those variations are 3- and 9-ply fragments that never rejoin the game, so promoting them would truncate 20+ moves of annotated play.
 
 ## Hard rules
 
