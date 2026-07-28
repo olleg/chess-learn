@@ -85,6 +85,8 @@ Because of this, `playAutoMove` must run its branch check before handing the boa
 
 **Hint button hidden by default; visible at `?admin`.** Navigate to `http://localhost:5173/?admin` to show the Hint button. Three stages: (1) blue circle on the from-square, (2) blue arrow from→to, (3) auto-play.
 
+**`?line=<id>` opens a line directly**, so each one is bookmarkable — `?line=alapin`, `?line=dragon-h5`, and so on, using the `id` field of the data files (`dragon`, `dragon-kb1`, `dragon-g4`, `dragon-h5`, `alapin`, `italian`). Matching is case-insensitive; an unknown id logs a warning and falls back to the first line. Changing the dropdown rewrites the URL with `replaceState`, so the address bar is always shareable without filling the back button, and other params such as `?admin` are preserved. The line must be resolved before `initBoard` is called, since board orientation comes from its `playerColor`.
+
 **chessground FEN note.** `cg.set({fen: chess.fen()})` works correctly — chessground stops parsing at the first space in the FEN string, so the full chess.js FEN can be passed directly.
 
 ## Opening data

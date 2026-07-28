@@ -607,8 +607,36 @@ function handlePracticeComplete() {
 
 // ── Line selector ─────────────────────────────────────────────────────────────
 
+// `?line=<id>` opens straight into that line, so each one is bookmarkable. Ids
+// are the `id` field of the data files: dragon, dragon-kb1, dragon-g4,
+// dragon-h5, alapin, italian.
+function lineFromUrl() {
+  const wanted = new URLSearchParams(window.location.search).get('line');
+  if (!wanted) return null;
+  const id = wanted.trim().toLowerCase();
+  const found = LINES.find(l => l.id.toLowerCase() === id);
+  if (!found) {
+    console.warn(`Unknown ?line=${wanted}. Known ids: ${LINES.map(l => l.id).join(', ')}`);
+  }
+  return found || null;
+}
+
+// Keeps the address bar shareable after the dropdown is used. replaceState, so
+// picking through the lines doesn't fill up the back button. Other params
+// (notably ?admin) survive.
+function syncUrlToLine(line) {
+  if (!window.history?.replaceState) return;
+  const params = new URLSearchParams(window.location.search);
+  params.set('line', line.id);
+  // URLSearchParams would render the bare `?admin` flag as `admin=`; drop the
+  // trailing `=` so the address bar keeps the shape the user typed.
+  const query = params.toString().replace(/=(?=&|$)/g, '');
+  window.history.replaceState(null, '', `?${query}${window.location.hash}`);
+}
+
 function loadLine(line) {
   currentLine = line;
+  syncUrlToLine(line);
   cg.set({ orientation: line.playerColor });
   if (appMode === 'learn') enterLearnMode();
   else enterPracticeMode();
@@ -623,12 +651,16 @@ function buildLineSelector() {
     opt.textContent = `${line.title}: ${line.subtitle}`;
     sel.appendChild(opt);
   });
+  sel.value = String(LINES.indexOf(currentLine));
   sel.addEventListener('change', () => loadLine(LINES[+sel.value]));
 }
 
 // ── Init ──────────────────────────────────────────────────────────────────────
 
 function init() {
+  // Resolve the line before the board is built — orientation depends on it.
+  currentLine = lineFromUrl() || currentLine;
+
   cg = initBoard(
     document.getElementById('board'),
     currentLine.playerColor,
