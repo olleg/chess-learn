@@ -6,8 +6,9 @@ import italianData from '../data/italian-giuoco.json';
 import dragonG4Data from '../data/dragon-g4.json';
 import dragonH5Data from '../data/dragon-h5.json';
 import dragonKb1Data from '../data/dragon-kb1.json';
+import alapinData from '../data/alapin.json';
 
-const LINES = [dragonData, dragonKb1Data, dragonG4Data, dragonH5Data, italianData];
+const LINES = [dragonData, dragonKb1Data, dragonG4Data, dragonH5Data, alapinData, italianData];
 
 // ── State ──────────────────────────────────────────────────────────────────────
 

@@ -61,6 +61,7 @@ const files = [
   join(__dirname, '..', 'data', 'dragon-g4.json'),
   join(__dirname, '..', 'data', 'dragon-h5.json'),
   join(__dirname, '..', 'data', 'dragon-kb1.json'),
+  join(__dirname, '..', 'data', 'alapin.json'),
   join(__dirname, '..', 'data', 'italian-giuoco.json'),
 ];
 

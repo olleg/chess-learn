@@ -1,6 +1,6 @@
 # Dragon Trainer — Architecture Reference
 
-A client-side chess opening trainer. Five annotated lines — four Sicilian Dragons and one Italian — each played from Black's side. Designed for a single user on a tablet.
+A client-side chess opening trainer. Six annotated lines — four Sicilian Dragons, a Sicilian Alapin, and an Italian. Designed for a single user on a tablet.
 
 ## Running the project
 
@@ -36,6 +36,7 @@ dragon-trainer/
 │   ├── dragon-kb1.json         # 76 half-moves, 11.Kb1 main line + variations
 │   ├── dragon-g4.json          # 68 half-moves, g4 Attack + variations
 │   ├── dragon-h5.json          # 60 half-moves, 13.h5 line + variations
+│   ├── alapin.json             # 50 half-moves, 2.c3 + variations
 │   └── italian-giuoco.json     # 35 half-moves, Möller Attack
 └── scripts/
     └── validate-line.js        # Node.js script: verifies JSON against chess.js
@@ -105,21 +106,29 @@ Optional per-move fields:
 - `label` — attribution or prose from the source (`"(Стец)"`, `"плохо"`).
 - `drill: true` — practise this variation. Anything without the flag is Learn-mode study material only.
 
-Run `npm run validate` any time after editing the JSON. It replays every variation at every depth through chess.js; `--verbose` lists each move. 493 moves across the five files as of the last import.
+Run `npm run validate` any time after editing the JSON. It replays every variation at every depth through chess.js; `--verbose` lists each move. 627 moves across the six files as of the last import.
+
+En passant and promotion need no special handling: moves are stored as `from`/`to` and replayed with `chess.move({from, to, promotion: 'q'})`, which resolves both, and the board is re-set from `chess.fen()` after every move so a pawn captured en passant disappears correctly. `alapin.json` contains an en passant capture in a sub-variation, and `dragon-h5`'s closing note a promotion.
 
 ## Editorial decisions on the imported games
 
-The three annotated Dragons were transcribed from PDF game scores. Where the source and a usable trainer disagreed, these calls were made — revisit them before re-importing:
+The three annotated Dragons and the Alapin were transcribed from PDF game scores. Where the source and a usable trainer disagreed, these calls were made — revisit them before re-importing:
 
 **Move orders were normalised so the lines don't contradict each other.** `dragon-h5` and `dragon-kb1` reach an identical position after 10.O-O-O. The source played 10…Ne5 in one and 10…Qa5 in the other — and the h5 notes explicitly warn against 10…Qa5. `dragon-kb1` was therefore reordered to 10…Ne5 11.Kb1 Qa5 12.Bb3 Rfc8, a transposition verified to reach the same FEN by move 13. Both lines now train the same reply. **If you add another Dragon, check this first** — two lines demanding different moves from one position means Practice punishes the user for what the other line taught.
 
-**Check markers come from chess.js, not the PDF.** The sources omit most of them; 16 moves across the three games gained a `+` or `#`. Several are discovered checks (an opening c-file behind Rc8, the long diagonal behind Bg7) — exactly the tactical point, so they are worth showing.
+A different opening reaching the same position as another line is *not* the same problem: `alapin.json` and `italian-giuoco.json` differ at move 1 (1…c5 vs 1…e5), which is fine — the user picks the line from the dropdown, and lines are never matched against each other at runtime. Only a same-opening clash in a position a learner could confuse matters.
+
+**Check markers come from chess.js, not the PDF.** The sources omit most of them; 16 moves across the three Dragons gained a `+` or `#`. Several are discovered checks (an opening c-file behind Rc8, the long diagonal behind Bg7) — exactly the tactical point, so they are worth showing.
+
+**`alapin.json` stops at 25…Rad8.** The game runs to move 62; past the liquidation it is rook-versus-two-bishops technique, including a long stretch of White shuffling bishops. The remaining 37 moves are preserved verbatim in the closing note.
 
 **`dragon-h5` stops at 30…gxh5.** The game runs to move 46, but everything past 30 is rook-endgame technique rather than opening knowledge, and 46 Black moves under restart-on-mistake is punishing. The remaining moves are preserved verbatim in the closing note.
 
 **`dragon-kb1` ends on 38…Nb3, which was not played.** The game was agreed drawn at 38.Kb1; the annotator notes 38…Nb3 would have given winning chances. It is appended so the run ends on a Black move, and the note says plainly that the game was drawn there.
 
-**Inferior game moves stay in the main line.** They are marked `?!` with a note, and the annotator's improvement is a drilled side line. Promoting the improvement instead is not possible: those variations are 3- and 9-ply fragments that never rejoin the game, so promoting them would truncate 20+ moves of annotated play.
+**Inferior game moves stay in the main line.** They are marked `?!` with a note, and the annotator's improvement is a drilled side line — `dragon-h5` 22…axb3, `dragon-kb1` 26…Rb4, and `alapin` 14…Bb7 (where the source labels the alternative *правильно!*, so the game move is an outright error). Promoting the improvement instead is not possible: those variations are 3- to 11-ply fragments that never rejoin the game, so promoting them would truncate 20+ moves of annotated play.
+
+**Only the author's own commentary becomes a `note`.** The generated English diagram captions in the PDFs ("zwischenzug wins the exchange") are not the annotator's words and are left out; a move the source marks with `!` gets a `glyph` instead.
 
 ## Hard rules
 
