@@ -40,7 +40,7 @@
     {"moveIndex":28,"player":"white","from":"d4","to":"b3","san":"Nb3"},
     {"moveIndex":29,"player":"black","from":"a5","to":"c7","san":"Qc7"},
     {"moveIndex":30,"player":"white","from":"e3","to":"d4","san":"Bd4","alternatives":[
-      {"label":"Очень сильное продолжение","drill":true,"moves":[
+      {"label":"Очень сильное продолжение","moves":[
         {"player":"white","from":"g2","to":"g4","san":"g4"},
         {"player":"black","from":"a8","to":"c8","san":"Rc8"},
         {"player":"white","from":"e4","to":"e5","san":"e5","glyph":"↑","alternatives":[

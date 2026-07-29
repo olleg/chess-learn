@@ -145,6 +145,15 @@ A different opening reaching the same position as another line is *not* the same
 
 **`dragon-kb1` ends on 38…Nb3, which was not played.** The game was agreed drawn at 38.Kb1; the annotator notes 38…Nb3 would have given winning chances. It is appended so the run ends on a Black move, and the note says plainly that the game was drawn there.
 
+**A drilled variation must be one the annotator endorses.** `drill: true` means "make the user play this", so a side line the source rejects must not carry it. Two were caught this way after the fact:
+
+- `dragon-g4` `22.g5 Bxd4 23.Bxd4 Rxc2` ends on the author's own *«мне не нравится»* — he disliked the resulting position, and preferred the nested `22…Rc3!?`. Undrilled.
+- `dragon-kb1` `16.g4 Rc8 17.e5` is labelled *«Очень сильное продолжение»* — very strong **for White** — and the line simply stops, with no answer for Black. You cannot drill an answer the source does not give. Undrilled.
+
+Note the asymmetry with the rule above: a *main-line* move the annotator criticises stays (it is what was played, marked `?!`, with the improvement drilled beside it), but a *variation* the annotator criticises should not be drilled at all — there is no reason to rehearse a line nobody recommends. The harness checks every drilled variation's label and notes against a list of rejection words.
+
+Nested variations are never drilled regardless of the flag: `startBranching` is only reached from a main-line move, so a `drill: true` deeper down is silently inert. Keep the flag at the top level.
+
 **Inferior game moves stay in the main line.** They are marked `?!` with a note, and the annotator's improvement is a drilled side line — `dragon-h5` 22…axb3, `dragon-kb1` 26…Rb4, and `alapin` 14…Bb7 (where the source labels the alternative *правильно!*, so the game move is an outright error). Promoting the improvement instead is not possible: those variations are 3- to 11-ply fragments that never rejoin the game, so promoting them would truncate 20+ moves of annotated play.
 
 **Only the author's own commentary becomes a `note`.** The generated English diagram captions in the PDFs ("zwischenzug wins the exchange") are not the annotator's words and are left out; a move the source marks with `!` gets a `glyph` instead.
