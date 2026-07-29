@@ -1,0 +1,37 @@
+{
+  "id": "closed-sicilian",
+  "title": "Sicilian Closed",
+  "subtitle": "2.Nc3 — Play as Black",
+  "playerColor": "black",
+  "moves": [
+    {"moveIndex":0,"player":"white","from":"e2","to":"e4","san":"e4"},
+    {"moveIndex":1,"player":"black","from":"c7","to":"c5","san":"c5"},
+    {"moveIndex":2,"player":"white","from":"b1","to":"c3","san":"Nc3"},
+    {"moveIndex":3,"player":"black","from":"b8","to":"c6","san":"Nc6"},
+    {"moveIndex":4,"player":"white","from":"g2","to":"g3","san":"g3","alternatives":[
+      {"label":"Grand Prix Attack","drill":true,"moves":[
+        {"player":"white","from":"f2","to":"f4","san":"f4"},
+        {"player":"black","from":"g7","to":"g6","san":"g6"},
+        {"player":"white","from":"g1","to":"f3","san":"Nf3"},
+        {"player":"black","from":"f8","to":"g7","san":"Bg7"},
+        {"player":"white","from":"f1","to":"c4","san":"Bc4"},
+        {"player":"black","from":"e7","to":"e6","san":"e6"}
+      ]}
+    ]},
+    {"moveIndex":5,"player":"black","from":"g7","to":"g6","san":"g6"},
+    {"moveIndex":6,"player":"white","from":"f1","to":"g2","san":"Bg2"},
+    {"moveIndex":7,"player":"black","from":"f8","to":"g7","san":"Bg7"},
+    {"moveIndex":8,"player":"white","from":"d2","to":"d3","san":"d3"},
+    {"moveIndex":9,"player":"black","from":"d7","to":"d6","san":"d6"},
+    {"moveIndex":10,"player":"white","from":"f2","to":"f4","san":"f4"},
+    {"moveIndex":11,"player":"black","from":"e7","to":"e6","san":"e6","note":"…e6 holds up White’s f4-f5 push and makes room for …Nge7."},
+    {"moveIndex":12,"player":"white","from":"g1","to":"f3","san":"Nf3"},
+    {"moveIndex":13,"player":"black","from":"g8","to":"e7","san":"Nge7"},
+    {"moveIndex":14,"player":"white","from":"e1","to":"g1","san":"O-O"},
+    {"moveIndex":15,"player":"black","from":"e8","to":"g8","san":"O-O"},
+    {"moveIndex":16,"player":"white","from":"c1","to":"e3","san":"Be3"},
+    {"moveIndex":17,"player":"black","from":"c6","to":"d4","san":"Nd4","note":"d4 is the blockading square. White has no quick attack, so Black plays on the queenside."},
+    {"moveIndex":18,"player":"white","from":"d1","to":"d2","san":"Qd2"},
+    {"moveIndex":19,"player":"black","from":"a8","to":"b8","san":"Rb8","note":"The plan is …b5, …b4 and pressure down the b-file — the same wing race as the Dragon, only slower."}
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "id": "morra",
+  "title": "Smith-Morra Gambit",
+  "subtitle": "Declined — Play as Black",
+  "playerColor": "black",
+  "moves": [
+    {"moveIndex":0,"player":"white","from":"e2","to":"e4","san":"e4"},
+    {"moveIndex":1,"player":"black","from":"c7","to":"c5","san":"c5"},
+    {"moveIndex":2,"player":"white","from":"d2","to":"d4","san":"d4"},
+    {"moveIndex":3,"player":"black","from":"c5","to":"d4","san":"cxd4"},
+    {"moveIndex":4,"player":"white","from":"c2","to":"c3","san":"c3"},
+    {"moveIndex":5,"player":"black","from":"g8","to":"f6","san":"Nf6","glyph":"!","note":"Declining. Accepting hands White a free tempo-rich attack; …Nf6 steers the game into the Alapin instead.","alternatives":[
+      {"label":"accepting the gambit","moves":[
+        {"player":"black","from":"d4","to":"c3","san":"dxc3"},
+        {"player":"white","from":"b1","to":"c3","san":"Nxc3"},
+        {"player":"black","from":"b8","to":"c6","san":"Nc6"},
+        {"player":"white","from":"g1","to":"f3","san":"Nf3"},
+        {"player":"black","from":"d7","to":"d6","san":"d6"},
+        {"player":"white","from":"f1","to":"c4","san":"Bc4"},
+        {"player":"black","from":"e7","to":"e6","san":"e6"},
+        {"player":"white","from":"e1","to":"g1","san":"O-O"},
+        {"player":"black","from":"g8","to":"f6","san":"Nf6"},
+        {"player":"white","from":"d1","to":"e2","san":"Qe2"},
+        {"player":"black","from":"f8","to":"e7","san":"Be7"},
+        {"player":"white","from":"f1","to":"d1","san":"Rd1"},
+        {"player":"black","from":"e6","to":"e5","san":"e5"}
+      ]}
+    ]},
+    {"moveIndex":6,"player":"white","from":"e4","to":"e5","san":"e5","alternatives":[
+      {"label":"e4 is undefended","drill":true,"moves":[
+        {"player":"white","from":"c3","to":"d4","san":"cxd4","glyph":"?"},
+        {"player":"black","from":"f6","to":"e4","san":"Nxe4"}
+      ]}
+    ]},
+    {"moveIndex":7,"player":"black","from":"f6","to":"d5","san":"Nd5"},
+    {"moveIndex":8,"player":"white","from":"g1","to":"f3","san":"Nf3"},
+    {"moveIndex":9,"player":"black","from":"b8","to":"c6","san":"Nc6"},
+    {"moveIndex":10,"player":"white","from":"c3","to":"d4","san":"cxd4"},
+    {"moveIndex":11,"player":"black","from":"d7","to":"d6","san":"d6","note":"This is exactly the Alapin position after 6.cxd4 — continue in the 2.c3 line."}
+  ]
+}

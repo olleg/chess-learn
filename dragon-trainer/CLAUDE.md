@@ -1,6 +1,6 @@
 # Dragon Trainer — Architecture Reference
 
-A client-side chess opening trainer. Six annotated lines — four Sicilian Dragons, a Sicilian Alapin, and an Italian. Designed for a single user on a tablet.
+A client-side chess opening trainer. Ten lines: a Sicilian repertoire for Black (four Open Sicilian Dragons plus four anti-Sicilians), a King's Indian against 1.d4, and one Italian for White. Designed for a single user on a tablet.
 
 ## Running the project
 
@@ -37,6 +37,10 @@ dragon-trainer/
 │   ├── dragon-g4.json          # 68 half-moves, g4 Attack + variations
 │   ├── dragon-h5.json          # 60 half-moves, 13.h5 line + variations
 │   ├── alapin.json             # 50 half-moves, 2.c3 + variations
+│   ├── moscow.json             # 22 half-moves, 3.Bb5+
+│   ├── closed-sicilian.json    # 20 half-moves, 2.Nc3
+│   ├── morra.json              # 12 half-moves, Smith-Morra declined
+│   ├── kings-indian.json       # 30 half-moves, Classical KID
 │   └── italian-giuoco.json     # 35 half-moves, Möller Attack
 └── scripts/
     └── validate-line.js        # Node.js script: verifies JSON against chess.js
@@ -108,9 +112,22 @@ Optional per-move fields:
 - `label` — attribution or prose from the source (`"(Стец)"`, `"плохо"`).
 - `drill: true` — practise this variation. Anything without the flag is Learn-mode study material only.
 
-Run `npm run validate` any time after editing the JSON. It replays every variation at every depth through chess.js; `--verbose` lists each move. 627 moves across the six files as of the last import.
+Run `npm run validate` any time after editing the JSON. It replays every variation at every depth through chess.js; `--verbose` lists each move. 733 moves across the ten files as of the last import.
+
+It then runs a **cross-line consistency check**: if two lines ask the user to play a different move from the same position, Practice would punish whatever the other line taught, so that is a hard error. Only the player's own moves are compared (the opponent's side is played for them, so the Sicilians answering 1.e4 with `…c5` do not clash with the Italian's `…e5`, which the computer plays), and only main lines — within one line a variation deliberately differs from the main move at the same position. This is the check that caught the 13.h5 / 11.Kb1 clash at move 10; it now runs automatically rather than living in a scratch script.
 
 En passant and promotion need no special handling: moves are stored as `from`/`to` and replayed with `chess.move({from, to, promotion: 'q'})`, which resolves both, and the board is re-set from `chess.fen()` after every move so a pawn captured en passant disappears correctly. `alapin.json` contains an en passant capture in a sub-variation, and `dragon-h5`'s closing note a promotion.
+
+## Two kinds of line
+
+**Annotated games** (`dragon-*.json`, `alapin.json`, `italian-giuoco.json`) come from PDF game scores with the coach's Russian commentary. The commentary is the point — it is why the moves are understood rather than memorised.
+
+**Theory lines** (`moscow.json`, `closed-sicilian.json`, `morra.json`, `kings-indian.json`) were authored to fill repertoire holes: 1.d4 had no answer at all, and `3.Bb5+` / `2.Nc3` / the Smith-Morra are common replies the Dragon lines never reach. Every move is standard main-line theory verified through chess.js, but there is no game behind them and no coach's commentary — their notes are explanatory and written in English, which also keeps them visually distinct from the sourced Russian ones. Two consequences worth knowing:
+
+- They are short on purpose (6–15 of the player's moves). Without a game to follow there is no natural end, so they stop where the setup is complete and the plan is stated in a closing note.
+- The *choice* of line is a judgement call, not a fact. If the coach teaches a different anti-Sicilian, replace them rather than adding alongside — two answers to one position is exactly what the cross-line check forbids.
+
+`morra.json` deliberately transposes: after `1.e4 c5 2.d4 cxd4 3.c3 Nf6 4.e5 Nd5 5.Nf3 Nc6 6.cxd4 d6` the position is identical to `alapin.json` after its own move 6, so declining the gambit lands in a line already drilled. The harness asserts the two FENs match, so the claim in the closing note cannot silently rot.
 
 ## Editorial decisions on the imported games
 

@@ -7,8 +7,18 @@ import dragonG4Data from '../data/dragon-g4.json';
 import dragonH5Data from '../data/dragon-h5.json';
 import dragonKb1Data from '../data/dragon-kb1.json';
 import alapinData from '../data/alapin.json';
+import moscowData from '../data/moscow.json';
+import closedSicilianData from '../data/closed-sicilian.json';
+import morraData from '../data/morra.json';
+import kingsIndianData from '../data/kings-indian.json';
 
-const LINES = [dragonData, dragonKb1Data, dragonG4Data, dragonH5Data, alapinData, italianData];
+// Dropdown order: the four Open Sicilian Dragons, then the anti-Sicilians, then
+// 1.d4, then the one White line.
+const LINES = [
+  dragonData, dragonKb1Data, dragonG4Data, dragonH5Data,
+  alapinData, moscowData, closedSicilianData, morraData,
+  kingsIndianData, italianData,
+];
 
 // ── State ──────────────────────────────────────────────────────────────────────
 
