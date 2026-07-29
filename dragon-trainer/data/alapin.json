@@ -61,114 +61,114 @@
         {"player":"black","from":"b7","to":"d7","san":"Qd7","glyph":"="}
       ]}
     ]},
-    {"moveIndex":27,"player":"black","from":"c8","to":"b7","san":"Bb7","glyph":"?!","note":"Ход партии. Правильно было 14…Rd8.","alternatives":[
-      {"label":"правильно!","drill":true,"moves":[
-        {"player":"black","from":"f8","to":"d8","san":"Rd8","glyph":"!"},
-        {"player":"white","from":"f3","to":"g5","san":"Ng5","alternatives":[
-          {"moves":[
-            {"player":"white","from":"c1","to":"g5","san":"Bg5"},
-            {"player":"black","from":"c8","to":"b7","san":"Bb7"},
-            {"player":"white","from":"a1","to":"d1","san":"Rad1"},
-            {"player":"black","from":"e7","to":"g5","san":"Bxg5"},
-            {"player":"white","from":"f3","to":"g5","san":"Nxg5"},
-            {"player":"black","from":"h7","to":"h6","san":"h6"},
-            {"player":"white","from":"g5","to":"f3","san":"Nf3","alternatives":[
-              {"moves":[
-                {"player":"white","from":"e2","to":"h5","san":"Qh5"},
-                {"player":"black","from":"h6","to":"g5","san":"hxg5"},
-                {"player":"white","from":"h5","to":"h7","san":"Qh7+"},
-                {"player":"black","from":"g8","to":"f8","san":"Kf8"},
-                {"player":"white","from":"h7","to":"h8","san":"Qh8+"},
-                {"player":"black","from":"f8","to":"e7","san":"Ke7"},
-                {"player":"white","from":"h8","to":"g7","san":"Qxg7"},
-                {"player":"black","from":"d8","to":"g8","san":"Rg8"}
-              ]}
-            ]},
-            {"player":"black","from":"c6","to":"e7","san":"Ne7"}
-          ]}
-        ]},
-        {"player":"black","from":"c7","to":"e5","san":"Qxe5"},
-        {"player":"white","from":"d3","to":"h7","san":"Bxh7+"},
-        {"player":"black","from":"g8","to":"f8","san":"Kf8"},
-        {"player":"white","from":"h7","to":"e4","san":"Be4"},
+    {"moveIndex":27,"player":"black","from":"f8","to":"d8","san":"Rd8","glyph":"!","note":"«Правильно!» В партии было 14…Bb7 — ошибка.","alternatives":[
+      {"label":"ход партии — ошибка","moves":[
+        {"player":"black","from":"c8","to":"b7","san":"Bb7","glyph":"?!"},
+        {"player":"white","from":"f3","to":"g5","san":"Ng5"},
         {"player":"black","from":"e7","to":"g5","san":"Bxg5"},
         {"player":"white","from":"c1","to":"g5","san":"Bxg5"},
-        {"player":"black","from":"e5","to":"g5","san":"Qxg5"},
-        {"player":"white","from":"e4","to":"c6","san":"Bxc6"},
-        {"player":"black","from":"a8","to":"b8","san":"Rb8"}
-      ]}
-    ]},
-    {"moveIndex":28,"player":"white","from":"f3","to":"g5","san":"Ng5"},
-    {"moveIndex":29,"player":"black","from":"e7","to":"g5","san":"Bxg5"},
-    {"moveIndex":30,"player":"white","from":"c1","to":"g5","san":"Bxg5"},
-    {"moveIndex":31,"player":"black","from":"c6","to":"e7","san":"Ne7"},
-    {"moveIndex":32,"player":"white","from":"e2","to":"h5","san":"Qh5"},
-    {"moveIndex":33,"player":"black","from":"e7","to":"f5","san":"Nf5","alternatives":[
-      {"moves":[
-        {"player":"black","from":"e7","to":"g6","san":"Ng6"},
-        {"player":"white","from":"e1","to":"e3","san":"Re3"},
-        {"player":"black","from":"c7","to":"c3","san":"Qxc3"},
-        {"player":"white","from":"a1","to":"d1","san":"Rd1","alternatives":[
+        {"player":"black","from":"c6","to":"e7","san":"Ne7"},
+        {"player":"white","from":"e2","to":"h5","san":"Qh5"},
+        {"player":"black","from":"e7","to":"f5","san":"Nf5","alternatives":[
           {"moves":[
-            {"player":"white","from":"a1","to":"e1","san":"Rae1"},
-            {"player":"black","from":"f8","to":"c8","san":"Rfc8"},
-            {"player":"white","from":"d3","to":"g6","san":"Bxg6"},
-            {"player":"black","from":"h7","to":"g6","san":"hxg6"},
-            {"player":"white","from":"h5","to":"h4","san":"Qh4"},
-            {"player":"black","from":"c3","to":"a5","san":"Qa5"},
-            {"player":"white","from":"e1","to":"f1","san":"Rf1"},
-            {"player":"black","from":"a5","to":"d5","san":"Qd5"}
+            {"player":"black","from":"e7","to":"g6","san":"Ng6"},
+            {"player":"white","from":"e1","to":"e3","san":"Re3"},
+            {"player":"black","from":"c7","to":"c3","san":"Qxc3"},
+            {"player":"white","from":"a1","to":"d1","san":"Rd1","alternatives":[
+              {"moves":[
+                {"player":"white","from":"a1","to":"e1","san":"Rae1"},
+                {"player":"black","from":"f8","to":"c8","san":"Rfc8"},
+                {"player":"white","from":"d3","to":"g6","san":"Bxg6"},
+                {"player":"black","from":"h7","to":"g6","san":"hxg6"},
+                {"player":"white","from":"h5","to":"h4","san":"Qh4"},
+                {"player":"black","from":"c3","to":"a5","san":"Qa5"},
+                {"player":"white","from":"e1","to":"f1","san":"Rf1"},
+                {"player":"black","from":"a5","to":"d5","san":"Qd5"}
+              ]}
+            ]},
+            {"player":"black","from":"c3","to":"c6","san":"Qc6"},
+            {"player":"white","from":"d3","to":"e4","san":"Be4"},
+            {"player":"black","from":"c6","to":"e4","san":"Qxe4"},
+            {"player":"white","from":"e3","to":"e4","san":"Rxe4"},
+            {"player":"black","from":"b7","to":"e4","san":"Bxe4"},
+            {"player":"white","from":"h5","to":"e2","san":"Qe2"},
+            {"player":"black","from":"e4","to":"d5","san":"Bd5"}
           ]}
         ]},
-        {"player":"black","from":"c3","to":"c6","san":"Qc6"},
-        {"player":"white","from":"d3","to":"e4","san":"Be4"},
-        {"player":"black","from":"c6","to":"e4","san":"Qxe4"},
-        {"player":"white","from":"e3","to":"e4","san":"Rxe4"},
-        {"player":"black","from":"b7","to":"e4","san":"Bxe4"},
-        {"player":"white","from":"h5","to":"e2","san":"Qe2"},
-        {"player":"black","from":"e4","to":"d5","san":"Bd5"}
-      ]}
-    ]},
-    {"moveIndex":34,"player":"white","from":"g2","to":"g4","san":"g4"},
-    {"moveIndex":35,"player":"black","from":"c7","to":"c3","san":"Qxc3","alternatives":[
-      {"moves":[
-        {"player":"black","from":"g7","to":"g6","san":"g6"},
-        {"player":"white","from":"h5","to":"h3","san":"Qh3"},
-        {"player":"black","from":"f5","to":"g7","san":"Ng7","glyph":"↑"}
-      ]}
-    ]},
-    {"moveIndex":36,"player":"white","from":"a1","to":"d1","san":"Rad1","alternatives":[
-      {"drill":true,"moves":[
-        {"player":"white","from":"g4","to":"f5","san":"gxf5"},
-        {"player":"black","from":"c3","to":"d3","san":"Qxd3"},
-        {"player":"white","from":"f5","to":"e6","san":"fxe6"},
-        {"player":"black","from":"f7","to":"e6","san":"fxe6"}
-      ]},
-      {"drill":true,"moves":[
-        {"player":"white","from":"h5","to":"h3","san":"Qh3"},
-        {"player":"black","from":"f7","to":"f6","san":"f6"},
-        {"player":"white","from":"g4","to":"f5","san":"gxf5"},
-        {"player":"black","from":"a8","to":"d8","san":"Rad8","alternatives":[
+        {"player":"white","from":"g2","to":"g4","san":"g4"},
+        {"player":"black","from":"c7","to":"c3","san":"Qxc3","alternatives":[
           {"moves":[
-            {"player":"black","from":"f6","to":"g5","san":"fxg5"},
-            {"player":"white","from":"f5","to":"f6","san":"f6"},
-            {"player":"black","from":"g7","to":"g6","san":"g6"}
+            {"player":"black","from":"g7","to":"g6","san":"g6"},
+            {"player":"white","from":"h5","to":"h3","san":"Qh3"},
+            {"player":"black","from":"f5","to":"g7","san":"Ng7","glyph":"↑"}
           ]}
-        ]}
+        ]},
+        {"player":"white","from":"a1","to":"d1","san":"Rad1","alternatives":[
+          {"moves":[
+            {"player":"white","from":"g4","to":"f5","san":"gxf5"},
+            {"player":"black","from":"c3","to":"d3","san":"Qxd3"},
+            {"player":"white","from":"f5","to":"e6","san":"fxe6"},
+            {"player":"black","from":"f7","to":"e6","san":"fxe6"}
+          ]},
+          {"moves":[
+            {"player":"white","from":"h5","to":"h3","san":"Qh3"},
+            {"player":"black","from":"f7","to":"f6","san":"f6"},
+            {"player":"white","from":"g4","to":"f5","san":"gxf5"},
+            {"player":"black","from":"a8","to":"d8","san":"Rad8","alternatives":[
+              {"moves":[
+                {"player":"black","from":"f6","to":"g5","san":"fxg5"},
+                {"player":"white","from":"f5","to":"f6","san":"f6"},
+                {"player":"black","from":"g7","to":"g6","san":"g6"}
+              ]}
+            ]}
+          ]}
+        ]},
+        {"player":"black","from":"b7","to":"f3","san":"Bf3","glyph":"!"},
+        {"player":"white","from":"h5","to":"h3","san":"Qh3"},
+        {"player":"black","from":"f3","to":"d1","san":"Bxd1"},
+        {"player":"white","from":"e1","to":"d1","san":"Rxd1"},
+        {"player":"black","from":"c3","to":"e5","san":"Qxe5"},
+        {"player":"white","from":"g4","to":"f5","san":"gxf5"},
+        {"player":"black","from":"e6","to":"f5","san":"exf5"},
+        {"player":"white","from":"h3","to":"f5","san":"Qxf5"},
+        {"player":"black","from":"e5","to":"f5","san":"Qxf5"},
+        {"player":"white","from":"d3","to":"f5","san":"Bxf5"},
+        {"player":"black","from":"f8","to":"e8","san":"Rfe8"},
+        {"player":"white","from":"g5","to":"e3","san":"Be3"},
+        {"player":"black","from":"a8","to":"d8","san":"Rad8","note":"Чёрные выиграли качество, ферзи разменяны. Окончание партии: 26.Rc1 Re7 27.Kg2 f6 28.a4 g6 29.Bc2 Kg7 30.Bb3 h6 31.Rc6 Rd3 32.Bc2 Rdd7 33.Bb3 Rc7 34.Bd5 Rxc6 35.Bxc6 Rc7 36.Bd5 g5 37.Kg3 Kg6 38.h4 Rc3 39.hxg5 hxg5 40.Kf3 f5 41.Ke2 Ra3 42.Bc6 f4 43.Bd4 g4 44.Bb5 Kg5 45.Be5 Ra2+ 46.Ke1 Kf5 47.Bb8 a6 48.Bd7+ Kg5 49.Bc7 Rb2 50.Bd8+ Kh5 51.Be8+ Kh6 52.Bc7 Rb4 53.Bd7 Kg5 54.Bd8+ Kh5 55.Bf6 b5 56.axb5 axb5 57.Be8+ Kh6 58.Kd2 g3 59.fxg3 fxg3 60.Ke3 Rg4 61.Bc6 Rg6 62.Bh4 Rxc6 0–1."}
       ]}
     ]},
-    {"moveIndex":37,"player":"black","from":"b7","to":"f3","san":"Bf3","glyph":"!"},
-    {"moveIndex":38,"player":"white","from":"h5","to":"h3","san":"Qh3"},
-    {"moveIndex":39,"player":"black","from":"f3","to":"d1","san":"Bxd1"},
-    {"moveIndex":40,"player":"white","from":"e1","to":"d1","san":"Rxd1"},
-    {"moveIndex":41,"player":"black","from":"c3","to":"e5","san":"Qxe5"},
-    {"moveIndex":42,"player":"white","from":"g4","to":"f5","san":"gxf5"},
-    {"moveIndex":43,"player":"black","from":"e6","to":"f5","san":"exf5"},
-    {"moveIndex":44,"player":"white","from":"h3","to":"f5","san":"Qxf5"},
-    {"moveIndex":45,"player":"black","from":"e5","to":"f5","san":"Qxf5"},
-    {"moveIndex":46,"player":"white","from":"d3","to":"f5","san":"Bxf5"},
-    {"moveIndex":47,"player":"black","from":"f8","to":"e8","san":"Rfe8"},
-    {"moveIndex":48,"player":"white","from":"g5","to":"e3","san":"Be3"},
-    {"moveIndex":49,"player":"black","from":"a8","to":"d8","san":"Rad8","note":"Чёрные выиграли качество, ферзи разменяны. Окончание партии: 26.Rc1 Re7 27.Kg2 f6 28.a4 g6 29.Bc2 Kg7 30.Bb3 h6 31.Rc6 Rd3 32.Bc2 Rdd7 33.Bb3 Rc7 34.Bd5 Rxc6 35.Bxc6 Rc7 36.Bd5 g5 37.Kg3 Kg6 38.h4 Rc3 39.hxg5 hxg5 40.Kf3 f5 41.Ke2 Ra3 42.Bc6 f4 43.Bd4 g4 44.Bb5 Kg5 45.Be5 Ra2+ 46.Ke1 Kf5 47.Bb8 a6 48.Bd7+ Kg5 49.Bc7 Rb2 50.Bd8+ Kh5 51.Be8+ Kh6 52.Bc7 Rb4 53.Bd7 Kg5 54.Bd8+ Kh5 55.Bf6 b5 56.axb5 axb5 57.Be8+ Kh6 58.Kd2 g3 59.fxg3 fxg3 60.Ke3 Rg4 61.Bc6 Rg6 62.Bh4 Rxc6 0–1."}
+    {"moveIndex":28,"player":"white","from":"f3","to":"g5","san":"Ng5","alternatives":[
+      {"moves":[
+        {"player":"white","from":"c1","to":"g5","san":"Bg5"},
+        {"player":"black","from":"c8","to":"b7","san":"Bb7"},
+        {"player":"white","from":"a1","to":"d1","san":"Rad1"},
+        {"player":"black","from":"e7","to":"g5","san":"Bxg5"},
+        {"player":"white","from":"f3","to":"g5","san":"Nxg5"},
+        {"player":"black","from":"h7","to":"h6","san":"h6"},
+        {"player":"white","from":"g5","to":"f3","san":"Nf3","alternatives":[
+          {"moves":[
+            {"player":"white","from":"e2","to":"h5","san":"Qh5"},
+            {"player":"black","from":"h6","to":"g5","san":"hxg5"},
+            {"player":"white","from":"h5","to":"h7","san":"Qh7+"},
+            {"player":"black","from":"g8","to":"f8","san":"Kf8"},
+            {"player":"white","from":"h7","to":"h8","san":"Qh8+"},
+            {"player":"black","from":"f8","to":"e7","san":"Ke7"},
+            {"player":"white","from":"h8","to":"g7","san":"Qxg7"},
+            {"player":"black","from":"d8","to":"g8","san":"Rg8"}
+          ]}
+        ]},
+        {"player":"black","from":"c6","to":"e7","san":"Ne7"}
+      ]}
+    ]},
+    {"moveIndex":29,"player":"black","from":"c7","to":"e5","san":"Qxe5"},
+    {"moveIndex":30,"player":"white","from":"d3","to":"h7","san":"Bxh7+"},
+    {"moveIndex":31,"player":"black","from":"g8","to":"f8","san":"Kf8"},
+    {"moveIndex":32,"player":"white","from":"h7","to":"e4","san":"Be4"},
+    {"moveIndex":33,"player":"black","from":"e7","to":"g5","san":"Bxg5"},
+    {"moveIndex":34,"player":"white","from":"c1","to":"g5","san":"Bxg5"},
+    {"moveIndex":35,"player":"black","from":"e5","to":"g5","san":"Qxg5"},
+    {"moveIndex":36,"player":"white","from":"e4","to":"c6","san":"Bxc6"},
+    {"moveIndex":37,"player":"black","from":"a8","to":"b8","san":"Rb8","note":"Материал равен. 19.Bxc6 напал на ладью a8 — отсюда …Rb8. Продолжение партии (14…Bb7) — в боковой линии."}
   ]
 }

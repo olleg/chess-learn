@@ -36,7 +36,7 @@ dragon-trainer/
 │   ├── dragon-kb1.json         # 76 half-moves, 11.Kb1 main line + variations
 │   ├── dragon-g4.json          # 68 half-moves, g4 Attack + variations
 │   ├── dragon-h5.json          # 60 half-moves, 13.h5 line + variations
-│   ├── alapin.json             # 50 half-moves, 2.c3 + variations
+│   ├── alapin.json             # 38 half-moves, 2.c3 + variations
 │   ├── moscow.json             # 22 half-moves, 3.Bb5+
 │   ├── closed-sicilian.json    # 20 half-moves, 2.Nc3
 │   ├── morra.json              # 12 half-moves, Smith-Morra declined
@@ -112,7 +112,7 @@ Optional per-move fields:
 - `label` — attribution or prose from the source (`"(Стец)"`, `"плохо"`).
 - `drill: true` — practise this variation. Anything without the flag is Learn-mode study material only.
 
-Run `npm run validate` any time after editing the JSON. It replays every variation at every depth through chess.js; `--verbose` lists each move. 733 moves across the ten files as of the last import.
+Run `npm run validate` any time after editing the JSON. It replays every variation at every depth through chess.js; `--verbose` lists each move. 752 moves across the ten files as of the last import (30 / 115 / 207 / 106 / 134 / 30 / 26 / 27 / 42 / 35, in dropdown order).
 
 It then runs a **cross-line consistency check**: if two lines ask the user to play a different move from the same position, Practice would punish whatever the other line taught, so that is a hard error. Only the player's own moves are compared (the opponent's side is played for them, so the Sicilians answering 1.e4 with `…c5` do not clash with the Italian's `…e5`, which the computer plays), and only main lines — within one line a variation deliberately differs from the main move at the same position. This is the check that caught the 13.h5 / 11.Kb1 clash at move 10; it now runs automatically rather than living in a scratch script.
 
@@ -153,6 +153,10 @@ A different opening reaching the same position as another line is *not* the same
 Note the asymmetry with the rule above: a *main-line* move the annotator criticises stays (it is what was played, marked `?!`, with the improvement drilled beside it), but a *variation* the annotator criticises should not be drilled at all — there is no reason to rehearse a line nobody recommends. The harness checks every drilled variation's label and notes against a list of rejection words.
 
 Nested variations are never drilled regardless of the flag: `startBranching` is only reached from a main-line move, so a `drill: true` deeper down is silently inert. Keep the flag at the top level.
+
+**`alapin.json` follows the correct move, not the game.** At move 14 the source marks `14…Rd8` *«правильно!»*, i.e. the game's `14…Bb7` was a mistake. The main line therefore plays `Rd8` and runs to `19…Rb8`; the whole game continuation — including the `19…Bf3!` zwischenzug and the endgame note — is kept as an undrilled side line labelled *«ход партии — ошибка»*. Nothing transcribed was lost, but nothing wrong is rehearsed either.
+
+This is a *different* call from the one below, and the difference is how the source words it: `неточно!` ("inaccurate") leaves the move in the main line with the improvement drilled beside it, whereas `правильно!` on the alternative says outright that the game move was wrong, so the alternative becomes the main line. Reading the annotator's wording is the whole job here.
 
 **Inferior game moves stay in the main line.** They are marked `?!` with a note, and the annotator's improvement is a drilled side line — `dragon-h5` 22…axb3, `dragon-kb1` 26…Rb4, and `alapin` 14…Bb7 (where the source labels the alternative *правильно!*, so the game move is an outright error). Promoting the improvement instead is not possible: those variations are 3- to 11-ply fragments that never rejoin the game, so promoting them would truncate 20+ moves of annotated play.
 
