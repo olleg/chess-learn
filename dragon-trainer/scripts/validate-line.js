@@ -94,6 +94,115 @@ function crossLineCheck(paths) {
   return conflicts;
 }
 
+// `drill: true` means "make the user play this", so a variation the annotator
+// rejects must not carry it. Both cases caught by hand were phrased plainly —
+// `dragon-g4`'s `плохо` label and the «Мне не нравится» note closing its 22.g5
+// line — so a word list is enough of a tripwire for the next one. Deliberately
+// conservative: `нельзя` is absent because a drilled line legitimately explains
+// why some *other* move fails, and `слабее` is listed rather than the stem
+// `слаб` so that "слабость" (a weakness to play against) does not trip it.
+const REJECTIONS = [
+  /ошиб/i, /(?<!не)плохо/i, /не нравится/i, /неточн/i,
+  /сомнительн/i, /хуже/i, /проигрыв/i, /слабее/i,
+  /mistake/i, /blunder/i, /dubious/i, /inferior/i, /refuted/i, /unsound/i,
+];
+
+// Only a drilled variation's own label and the notes on its own moves are
+// scanned. Nested variations are never drilled, so a rejection inside one is
+// study material rather than something the user is made to play — `dragon-g4`
+// has exactly that, a `плохо` label three levels down.
+function drilledVariationCheck(paths) {
+  let drilled = 0;
+  let rejected = 0;
+  let inert = 0;
+
+  for (const p of paths) {
+    const raw = JSON.parse(readFileSync(p, 'utf-8'));
+    const moves = Array.isArray(raw) ? raw : raw.moves;
+    const file = basename(p, '.json');
+
+    for (let i = 0; i < moves.length; i++) {
+      const alts = moves[i].alternatives || [];
+      for (let j = 0; j < alts.length; j++) {
+        if (alts[j].drill !== true) continue;
+        drilled++;
+        const prose = [alts[j].label, ...alts[j].moves.map(m => m.note)].filter(Boolean);
+        for (const text of prose) {
+          const hit = REJECTIONS.find(r => r.test(text));
+          if (!hit) continue;
+          rejected++;
+          console.error(`  DRILLED BUT REJECTED — ${file} move ${i} alt${j + 1} (${alts[j].moves[0].san})`);
+          console.error(`    ${hit} matched: "${text}"`);
+        }
+      }
+    }
+
+    inert += inertDrills(moves, file, 'main', 0);
+  }
+
+  console.log(`  ${drilled} drilled variation(s), ${rejected} rejected by the source, ${inert} inert flag(s)`);
+  return rejected + inert;
+}
+
+// `startBranching` is only reached from a main-line move, so a `drill: true`
+// deeper down never runs. Silent no-ops read as "this is drilled" to whoever
+// edits the file next, so they are an error: move the flag up or drop it.
+function inertDrills(moves, file, path, depth) {
+  let n = 0;
+  for (let i = 0; i < moves.length; i++) {
+    const alts = moves[i].alternatives || [];
+    for (let j = 0; j < alts.length; j++) {
+      const here = `${path}[${i}]/alt${j + 1}`;
+      if (depth > 0 && alts[j].drill === true) {
+        n++;
+        console.error(`  INERT DRILL FLAG — ${file} ${here} (${alts[j].moves[0].san}) is ${depth + 1} level(s) deep`);
+      }
+      n += inertDrills(alts[j].moves, file, here, depth + 1);
+    }
+  }
+  return n;
+}
+
+// `morra.json`'s closing note tells the user that declining the gambit lands in
+// the Alapin, a line they have already drilled. That is a claim about two main
+// lines reaching one position, and an edit to either could silently falsify it.
+const TRANSPOSITIONS = [
+  {
+    a: 'morra', aPly: 12, b: 'alapin', bPly: 12,
+    claim: 'morra 6…d6 reaches the alapin position after its own 6…d6',
+  },
+];
+
+function positionAfter(paths, id, ply) {
+  const p = paths.find(f => basename(f, '.json') === id);
+  if (!p) throw new Error(`transposition check: no data file for "${id}"`);
+  const raw = JSON.parse(readFileSync(p, 'utf-8'));
+  const moves = Array.isArray(raw) ? raw : raw.moves;
+  if (moves.length < ply) throw new Error(`transposition check: ${id} has ${moves.length} moves, needs ${ply}`);
+  const chess = new Chess();
+  for (const move of moves.slice(0, ply)) {
+    chess.move({ from: move.from, to: move.to, promotion: 'q' });
+  }
+  // First four FEN fields: placement, side to move, castling, en passant. The
+  // move counters are not part of "the same position" for training purposes.
+  return chess.fen().split(' ').slice(0, 4).join(' ');
+}
+
+function transpositionCheck(paths) {
+  let broken = 0;
+  for (const t of TRANSPOSITIONS) {
+    const a = positionAfter(paths, t.a, t.aPly);
+    const b = positionAfter(paths, t.b, t.bPly);
+    if (a === b) continue;
+    broken++;
+    console.error(`  BROKEN TRANSPOSITION — ${t.claim}`);
+    console.error(`    ${t.a.padEnd(18)} ${a}`);
+    console.error(`    ${t.b.padEnd(18)} ${b}`);
+  }
+  console.log(`  ${TRANSPOSITIONS.length} declared transposition(s), ${broken} broken`);
+  return broken;
+}
+
 const files = [
   join(__dirname, '..', 'data', 'dragon-main-line.json'),
   join(__dirname, '..', 'data', 'dragon-g4.json'),
@@ -117,6 +226,12 @@ for (const f of files) {
 
 console.log('\nCross-line consistency...');
 totalErrors += crossLineCheck(files);
+
+console.log('\nDrilled variations...');
+totalErrors += drilledVariationCheck(files);
+
+console.log('\nDeclared transpositions...');
+totalErrors += transpositionCheck(files);
 
 if (totalErrors === 0) {
   console.log('\nAll lines validated successfully.');

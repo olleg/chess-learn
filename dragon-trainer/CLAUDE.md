@@ -116,6 +116,15 @@ Run `npm run validate` any time after editing the JSON. It replays every variati
 
 It then runs a **cross-line consistency check**: if two lines ask the user to play a different move from the same position, Practice would punish whatever the other line taught, so that is a hard error. Only the player's own moves are compared (the opponent's side is played for them, so the Sicilians answering 1.e4 with `…c5` do not clash with the Italian's `…e5`, which the computer plays), and only main lines — within one line a variation deliberately differs from the main move at the same position. This is the check that caught the 13.h5 / 11.Kb1 clash at move 10; it now runs automatically rather than living in a scratch script.
 
+Then two checks over the `drill` flag, both hard errors:
+
+- **Drilled but rejected.** Every top-level `drill: true` variation has its `label` and the notes on its own moves matched against `REJECTIONS`, a word list in the script. Both cases previously caught by hand trip it — `dragon-g4`'s `плохо` label and the «Мне не нравится» note closing its 22.g5 line. It reads only the variation's *own* prose: nested variations are never drilled, so a rejection inside one is study material (`dragon-g4` has exactly that three levels down). The list is deliberately conservative — `нельзя` is absent because a drilled line legitimately explains why some *other* move fails, `слабее` is listed rather than the stem `слаб` so "слабость" does not trip it, and `плохо` carries a negative lookbehind so «неплохо» reads as the praise it is.
+- **Inert drill flag.** A `drill: true` below the top level never reaches `startBranching`, so it silently does nothing while reading as "this is drilled" to whoever edits next. Move it up or drop it.
+
+Last, **declared transpositions** in `TRANSPOSITIONS`: two main lines asserted to reach one position, compared on the first four FEN fields. There is one entry, the `morra` → `alapin` claim below.
+
+All four checks were verified to fire by breaking the data deliberately, not just to pass on it.
+
 En passant and promotion need no special handling: moves are stored as `from`/`to` and replayed with `chess.move({from, to, promotion: 'q'})`, which resolves both, and the board is re-set from `chess.fen()` after every move so a pawn captured en passant disappears correctly. `alapin.json` contains an en passant capture in a sub-variation, and `dragon-h5`'s closing note a promotion.
 
 ## Two kinds of line
@@ -150,15 +159,19 @@ A different opening reaching the same position as another line is *not* the same
 - `dragon-g4` `22.g5 Bxd4 23.Bxd4 Rxc2` ends on the author's own *«мне не нравится»* — he disliked the resulting position, and preferred the nested `22…Rc3!?`. Undrilled.
 - `dragon-kb1` `16.g4 Rc8 17.e5` is labelled *«Очень сильное продолжение»* — very strong **for White** — and the line simply stops, with no answer for Black. You cannot drill an answer the source does not give. Undrilled.
 
-Note the asymmetry with the rule above: a *main-line* move the annotator criticises stays (it is what was played, marked `?!`, with the improvement drilled beside it), but a *variation* the annotator criticises should not be drilled at all — there is no reason to rehearse a line nobody recommends. The harness checks every drilled variation's label and notes against a list of rejection words.
+Note the asymmetry with the rule above: a *main-line* move the annotator criticises stays (it is what was played, marked `?!`, with the improvement drilled beside it), but a *variation* the annotator criticises should not be drilled at all — there is no reason to rehearse a line nobody recommends. The harness enforces this — see the drilled-but-rejected check above.
 
-Nested variations are never drilled regardless of the flag: `startBranching` is only reached from a main-line move, so a `drill: true` deeper down is silently inert. Keep the flag at the top level.
+Nested variations are never drilled regardless of the flag: `startBranching` is only reached from a main-line move, so a `drill: true` deeper down is silently inert. Keep the flag at the top level; `npm run validate` errors if you don't.
 
 **`alapin.json` follows the correct move, not the game.** At move 14 the source marks `14…Rd8` *«правильно!»*, i.e. the game's `14…Bb7` was a mistake. The main line therefore plays `Rd8` and runs to `19…Rb8`; the whole game continuation — including the `19…Bf3!` zwischenzug and the endgame note — is kept as an undrilled side line labelled *«ход партии — ошибка»*. Nothing transcribed was lost, but nothing wrong is rehearsed either.
 
 This is a *different* call from the one below, and the difference is how the source words it: `неточно!` ("inaccurate") leaves the move in the main line with the improvement drilled beside it, whereas `правильно!` on the alternative says outright that the game move was wrong, so the alternative becomes the main line. Reading the annotator's wording is the whole job here.
 
-**Inferior game moves stay in the main line.** They are marked `?!` with a note, and the annotator's improvement is a drilled side line — `dragon-h5` 22…axb3, `dragon-kb1` 26…Rb4, and `alapin` 14…Bb7 (where the source labels the alternative *правильно!*, so the game move is an outright error). Promoting the improvement instead is not possible: those variations are 3- to 11-ply fragments that never rejoin the game, so promoting them would truncate 20+ moves of annotated play.
+Demoting `14…Bb7` left the line with no drilled variation at all — the only annotated line where Practice never branched. The two **White** deviations now carry `drill: true`: `14.Qe4` (9 Black moves, ends `=`) and `15.Bg5` (4 Black moves). Black's answer to a White deviation is exactly what wants memorising, and neither is a line the annotator rejects, so both are fair game where `14…Bb7` is not. Neither has a `label` — the source gave none, and inventing prose for one would put words in the annotator's mouth; `sideLineIntro()` builds the banner from SAN, so an unlabelled branch still announces itself as "14.Qe4 instead of 14.Re1".
+
+A note on reading the source here, since the bracket nesting is easy to misread. The PDF shows `[14… Rd8 — правильно! 15. Ng5]`, then `[15… Qxe5 16.Bxh7+ Kf8 …]` below it, then the game's `15.Ng5 Bxg5`. That second bracket is the **continuation of the `Rd8` line**, not an alternative to the game's `15…Bxg5`: after `14…Bb7 15.Ng5 Qxe5 16.Bxh7+`, the move `Kf8` is *illegal* — the rook still occupies f8. It is only playable because `Rd8` vacated the square. `15.Ng5` appearing in both places is just White's plan being the same either way; what differs is Black's answer to it (`15…Qxe5` after `Rd8`, `15…Bxg5` in the game).
+
+**Inferior game moves stay in the main line.** They are marked `?!` with a note, and the annotator's improvement is a drilled side line — `dragon-h5` 22…axb3 and `dragon-kb1` 26…Rb4. (`alapin` 14…Bb7 is *not* an example: `правильно!` on its alternative made that one an outright error, so it was demoted out of the main line per the rule above.) Promoting the improvement instead is not possible: those variations are 3- to 11-ply fragments that never rejoin the game, so promoting them would truncate 20+ moves of annotated play.
 
 **Only the author's own commentary becomes a `note`.** The generated English diagram captions in the PDFs ("zwischenzug wins the exchange") are not the annotator's words and are left out; a move the source marks with `!` gets a `glyph` instead.
 

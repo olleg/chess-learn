@@ -31,7 +31,7 @@
     {"moveIndex":24,"player":"white","from":"c4","to":"d3","san":"Bd3"},
     {"moveIndex":25,"player":"black","from":"b7","to":"b6","san":"b6"},
     {"moveIndex":26,"player":"white","from":"f1","to":"e1","san":"Re1","alternatives":[
-      {"moves":[
+      {"drill":true,"moves":[
         {"player":"white","from":"e2","to":"e4","san":"Qe4"},
         {"player":"black","from":"g7","to":"g6","san":"g6"},
         {"player":"white","from":"c1","to":"h6","san":"Bh6"},
@@ -139,7 +139,7 @@
       ]}
     ]},
     {"moveIndex":28,"player":"white","from":"f3","to":"g5","san":"Ng5","alternatives":[
-      {"moves":[
+      {"drill":true,"moves":[
         {"player":"white","from":"c1","to":"g5","san":"Bg5"},
         {"player":"black","from":"c8","to":"b7","san":"Bb7"},
         {"player":"white","from":"a1","to":"d1","san":"Rad1"},
