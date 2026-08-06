@@ -1,6 +1,6 @@
 # Dragon Trainer — Architecture Reference
 
-A client-side chess opening trainer. Ten lines: a Sicilian repertoire for Black (four Open Sicilian Dragons plus four anti-Sicilians), a King's Indian against 1.d4, and one Italian for White. Designed for a single user on a tablet.
+A client-side chess opening trainer. Eleven lines: a Sicilian repertoire for Black (four Open Sicilian Dragons plus four anti-Sicilians), a Caro-Kann as a second answer to 1.e4, a King's Indian against 1.d4, and one Italian for White. Designed for a single user on a tablet.
 
 ## Running the project
 
@@ -40,6 +40,7 @@ dragon-trainer/
 │   ├── moscow.json             # 22 half-moves, 3.Bb5+
 │   ├── closed-sicilian.json    # 20 half-moves, 2.Nc3
 │   ├── morra.json              # 12 half-moves, Smith-Morra declined
+│   ├── caro-kann.json          # 28 half-moves, Classical 4…Bf5 + Advance/Panov
 │   ├── kings-indian.json       # 30 half-moves, Classical KID
 │   └── italian-giuoco.json     # 35 half-moves, Möller Attack
 └── scripts/
@@ -112,9 +113,13 @@ Optional per-move fields:
 - `label` — attribution or prose from the source (`"(Стец)"`, `"плохо"`).
 - `drill: true` — practise this variation. Anything without the flag is Learn-mode study material only.
 
-Run `npm run validate` any time after editing the JSON. It replays every variation at every depth through chess.js; `--verbose` lists each move. 752 moves across the ten files as of the last import (30 / 115 / 207 / 106 / 134 / 30 / 26 / 27 / 42 / 35, in dropdown order).
+Run `npm run validate` any time after editing the JSON. It replays every variation at every depth through chess.js; `--verbose` lists each move. 798 moves across the eleven files as of the last import (30 / 115 / 207 / 106 / 134 / 30 / 26 / 27 / 46 / 42 / 35, in dropdown order).
 
 It then runs a **cross-line consistency check**: if two lines ask the user to play a different move from the same position, Practice would punish whatever the other line taught, so that is a hard error. Only the player's own moves are compared (the opponent's side is played for them, so the Sicilians answering 1.e4 with `…c5` do not clash with the Italian's `…e5`, which the computer plays), and only main lines — within one line a variation deliberately differs from the main move at the same position. This is the check that caught the 13.h5 / 11.Kb1 clash at move 10; it now runs automatically rather than living in a scratch script.
+
+The one exception is a **declared divergence**, listed in `DIVERGENCES`: a position where two lines answer differently because they are different *defences* rather than two takes on the same one. There is one entry — the Sicilians answer 1.e4 with `…c5`, `caro-kann.json` with `…c6`. Each declaration names the full set of answers it permits, so an answer nobody declared is still a hard error (adding a French later fails until someone writes down that a third answer to 1.e4 is intended), and a declaration whose position no longer diverges is reported **stale**, because an exemption covering nothing is a hole in the check that nobody would notice.
+
+If any file fails to replay, the cross-file checks are skipped rather than run on positions that cannot be trusted — they used to crash with a stack trace on top of the clean error.
 
 Then two checks over the `drill` flag, both hard errors:
 
@@ -131,10 +136,12 @@ En passant and promotion need no special handling: moves are stored as `from`/`t
 
 **Annotated games** (`dragon-*.json`, `alapin.json`, `italian-giuoco.json`) come from PDF game scores with the coach's Russian commentary. The commentary is the point — it is why the moves are understood rather than memorised.
 
-**Theory lines** (`moscow.json`, `closed-sicilian.json`, `morra.json`, `kings-indian.json`) were authored to fill repertoire holes: 1.d4 had no answer at all, and `3.Bb5+` / `2.Nc3` / the Smith-Morra are common replies the Dragon lines never reach. Every move is standard main-line theory verified through chess.js, but there is no game behind them and no coach's commentary — their notes are explanatory and written in English, which also keeps them visually distinct from the sourced Russian ones. Two consequences worth knowing:
+**Theory lines** (`moscow.json`, `closed-sicilian.json`, `morra.json`, `caro-kann.json`, `kings-indian.json`) were authored to fill repertoire holes: 1.d4 had no answer at all, and `3.Bb5+` / `2.Nc3` / the Smith-Morra are common replies the Dragon lines never reach. Every move is standard main-line theory verified through chess.js, but there is no game behind them and no coach's commentary — their notes are explanatory and written in English, which also keeps them visually distinct from the sourced Russian ones. Two consequences worth knowing:
 
 - They are short on purpose (6–15 of the player's moves). Without a game to follow there is no natural end, so they stop where the setup is complete and the plan is stated in a closing note.
-- The *choice* of line is a judgement call, not a fact. If the coach teaches a different anti-Sicilian, replace them rather than adding alongside — two answers to one position is exactly what the cross-line check forbids.
+- The *choice* of line is a judgement call, not a fact. If the coach teaches a different anti-Sicilian, replace them rather than adding alongside — two answers to one position is exactly what the cross-line check forbids, unless the two are different defences and the divergence is declared.
+
+`caro-kann.json` is the one line that is not filling a hole: it is a **second, complete answer to 1.e4** alongside the Sicilian, added on request. Worth being explicit that this is a repertoire decision, not just another file — over the board only one of `…c5` and `…c6` gets played, so the two lines are alternatives to choose between rather than a syllabus to learn end to end. It is the reason `DIVERGENCES` exists. The main line is the Classical `4…Bf5` (14 Black moves, ending castled with the plan stated), and White's two serious tries at move 3 are drilled branches: the Advance `3.e5` and the Panov `3.exd5 cxd5 4.c4`, with the quieter Exchange `4.Bd3` nested inside the Panov as Learn-only material. `3.Nd2` needs no branch — it transposes after `…dxe4 Nxe4`.
 
 `morra.json` deliberately transposes: after `1.e4 c5 2.d4 cxd4 3.c3 Nf6 4.e5 Nd5 5.Nf3 Nc6 6.cxd4 d6` the position is identical to `alapin.json` after its own move 6, so declining the gambit lands in a line already drilled. The harness asserts the two FENs match, so the claim in the closing note cannot silently rot.
 
@@ -144,7 +151,7 @@ The three annotated Dragons and the Alapin were transcribed from PDF game scores
 
 **Move orders were normalised so the lines don't contradict each other.** `dragon-h5` and `dragon-kb1` reach an identical position after 10.O-O-O. The source played 10…Ne5 in one and 10…Qa5 in the other — and the h5 notes explicitly warn against 10…Qa5. `dragon-kb1` was therefore reordered to 10…Ne5 11.Kb1 Qa5 12.Bb3 Rfc8, a transposition verified to reach the same FEN by move 13. Both lines now train the same reply. **If you add another Dragon, check this first** — two lines demanding different moves from one position means Practice punishes the user for what the other line taught.
 
-A different opening reaching the same position as another line is *not* the same problem: `alapin.json` and `italian-giuoco.json` differ at move 1 (1…c5 vs 1…e5), which is fine — the user picks the line from the dropdown, and lines are never matched against each other at runtime. Only a same-opening clash in a position a learner could confuse matters.
+A different opening reaching the same position as another line is *not* the same problem: `alapin.json` and `italian-giuoco.json` differ at move 1 (1…c5 vs 1…e5), which is fine — the user picks the line from the dropdown, and lines are never matched against each other at runtime. Only a same-opening clash in a position a learner could confuse matters. Note the Italian needs no declaration for this while the Caro-Kann does: in the Italian the player is White, so its `1…e5` is played *for* them and never compared, whereas `…c6` is the player's own move sitting in the same position as the Sicilians' `…c5`.
 
 **Check markers come from chess.js, not the PDF.** The sources omit most of them; 16 moves across the three Dragons gained a `+` or `#`. Several are discovered checks (an opening c-file behind Rc8, the long diagonal behind Bg7) — exactly the tactical point, so they are worth showing.
 

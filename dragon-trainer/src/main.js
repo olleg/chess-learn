@@ -11,13 +11,14 @@ import moscowData from '../data/moscow.json';
 import closedSicilianData from '../data/closed-sicilian.json';
 import morraData from '../data/morra.json';
 import kingsIndianData from '../data/kings-indian.json';
+import caroKannData from '../data/caro-kann.json';
 
 // Dropdown order: the four Open Sicilian Dragons, then the anti-Sicilians, then
-// 1.d4, then the one White line.
+// the second answer to 1.e4, then 1.d4, then the one White line.
 const LINES = [
   dragonData, dragonKb1Data, dragonG4Data, dragonH5Data,
   alapinData, moscowData, closedSicilianData, morraData,
-  kingsIndianData, italianData,
+  caroKannData, kingsIndianData, italianData,
 ];
 
 // ── State ──────────────────────────────────────────────────────────────────────

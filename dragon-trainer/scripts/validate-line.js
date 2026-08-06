@@ -61,6 +61,21 @@ function validateFile(filePath, verbose) {
 // 13.h5 / 11.Kb1 clash at move 10 was caught. Only the player's own moves count
 // (the opponent's side is played for them), and only main lines: within a single
 // line a variation deliberately differs from the main move at the same position.
+// Two lines may legitimately answer one position differently when they are
+// different *defences* rather than two takes on the same one: the user picks the
+// line from the dropdown, so Practice never asks for both in one run. Each such
+// position must be declared here, with the full set of answers allowed. An
+// answer that is not listed is still a hard error, which is what keeps this from
+// becoming a blanket exemption — adding a French later would fail until someone
+// decides, in writing, that a third answer to 1.e4 is intended.
+const DIVERGENCES = [
+  {
+    fen: 'rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq -',
+    allow: ['c5', 'c6'],
+    why: '1.e4 — Sicilian …c5 and Caro-Kann …c6 are different defences, not two answers to one question',
+  },
+];
+
 function crossLineCheck(paths) {
   const seen = new Map();
   for (const p of paths) {
@@ -81,17 +96,44 @@ function crossLineCheck(paths) {
 
   let shared = 0;
   let conflicts = 0;
+  const used = new Set();
   for (const [key, entries] of seen) {
     if (entries.length < 2) continue;
     shared++;
-    if (new Set(entries.map(e => e.san)).size === 1) continue;
+    const answers = [...new Set(entries.map(e => e.san))];
+    if (answers.length === 1) continue;
+
+    // A declaration counts as live as soon as its position still diverges, even
+    // if it fails to cover every answer below — otherwise one undeclared answer
+    // would report the declaration as stale as well, which it plainly is not.
+    const declared = DIVERGENCES.find(d => d.fen === key);
+    if (declared) used.add(declared);
+    if (declared && answers.every(san => declared.allow.includes(san))) {
+      console.log(`  declared divergence — ${declared.why}`);
+      continue;
+    }
+
     conflicts++;
     console.error(`  CONFLICT — same position, different answers:`);
     for (const e of entries) console.error(`    ${e.label.padEnd(18)} ${e.san}`);
     console.error(`    ${key}`);
+    if (declared) {
+      const undeclared = answers.filter(san => !declared.allow.includes(san));
+      console.error(`    a divergence IS declared here, but ${undeclared.join('/')} is not in its allow list`);
+    }
   }
-  console.log(`  ${shared} position(s) reached by more than one line, ${conflicts} conflict(s)`);
-  return conflicts;
+
+  // A declaration that no longer describes anything is a hole in the check that
+  // nobody would notice, so it has to go.
+  let stale = 0;
+  for (const d of DIVERGENCES) {
+    if (used.has(d)) continue;
+    stale++;
+    console.error(`  STALE DIVERGENCE — nothing diverges at this position any more: ${d.why}`);
+  }
+
+  console.log(`  ${shared} position(s) reached by more than one line, ${conflicts} conflict(s), ${stale} stale declaration(s)`);
+  return conflicts + stale;
 }
 
 // `drill: true` means "make the user play this", so a variation the annotator
@@ -212,6 +254,7 @@ const files = [
   join(__dirname, '..', 'data', 'moscow.json'),
   join(__dirname, '..', 'data', 'closed-sicilian.json'),
   join(__dirname, '..', 'data', 'morra.json'),
+  join(__dirname, '..', 'data', 'caro-kann.json'),
   join(__dirname, '..', 'data', 'kings-indian.json'),
   join(__dirname, '..', 'data', 'italian-giuoco.json'),
 ];
@@ -222,6 +265,15 @@ let totalErrors = 0;
 for (const f of files) {
   console.log(`\nValidating ${f}...`);
   totalErrors += validateFile(f, verbose);
+}
+
+// The cross-file checks all replay the lines, so an illegal move that the pass
+// above already reported would crash them with a stack trace on top of a clean
+// error message. Nothing they could say about untrustworthy positions is worth
+// reading, so stop here and let the author fix the move first.
+if (totalErrors > 0) {
+  console.error(`\n${totalErrors} error(s) found — skipping the cross-file checks until the lines replay cleanly.`);
+  process.exit(1);
 }
 
 console.log('\nCross-line consistency...');
