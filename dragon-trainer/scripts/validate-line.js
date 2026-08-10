@@ -256,6 +256,7 @@ const files = [
   join(__dirname, '..', 'data', 'morra.json'),
   join(__dirname, '..', 'data', 'caro-kann.json'),
   join(__dirname, '..', 'data', 'kings-indian.json'),
+  join(__dirname, '..', 'data', 'english.json'),
   join(__dirname, '..', 'data', 'italian-giuoco.json'),
 ];
 
