@@ -76,14 +76,36 @@ function setStatus(text) {
   document.getElementById('status-text').textContent = text;
 }
 
-function showNote(text) {
+// Notes and labels come from two hands: the coach's commentary from the source
+// games (the default) and explanations written for the trainer ("editor").
+// The editor's are tagged «пояснение» and styled apart, so the coach's voice is
+// never confused with ours. A line's `notesBy` sets the default for the file;
+// `noteBy` / `labelBy` override it per note.
+function noteOf(move) {
+  return move?.note ? { text: move.note, by: move.noteBy || currentLine.notesBy || 'coach' } : null;
+}
+
+function labelOf(alt) {
+  return alt?.label ? { text: alt.label, by: alt.labelBy || currentLine.notesBy || 'coach' } : null;
+}
+
+function showNote(note) {
   const el = document.getElementById('note-bar');
-  if (text) {
-    el.textContent = text;
-    el.hidden = false;
-  } else {
+  if (!note) {
     el.hidden = true;
+    return;
   }
+  const editor = note.by === 'editor';
+  el.classList.toggle('editor', editor);
+  if (editor) {
+    const tag = document.createElement('span');
+    tag.className = 'note-tag';
+    tag.textContent = 'пояснение';
+    el.replaceChildren(tag, ' ', note.text);
+  } else {
+    el.textContent = note.text;
+  }
+  el.hidden = false;
 }
 
 function escapeHtml(s) {
@@ -123,7 +145,10 @@ function showAlts(groups) {
   el.innerHTML = list.map(g => g.items.map((alt, idx) => {
     const line = formatAltMoves(alt.moves, g.startPly);
     const activeCls = idx === g.activeIdx ? ' active' : '';
-    const label = alt.label ? `<span class="alt-label">${escapeHtml(alt.label)}</span> ` : '';
+    const lbl = labelOf(alt);
+    const label = lbl
+      ? `<span class="alt-label${lbl.by === 'editor' ? ' editor' : ''}">${escapeHtml(lbl.text)}</span> `
+      : '';
     const deeper = alt.moves.some(m => m.alternatives) ? '<span class="alt-more">⋯</span>' : '';
     return `<button class="alt-line${activeCls}" data-group="${g.group}" data-idx="${idx}">` +
            `${label}[ ${escapeHtml(line)} ]${deeper}</button>`;
@@ -349,7 +374,6 @@ function makeFrame(basePath, baseGlyphs, siblings, altIdx, branchPly) {
   return {
     chess,
     moves: siblings[altIdx].moves,
-    label: siblings[altIdx].label || null,
     step: 0,
     siblings,
     altIdx,
@@ -373,7 +397,7 @@ function renderLearn() {
     crumb ? `${crumb} — ${view.step} / ${total}` : `${view.step} / ${total}`;
 
   const played = view.step > 0 ? view.moves[view.step - 1] : null;
-  showNote(played?.note || (view.step === 0 ? view.frame?.label : null) || null);
+  showNote(noteOf(played) || (view.step === 0 ? labelOf(view.frame?.siblings[view.frame.altIdx]) : null));
 
   // Siblings of the level we are inside (switch between them), plus any
   // sub-variation branching off the move just played (descend into it).
@@ -521,7 +545,7 @@ function playAutoMove() {
 
   practice.chess.move({ from: move.from, to: move.to, promotion: 'q' });
   const lastMove = [move.from, move.to];
-  showNote(move.note || null);
+  showNote(noteOf(move));
 
   setPosition(cg, { fen: practice.chess.fen(), lastMove, movableColor: 'none' });
   updateMoveList(practice.chess);
@@ -555,7 +579,7 @@ function handleUserMove(from, to) {
   if (from === expected.from && to === expected.to) {
     practice.chess.move({ from, to, promotion: 'q' });
     practice.hintLevel = 0;
-    showNote(expected.note || null);
+    showNote(noteOf(expected));
 
     setPosition(cg, {
       fen: practice.chess.fen(),

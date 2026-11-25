@@ -3,25 +3,26 @@
   "title": "Защита Каро-Канн",
   "subtitle": "Классический вариант 4…Bf5",
   "playerColor": "black",
+  "notesBy": "editor",
   "moves": [
     {"moveIndex":0,"player":"white","from":"e2","to":"e4","san":"e4"},
-    {"moveIndex":1,"player":"black","from":"c7","to":"c6","san":"c6","note":"The Caro-Kann. Like the Sicilian it fights for the centre, but …c6 supports the coming …d5 with a pawn rather than a piece — a solid structure instead of a sharp one."},
+    {"moveIndex":1,"player":"black","from":"c7","to":"c6","san":"c6","note":"Защита Каро-Канн. Как и Сицилианская, она борется за центр, но …c6 поддерживает будущий ход …d5 пешкой, а не фигурой — получается крепкая структура, а не острая."},
     {"moveIndex":2,"player":"white","from":"d2","to":"d4","san":"d4"},
     {"moveIndex":3,"player":"black","from":"d7","to":"d5","san":"d5"},
     {"moveIndex":4,"player":"white","from":"b1","to":"c3","san":"Nc3","alternatives":[
-      {"label":"Advance Variation","drill":true,"moves":[
+      {"label":"Вариант с 3.e5","drill":true,"moves":[
         {"player":"white","from":"e4","to":"e5","san":"e5"},
-        {"player":"black","from":"c8","to":"f5","san":"Bf5","note":"Same idea, and now it is urgent: with the centre closed the bishop must get out before …e6, or it is buried for good."},
+        {"player":"black","from":"c8","to":"f5","san":"Bf5","note":"Та же идея, но теперь это срочно: центр закрыт, и слон должен выйти до …e6, иначе он окажется заперт навсегда."},
         {"player":"white","from":"g1","to":"f3","san":"Nf3"},
         {"player":"black","from":"e7","to":"e6","san":"e6"},
         {"player":"white","from":"f1","to":"e2","san":"Be2"},
-        {"player":"black","from":"c6","to":"c5","san":"c5","note":"Black strikes at the base of the chain. White's d4 is what holds e5 up, so this is the standard way to attack it."}
+        {"player":"black","from":"c6","to":"c5","san":"c5","note":"Чёрные бьют по основанию пешечной цепи. Именно пешка d4 держит e5, поэтому это стандартный способ её атаковать."}
       ]},
-      {"label":"Panov-Botvinnik Attack","drill":true,"moves":[
+      {"label":"Атака Панова-Ботвинника","drill":true,"moves":[
         {"player":"white","from":"e4","to":"d5","san":"exd5"},
         {"player":"black","from":"c6","to":"d5","san":"cxd5"},
         {"player":"white","from":"c2","to":"c4","san":"c4","alternatives":[
-          {"label":"Exchange Variation — the quiet one","moves":[
+          {"label":"Разменный вариант — спокойный","moves":[
             {"player":"white","from":"f1","to":"d3","san":"Bd3"},
             {"player":"black","from":"b8","to":"c6","san":"Nc6"},
             {"player":"white","from":"c2","to":"c3","san":"c3"},
@@ -30,14 +31,14 @@
             {"player":"black","from":"c8","to":"g4","san":"Bg4"}
           ]}
         ]},
-        {"player":"black","from":"g8","to":"f6","san":"Nf6","note":"White hits d5 at once. Black does not scramble to defend it with pieces — …Nf6 develops, and after …e6 the pawn is backed up by a pawn, which is what keeps the position solid."},
+        {"player":"black","from":"g8","to":"f6","san":"Nf6","note":"Белые сразу нападают на d5. Чёрные не спешат защищать пешку фигурами — …Nf6 развивает коня, а после …e6 пешку поддержит пешка. Это и держит позицию крепкой."},
         {"player":"white","from":"b1","to":"c3","san":"Nc3"},
         {"player":"black","from":"e7","to":"e6","san":"e6"}
       ]}
     ]},
     {"moveIndex":5,"player":"black","from":"d5","to":"e4","san":"dxe4"},
     {"moveIndex":6,"player":"white","from":"c3","to":"e4","san":"Nxe4"},
-    {"moveIndex":7,"player":"black","from":"c8","to":"f5","san":"Bf5","glyph":"!","note":"The whole point of the Classical. The bishop steps outside the pawn chain *before* …e6 shuts it in — in the French, that bishop stays locked behind the pawns for the whole game."},
+    {"moveIndex":7,"player":"black","from":"c8","to":"f5","san":"Bf5","glyph":"!","note":"В этом весь смысл классического варианта. Слон выходит за пешечную цепь ещё до того, как …e6 его запрёт, — во Французской защите этот слон всю партию стоит запертым за пешками."},
     {"moveIndex":8,"player":"white","from":"e4","to":"g3","san":"Ng3"},
     {"moveIndex":9,"player":"black","from":"f5","to":"g6","san":"Bg6"},
     {"moveIndex":10,"player":"white","from":"h2","to":"h4","san":"h4"},
@@ -45,18 +46,18 @@
     {"moveIndex":12,"player":"white","from":"g1","to":"f3","san":"Nf3"},
     {"moveIndex":13,"player":"black","from":"b8","to":"d7","san":"Nd7"},
     {"moveIndex":14,"player":"white","from":"h4","to":"h5","san":"h5"},
-    {"moveIndex":15,"player":"black","from":"g6","to":"h7","san":"Bh7","note":"Chased to the edge, but not trapped. White spent two tempi (h4 and h5) pushing it there, and those pawns may become weaknesses later."},
+    {"moveIndex":15,"player":"black","from":"g6","to":"h7","san":"Bh7","note":"Слона загнали на край доски, но он не пойман. Белые потратили на это два темпа (h4 и h5), а эти пешки потом могут стать слабостями."},
     {"moveIndex":16,"player":"white","from":"f1","to":"d3","san":"Bd3"},
-    {"moveIndex":17,"player":"black","from":"h7","to":"d3","san":"Bxd3","note":"Happily traded. This is the bishop that had nowhere good to go, so swapping it for White's active one is a small victory."},
+    {"moveIndex":17,"player":"black","from":"h7","to":"d3","san":"Bxd3","note":"Меняемся с удовольствием. Этому слону некуда было идти, поэтому обменять его на активного белого слона — маленькая победа."},
     {"moveIndex":18,"player":"white","from":"d1","to":"d3","san":"Qxd3"},
     {"moveIndex":19,"player":"black","from":"e7","to":"e6","san":"e6"},
     {"moveIndex":20,"player":"white","from":"c1","to":"f4","san":"Bf4"},
-    {"moveIndex":21,"player":"black","from":"d8","to":"a5","san":"Qa5+","note":"A check that gains time and drags a piece to d2, where it does less than it did on f4."},
+    {"moveIndex":21,"player":"black","from":"d8","to":"a5","san":"Qa5+","note":"Шах с выигрышем темпа: белой фигуре приходится встать на d2, где от неё меньше пользы, чем на f4."},
     {"moveIndex":22,"player":"white","from":"f4","to":"d2","san":"Bd2"},
     {"moveIndex":23,"player":"black","from":"a5","to":"c7","san":"Qc7"},
     {"moveIndex":24,"player":"white","from":"e1","to":"c1","san":"O-O-O"},
-    {"moveIndex":25,"player":"black","from":"g8","to":"f6","san":"Ngf6","note":"Ngf6, not Ndf6 — the g8 knight is the one with nothing to do, and the d7 knight is better where it is, covering e5 and c5."},
+    {"moveIndex":25,"player":"black","from":"g8","to":"f6","san":"Ngf6","note":"Ngf6, а не Ndf6: без дела стоит именно конь g8, а конь d7 и так на хорошем месте — он контролирует e5 и c5."},
     {"moveIndex":26,"player":"white","from":"g3","to":"e4","san":"Ne4"},
-    {"moveIndex":27,"player":"black","from":"e8","to":"c8","san":"O-O-O","note":"Setup complete: both knights out, the bad bishop traded, king on c8 and the rook landing on d8 opposite White's queen. Both kings on the queenside is normal here — White's h4-h5 already committed that flank. …Bd6 and …Nd5 come next; the …c5 break at d4 is the long-term plan but wants preparing (…Kb8 first), since it opens a file towards Black's own king. One well-trodden continuation is 15.g3 Nxe4 16.Qxe4 Nf6, when Black is solid and equal."}
+    {"moveIndex":27,"player":"black","from":"e8","to":"c8","san":"O-O-O","note":"Расстановка закончена: оба коня развиты, плохой слон разменян, король на c8, а ладья встала на d8 напротив белого ферзя. Оба короля на ферзевом фланге — здесь это нормально: после h4-h5 белым на королевском фланге уже неуютно. Дальше …Bd6 и …Nd5. Удар …c5 по d4 — долгосрочный план, но его надо готовить (сначала …Kb8), ведь он вскрывает линию к собственному королю чёрных. Одно из известных продолжений — 15.g3 Nxe4 16.Qxe4 Nf6, и у чёрных крепкая, равная позиция."}
   ]
 }

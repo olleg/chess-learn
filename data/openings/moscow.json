@@ -3,17 +3,18 @@
   "title": "Сицилианская защита",
   "subtitle": "Московский вариант 3.Bb5+",
   "playerColor": "black",
+  "notesBy": "editor",
   "moves": [
     {"moveIndex":0,"player":"white","from":"e2","to":"e4","san":"e4"},
     {"moveIndex":1,"player":"black","from":"c7","to":"c5","san":"c5"},
     {"moveIndex":2,"player":"white","from":"g1","to":"f3","san":"Nf3"},
     {"moveIndex":3,"player":"black","from":"d7","to":"d6","san":"d6"},
     {"moveIndex":4,"player":"white","from":"f1","to":"b5","san":"Bb5+"},
-    {"moveIndex":5,"player":"black","from":"c8","to":"d7","san":"Bd7","note":"Trading the light-squared bishop suits Black — it is the Sicilian’s problem piece."},
+    {"moveIndex":5,"player":"black","from":"c8","to":"d7","san":"Bd7","note":"Размен белопольного слона выгоден чёрным: в Сицилианской это их проблемная фигура."},
     {"moveIndex":6,"player":"white","from":"b5","to":"d7","san":"Bxd7+"},
     {"moveIndex":7,"player":"black","from":"d8","to":"d7","san":"Qxd7"},
     {"moveIndex":8,"player":"white","from":"c2","to":"c4","san":"c4","alternatives":[
-      {"label":"the other main try","drill":true,"moves":[
+      {"label":"второе главное продолжение","drill":true,"moves":[
         {"player":"white","from":"e1","to":"g1","san":"O-O"},
         {"player":"black","from":"b8","to":"c6","san":"Nc6"},
         {"player":"white","from":"c2","to":"c3","san":"c3"},
@@ -26,7 +27,7 @@
     ]},
     {"moveIndex":9,"player":"black","from":"b8","to":"c6","san":"Nc6"},
     {"moveIndex":10,"player":"white","from":"b1","to":"c3","san":"Nc3"},
-    {"moveIndex":11,"player":"black","from":"g7","to":"g6","san":"g6","note":"…g6 and …Bg7 head for the same setup as the Dragon."},
+    {"moveIndex":11,"player":"black","from":"g7","to":"g6","san":"g6","note":"…g6 и …Bg7 ведут к той же расстановке, что и в Драконе."},
     {"moveIndex":12,"player":"white","from":"d2","to":"d4","san":"d4"},
     {"moveIndex":13,"player":"black","from":"c5","to":"d4","san":"cxd4"},
     {"moveIndex":14,"player":"white","from":"f3","to":"d4","san":"Nxd4"},
@@ -36,6 +37,6 @@
     {"moveIndex":18,"player":"white","from":"f2","to":"f3","san":"f3"},
     {"moveIndex":19,"player":"black","from":"e8","to":"g8","san":"O-O"},
     {"moveIndex":20,"player":"white","from":"e1","to":"g1","san":"O-O"},
-    {"moveIndex":21,"player":"black","from":"f8","to":"c8","san":"Rfc8","note":"A Maroczy Bind structure, but the pieces stand as in the Dragon: Bg7, Be3, f3, Rfc8. Black presses on the c-file and aims for …Nxd4 followed by …Qc7 or …a5."}
+    {"moveIndex":21,"player":"black","from":"f8","to":"c8","san":"Rfc8","note":"Структура «бинд Мароци», но фигуры стоят как в Драконе: Bg7, Be3, f3, Rfc8. Чёрные давят по линии c и готовят …Nxd4, а затем …Qc7 или …a5."}
   ]
 }

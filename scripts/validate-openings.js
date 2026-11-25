@@ -52,7 +52,36 @@ function validateFile(filePath, verbose) {
   const raw = JSON.parse(readFileSync(filePath, 'utf-8'));
   const moves = Array.isArray(raw) ? raw : raw.moves;
   const { errors, count } = validateMoves(new Chess().fen(), moves, 'main', verbose);
-  console.log(`  ${count} move(s) verified, ${errors} error(s)`);
+  const sourceErrors = Array.isArray(raw) ? 0 : sourceCheck(raw);
+  console.log(`  ${count} move(s) verified, ${errors + sourceErrors} error(s)`);
+  return errors + sourceErrors;
+}
+
+// Who wrote a note or label: the coach (the default: the source's own
+// commentary) or the editor (explanations written for the trainer). The UI
+// styles them differently, so a misspelt value would silently show an
+// editor's note as the coach's. `noteBy` without a note, or `labelBy`
+// without a label, is a marker that has lost what it marks.
+const SOURCES = ['coach', 'editor'];
+function sourceCheck(line) {
+  let errors = 0;
+  const bad = (where, msg) => { console.error(`  ${where}: ${msg}`); errors++; };
+  if (line.notesBy !== undefined && !SOURCES.includes(line.notesBy)) bad('file', `notesBy "${line.notesBy}" is not one of ${SOURCES.join('/')}`);
+  const walk = (moves, path) => moves.forEach((m, i) => {
+    const here = `${path}[${i}] ${m.san}`;
+    if (m.noteBy !== undefined) {
+      if (!SOURCES.includes(m.noteBy)) bad(here, `noteBy "${m.noteBy}" is not one of ${SOURCES.join('/')}`);
+      if (!m.note) bad(here, 'noteBy without a note');
+    }
+    (m.alternatives || []).forEach((a, j) => {
+      if (a.labelBy !== undefined) {
+        if (!SOURCES.includes(a.labelBy)) bad(`${here} alt${j + 1}`, `labelBy "${a.labelBy}" is not one of ${SOURCES.join('/')}`);
+        if (!a.label) bad(`${here} alt${j + 1}`, 'labelBy without a label');
+      }
+      walk(a.moves, `${here} alt${j + 1}`);
+    });
+  });
+  walk(line.moves, 'main');
   return errors;
 }
 

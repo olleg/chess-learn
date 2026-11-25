@@ -118,7 +118,7 @@ Because of this, `playAutoMove` must run its branch check before handing the boa
 
 ## Opening data
 
-One JSON file per line, listed in `LINES` in `src/openings/main.js` (that array's order is the dropdown order). Each file is `{ id, title, subtitle, playerColor, moves }`.
+One JSON file per line, listed in `LINES` in `src/openings/main.js` (that array's order is the dropdown order). Each file is `{ id, title, subtitle, playerColor, notesBy?, moves }`.
 
 Each move entry: `{ moveIndex, player, from, to, san }`. `san` strings are authoritative — they were verified against chess.js. `from`/`to` coordinates are derived from them.
 
@@ -127,13 +127,23 @@ Optional per-move fields:
 | Field | Meaning |
 |---|---|
 | `note` | Prose shown in the note bar once the move has been played |
+| `noteBy` | Who wrote the note: `coach` or `editor` — overrides the file's `notesBy` (see below) |
 | `glyph` | `!`, `!?`, `!!`, `↑` … appended to the SAN in the move list and variation text |
 | `alternatives` | Variations that **replace** this move — see below |
 
 **Variations.** `alternatives` is an array of `{ label?, drill?, moves }`. Each `moves` entry has the same shape as a main-line move minus `moveIndex`, so variations nest to any depth (`dragon-g4.json` goes three deep).
 
 - `label` — attribution or prose from the source (`"(Стец)"`, `"плохо"`).
+- `labelBy` — who wrote the label, as `noteBy`.
 - `drill: true` — practise this variation. Anything without the flag is Learn-mode study material only.
+
+**Whose words a note is.** Notes and labels come from two hands: the **coach** — the source game's own commentary, the default — and the **editor**, i.e. explanations written for the trainer. The opening trainer tags editor notes «пояснение» and styles them blue-grey and upright, against the coach's warm yellow italic (editor labels in the alts bar are likewise upright and blue-grey). It used to be the language that told them apart (coach Russian, editor English); since everything became Russian the marking has to be explicit.
+
+- A file whose notes are all editorial sets `"notesBy": "editor"` once at the top: the five theory lines and `english.json`.
+- Inside the coach's annotated games, individual editorial notes carry `"noteBy": "editor"` (and labels `"labelBy": "editor"`): the Alapin's 14…Rd8, 19…Rb8 and closing notes and its «ход партии — ошибка» label; the dragon-h5 closing note; dragon-kb1's reorder note on 10…Ne5 and the drawn-game note on 38…Nb3.
+- Judgement calls, in case the source says otherwise: dragon-h5's «Ход партии. Сильнее было 22…Nxf4!» and its bare «…f6» are treated as the **coach's** (they transcribe the annotator's marks, like dragon-kb1's «Неточно! Сильнее 26…Nh5»), while the Alapin's «"Правильно!" В партии было 14…Bb7 — ошибка» is **editorial** — our sentence quoting the coach's word.
+
+`npm run validate` rejects a misspelt source value and a `noteBy`/`labelBy` left behind without its note or label, since either would silently show one voice as the other.
 
 Run `npm run validate` any time after editing the JSON. It replays every variation at every depth through chess.js; `--verbose` lists each move. 850 moves across the twelve files as of the last import (30 / 115 / 207 / 106 / 134 / 30 / 26 / 27 / 46 / 42 / 52 / 35, in dropdown order).
 
@@ -150,7 +160,7 @@ Then two checks over the `drill` flag, both hard errors:
 
 Last, **declared transpositions** in `TRANSPOSITIONS`: two main lines asserted to reach one position, compared on the first four FEN fields. There is one entry, the `morra` → `alapin` claim below.
 
-All four checks were verified to fire by breaking the data deliberately, not just to pass on it.
+All four checks were verified to fire by breaking the data deliberately, not just to pass on it; so was the note-source check.
 
 En passant and promotion need no special handling: moves are stored as `from`/`to` and replayed with `chess.move({from, to, promotion: 'q'})`, which resolves both, and the board is re-set from `chess.fen()` after every move so a pawn captured en passant disappears correctly. `alapin.json` contains an en passant capture in a sub-variation, and `dragon-h5`'s closing note a promotion.
 
@@ -158,14 +168,14 @@ En passant and promotion need no special handling: moves are stored as `from`/`t
 
 **Annotated games** (`dragon-*.json`, `alapin.json`, `italian-giuoco.json`) come from PDF game scores with the coach's Russian commentary. The commentary is the point — it is why the moves are understood rather than memorised.
 
-**Theory lines** (`moscow.json`, `closed-sicilian.json`, `morra.json`, `caro-kann.json`, `kings-indian.json`) were authored to fill repertoire holes: 1.d4 had no answer at all, and `3.Bb5+` / `2.Nc3` / the Smith-Morra are common replies the Dragon lines never reach. Every move is standard main-line theory verified through chess.js, but there is no game behind them and no coach's commentary — their notes are explanatory and written in English, which also keeps them visually distinct from the sourced Russian ones. Two consequences worth knowing:
+**Theory lines** (`moscow.json`, `closed-sicilian.json`, `morra.json`, `caro-kann.json`, `kings-indian.json`) were authored to fill repertoire holes: 1.d4 had no answer at all, and `3.Bb5+` / `2.Nc3` / the Smith-Morra are common replies the Dragon lines never reach. Every move is standard main-line theory verified through chess.js, but there is no game behind them and no coach's commentary — their notes are explanatory and editorial (`"notesBy": "editor"`), so they show tagged «пояснение» rather than as the coach's words. They were written in English at first and translated to Russian in November 2026 along with the rest of the UI. Two consequences worth knowing:
 
 - They are short on purpose (6–15 of the player's moves). Without a game to follow there is no natural end, so they stop where the setup is complete and the plan is stated in a closing note.
 - The *choice* of line is a judgement call, not a fact. If the coach teaches a different anti-Sicilian, replace them rather than adding alongside — two answers to one position is exactly what the cross-line check forbids, unless the two are different defences and the divergence is declared.
 
 `caro-kann.json` is the one line that is not filling a hole: it is a **second, complete answer to 1.e4** alongside the Sicilian, added on request. Worth being explicit that this is a repertoire decision, not just another file — over the board only one of `…c5` and `…c6` gets played, so the two lines are alternatives to choose between rather than a syllabus to learn end to end. It is the reason `DIVERGENCES` exists. The main line is the Classical `4…Bf5` (14 Black moves, ending castled with the plan stated), and White's two serious tries at move 3 are drilled branches: the Advance `3.e5` and the Panov `3.exd5 cxd5 4.c4`, with the quieter Exchange `4.Bd3` nested inside the Panov as Learn-only material. `3.Nd2` needs no branch — it transposes after `…dxe4 Nxe4`.
 
-**A bare game score** — `english.json` so far — is the third kind, and the one to be careful with. It arrived as a plain move list with no commentary at all: a complete game, 1.c4 e5 to `26…Bf5#`, Black mating. The moves are therefore *what was played*, not what theory recommends, and the notes are written here rather than sourced, so they are in English like the theory lines. Two things follow that do not apply to the other kinds:
+**A bare game score** — `english.json` so far — is the third kind, and the one to be careful with. It arrived as a plain move list with no commentary at all: a complete game, 1.c4 e5 to `26…Bf5#`, Black mating. The moves are therefore *what was played*, not what theory recommends, and the notes are written here rather than sourced, so they are editorial like the theory lines. Two things follow that do not apply to the other kinds:
 
 - **Black's attack works because White let it.** A won game is not a repertoire. The line is worth drilling for the attacking pattern — …f5, …Qe8-h5, the …Rf6-h6 lift, the …g5-g4 lever, the sacrifice on f2 — not as a claim that 1.c4 e5 forces mate. The closing note says as much.
 - **The finish really is forced**, which is worth knowing before trusting any such claim: from `22…Qh2+` White has exactly one legal reply at every turn until mate (`Kf1`, `Kxf2`, `Ke3`, `Ke4`). That was checked by enumeration, not assumed from the fact that the game ended there.

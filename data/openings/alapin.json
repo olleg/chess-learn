@@ -61,8 +61,8 @@
         {"player":"black","from":"b7","to":"d7","san":"Qd7","glyph":"="}
       ]}
     ]},
-    {"moveIndex":27,"player":"black","from":"f8","to":"d8","san":"Rd8","glyph":"!","note":"«Правильно!» В партии было 14…Bb7 — ошибка.","alternatives":[
-      {"label":"ход партии — ошибка","moves":[
+    {"moveIndex":27,"player":"black","from":"f8","to":"d8","san":"Rd8","glyph":"!","noteBy":"editor","note":"«Правильно!» В партии было 14…Bb7 — ошибка.","alternatives":[
+      {"labelBy":"editor","label":"ход партии — ошибка","moves":[
         {"player":"black","from":"c8","to":"b7","san":"Bb7","glyph":"?!"},
         {"player":"white","from":"f3","to":"g5","san":"Ng5"},
         {"player":"black","from":"e7","to":"g5","san":"Bxg5"},
@@ -135,7 +135,7 @@
         {"player":"white","from":"d3","to":"f5","san":"Bxf5"},
         {"player":"black","from":"f8","to":"e8","san":"Rfe8"},
         {"player":"white","from":"g5","to":"e3","san":"Be3"},
-        {"player":"black","from":"a8","to":"d8","san":"Rad8","note":"Чёрные выиграли качество, ферзи разменяны. Окончание партии: 26.Rc1 Re7 27.Kg2 f6 28.a4 g6 29.Bc2 Kg7 30.Bb3 h6 31.Rc6 Rd3 32.Bc2 Rdd7 33.Bb3 Rc7 34.Bd5 Rxc6 35.Bxc6 Rc7 36.Bd5 g5 37.Kg3 Kg6 38.h4 Rc3 39.hxg5 hxg5 40.Kf3 f5 41.Ke2 Ra3 42.Bc6 f4 43.Bd4 g4 44.Bb5 Kg5 45.Be5 Ra2+ 46.Ke1 Kf5 47.Bb8 a6 48.Bd7+ Kg5 49.Bc7 Rb2 50.Bd8+ Kh5 51.Be8+ Kh6 52.Bc7 Rb4 53.Bd7 Kg5 54.Bd8+ Kh5 55.Bf6 b5 56.axb5 axb5 57.Be8+ Kh6 58.Kd2 g3 59.fxg3 fxg3 60.Ke3 Rg4 61.Bc6 Rg6 62.Bh4 Rxc6 0–1."}
+        {"player":"black","from":"a8","to":"d8","san":"Rad8","noteBy":"editor","note":"Чёрные выиграли качество, ферзи разменяны. Окончание партии: 26.Rc1 Re7 27.Kg2 f6 28.a4 g6 29.Bc2 Kg7 30.Bb3 h6 31.Rc6 Rd3 32.Bc2 Rdd7 33.Bb3 Rc7 34.Bd5 Rxc6 35.Bxc6 Rc7 36.Bd5 g5 37.Kg3 Kg6 38.h4 Rc3 39.hxg5 hxg5 40.Kf3 f5 41.Ke2 Ra3 42.Bc6 f4 43.Bd4 g4 44.Bb5 Kg5 45.Be5 Ra2+ 46.Ke1 Kf5 47.Bb8 a6 48.Bd7+ Kg5 49.Bc7 Rb2 50.Bd8+ Kh5 51.Be8+ Kh6 52.Bc7 Rb4 53.Bd7 Kg5 54.Bd8+ Kh5 55.Bf6 b5 56.axb5 axb5 57.Be8+ Kh6 58.Kd2 g3 59.fxg3 fxg3 60.Ke3 Rg4 61.Bc6 Rg6 62.Bh4 Rxc6 0–1."}
       ]}
     ]},
     {"moveIndex":28,"player":"white","from":"f3","to":"g5","san":"Ng5","alternatives":[
@@ -169,6 +169,6 @@
     {"moveIndex":34,"player":"white","from":"c1","to":"g5","san":"Bxg5"},
     {"moveIndex":35,"player":"black","from":"e5","to":"g5","san":"Qxg5"},
     {"moveIndex":36,"player":"white","from":"e4","to":"c6","san":"Bxc6"},
-    {"moveIndex":37,"player":"black","from":"a8","to":"b8","san":"Rb8","note":"Материал равен. 19.Bxc6 напал на ладью a8 — отсюда …Rb8. Продолжение партии (14…Bb7) — в боковой линии."}
+    {"moveIndex":37,"player":"black","from":"a8","to":"b8","san":"Rb8","noteBy":"editor","note":"Материал равен. 19.Bxc6 напал на ладью a8 — отсюда …Rb8. Продолжение партии (14…Bb7) — в боковой линии."}
   ]
 }
