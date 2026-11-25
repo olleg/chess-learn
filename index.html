@@ -3,45 +3,48 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-    <title>Дебюты — шахматный тренер</title>
+    <title>Шахматный тренер</title>
+    <!-- Home-screen app (PWA). iPhone is the primary device: it reads the
+         apple-* tags and the 180px apple-touch-icon, not the manifest icons,
+         from whichever page is added, so every page carries them. -->
+    <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <meta name="theme-color" content="#ffffff" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Шахматы" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   </head>
   <body>
-    <div id="app">
-      <h1>Дебюты</h1>
-      <p id="mode-link"><a href="./threat-scan.html">Поиск угроз →</a></p>
+    <main id="home">
+      <h1 id="home-title">Шахматный тренер</h1>
 
-      <div id="top-bar">
-        <select id="line-select"></select>
-        <div id="mode-tabs">
-          <button class="tab-btn active" id="learn-tab-btn">Изучение</button>
-          <button class="tab-btn" id="practice-tab-btn">Тренировка</button>
-        </div>
-      </div>
+      <a class="trainer-card" href="./openings.html">
+        <span class="card-icon" aria-hidden="true">
+          <!-- The knight from the app icon (original artwork). -->
+          <svg viewBox="0 0 100 100"><path d="M20,96 H84 V88 Q84,82 76,80 L74,80 Q79,58 75,44 Q71,24 55,16 L51,5 L44,15 Q34,16 26,26 L12,46 Q8,52 12,57 Q16,61 23,58 L34,52 Q40,50 44,54 Q30,66 28,80 L26,80 Q20,82 20,88 Z" fill="#fff" transform="translate(100 0) scale(-1 1)"/></svg>
+        </span>
+        <span class="card-body">
+          <span class="card-title">Дебюты</span>
+          <span class="card-line" id="openings-line"></span>
+          <span class="card-line card-hint" id="openings-hint" hidden></span>
+        </span>
+        <span class="card-arrow" aria-hidden="true">›</span>
+      </a>
 
-      <div id="status-bar"><span id="status-text">Загрузка…</span></div>
-
-      <div id="board-wrap"><div id="board"></div></div>
-      <div id="note-bar" hidden></div>
-      <div id="alts-bar" hidden></div>
-
-      <!-- Learn mode controls -->
-      <div id="learn-controls">
-        <button id="learn-prev-btn">← Назад</button>
-        <span id="learn-counter">0 / 0</span>
-        <button id="learn-next-btn">Вперёд →</button>
-        <button id="learn-practice-btn">Тренировка →</button>
-        <button id="learn-exit-alt-btn" hidden>↩ К главной линии</button>
-      </div>
-
-      <!-- Practice mode controls -->
-      <div id="practice-controls" hidden>
-        <button id="hint-btn" hidden>Подсказка</button>
-        <button id="new-game-btn">Заново</button>
-      </div>
-
-      <div id="move-list"></div>
-    </div>
-    <script type="module" src="/src/openings/main.js"></script>
+      <a class="trainer-card" href="./threat-scan.html">
+        <span class="card-icon" aria-hidden="true">
+          <svg viewBox="0 0 100 100"><circle cx="42" cy="42" r="26" fill="none" stroke="#fff" stroke-width="10"/><path d="M61 61 L84 84" stroke="#fff" stroke-width="13" stroke-linecap="round"/><rect x="38" y="24" width="8" height="24" rx="4" fill="#ff8a80"/><circle cx="42" cy="57" r="5" fill="#ff8a80"/></svg>
+        </span>
+        <span class="card-body">
+          <span class="card-title">Поиск угроз</span>
+          <span class="card-line" id="threat-line"></span>
+          <span class="card-line card-hint" id="threat-hint" hidden></span>
+        </span>
+        <span class="card-arrow" aria-hidden="true">›</span>
+      </a>
+    </main>
+    <script type="module" src="/src/home/main.js"></script>
   </body>
 </html>

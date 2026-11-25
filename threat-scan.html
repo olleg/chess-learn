@@ -5,20 +5,21 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
     <title>Поиск угроз</title>
     <!-- Home-screen app (PWA). iPhone is the primary device: it reads the
-         apple-* tags and the 180px apple-touch-icon, not the manifest icons. -->
+         apple-* tags and the 180px apple-touch-icon, not the manifest icons,
+         from whichever page is added, so every page carries them. -->
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png" />
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
     <meta name="theme-color" content="#ffffff" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-title" content="Поиск угроз" />
+    <meta name="apple-mobile-web-app-title" content="Шахматы" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   </head>
   <body>
     <div id="ts-app">
-      <header id="ts-header">
-        <a id="ts-back" href="./index.html">← Дебюты</a>
+      <header id="ts-header" class="page-header">
+        <a class="back-link" href="./index.html">← Главная</a>
         <h1>Поиск угроз</h1>
         <div id="ts-nav">
           <!-- Icon buttons keep the header on one row at iPhone width. -->

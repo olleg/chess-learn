@@ -1,6 +1,6 @@
 # Chess Trainer (chess-learn) — Architecture Reference
 
-A client-side chess trainer with two pages: the **opening trainer** (`index.html`) and the **Threat Scan** board-awareness trainer (`threat-scan.html`, see its own section below). The opening trainer has twelve lines: a Sicilian repertoire for Black (four Open Sicilian Dragons plus four anti-Sicilians), a Caro-Kann as a second answer to 1.e4, a King's Indian against 1.d4, an English against 1.c4, and one Italian for White. Designed for a single user on a tablet.
+A client-side chess trainer with three pages: a **home page** (`index.html`) to pick a trainer, the **opening trainer** (`openings.html`), and the **Threat Scan** board-awareness trainer (`threat-scan.html`, see its own section below). The opening trainer has twelve lines: a Sicilian repertoire for Black (four Open Sicilian Dragons plus four anti-Sicilians), a Caro-Kann as a second answer to 1.e4, a King's Indian against 1.d4, an English against 1.c4, and one Italian for White. Designed for a single user on a tablet.
 
 ## Running the project
 
@@ -24,28 +24,35 @@ No frameworks (no React/Vue/Svelte). No TypeScript. No backend. Vanilla JS ES mo
 
 ## File structure
 
-The app lives at the repo root and deploys to `https://olleg.github.io/chess-learn/` (Vite `base` comes from `VITE_BASE`, set to `/chess-learn/` in the workflow). It used to live in `dragon-trainer/` at `/chess-learn/dragon-trainer/`; `public/dragon-trainer/index.html` redirects that old address, keeping `?line=` and `?admin`, so old bookmarks keep working.
+The app lives at the repo root and deploys to `https://olleg.github.io/chess-learn/` (Vite `base` comes from `VITE_BASE`, set to `/chess-learn/` in the workflow). It used to live in `dragon-trainer/` at `/chess-learn/dragon-trainer/`; `public/dragon-trainer/index.html` redirects that old address to `openings.html` (what it used to show), keeping `?line=` and `?admin`, so old bookmarks keep working.
 
 ```
 chess-learn/
-├── index.html                  # opening trainer shell
+├── index.html                  # home page: pick a trainer
+├── openings.html               # opening trainer shell
 ├── threat-scan.html            # Threat Scan shell (second Vite entry), PWA head tags
 ├── public/
-│   ├── manifest.webmanifest    # PWA manifest (start_url threat-scan.html)
+│   ├── manifest.webmanifest    # PWA manifest for the whole app
 │   ├── icons/                  # icon.svg + icon-maskable.svg sources, rendered PNGs
 │   └── dragon-trainer/index.html   # redirect from the old URL
 ├── src/
 │   ├── shared/
 │   │   ├── board.js            # chessground init + setPosition wrapper
-│   │   └── base.css            # reset, page frame, buttons, board sizing, phone fixes
+│   │   ├── base.css            # reset, page frame, header, buttons, board, phone fixes
+│   │   ├── pwa.js              # service-worker registration + storage.persist, every page
+│   │   ├── sw.js               # service-worker TEMPLATE, filled in at build time
+│   │   └── ru.js               # Russian plural helper
+│   ├── home/
+│   │   ├── main.js             # home page: progress line per trainer
+│   │   └── home.css
 │   ├── openings/
+│   │   ├── lines.js            # the twelve lines, in display order
 │   │   ├── main.js             # opening trainer state and all game logic
 │   │   └── openings.css        # layout, touch polish, side-line chrome
 │   └── threat-scan/
 │       ├── analysis.js         # pure chess logic: hanging, forcing moves, SEE, blunder check
 │       ├── store.js            # localStorage: settings, difficulty, seen ids, stats
 │       ├── main.js             # Threat Scan UI and step flow
-│       ├── sw.js               # service-worker TEMPLATE, filled in at build time
 │       └── threat-scan.css
 ├── test/
 │   └── threat-scan.test.js     # unit tests for analysis.js
@@ -111,7 +118,7 @@ Because of this, `playAutoMove` must run its branch check before handing the boa
 
 **Learn mode navigates variations as a stack.** `learn.stack` holds one frame per nesting level; the top frame (or the main line when empty) is what Back/Next step through. Each frame rebuilds its position by replaying `basePath` from the initial position, so switching between sibling variations is just pop-and-push. The alts bar shows two groups: the siblings of the level you are in (highlighted, click to switch) and any sub-variation of the move just played (click to descend). `⋯` marks a variation that has sub-variations inside it.
 
-**Hint button hidden by default; visible at `?admin`.** Navigate to `http://localhost:5173/?admin` to show the Hint button. Three stages: (1) blue circle on the from-square, (2) blue arrow from→to, (3) auto-play.
+**Hint button hidden by default; visible at `?admin`.** Navigate to `http://localhost:5173/openings.html?admin` to show the Hint button. Three stages: (1) blue circle on the from-square, (2) blue arrow from→to, (3) auto-play.
 
 **`?line=<id>` opens a line directly**, so each one is bookmarkable — `?line=alapin`, `?line=dragon-h5`, and so on, using the `id` field of the data files (`dragon`, `dragon-kb1`, `dragon-g4`, `dragon-h5`, `alapin`, `italian`). Matching is case-insensitive; an unknown id logs a warning and falls back to the first line. Changing the dropdown rewrites the URL with `replaceState`, so the address bar is always shareable without filling the back button, and other params such as `?admin` are preserved. The line must be resolved before `initBoard` is called, since board orientation comes from its `playerColor`.
 
@@ -119,7 +126,7 @@ Because of this, `playAutoMove` must run its branch check before handing the boa
 
 ## Opening data
 
-One JSON file per line, listed in `LINES` in `src/openings/main.js` (that array's order is the dropdown order). Each file is `{ id, title, subtitle, playerColor, notesBy?, moves }`.
+One JSON file per line, listed in `LINES` in `src/openings/lines.js` (that array's order is the dropdown order). Each file is `{ id, title, subtitle, playerColor, notesBy?, moves }`.
 
 Each move entry: `{ moveIndex, player, from, to, san }`. `san` strings are authoritative — they were verified against chess.js. `from`/`to` coordinates are derived from them.
 
@@ -222,9 +229,21 @@ A note on reading the source here, since the bracket nesting is easy to misread.
 
 **Only the author's own commentary becomes a `note`.** The generated English diagram captions in the PDFs ("zwischenzug wins the exchange") are not the annotator's words and are left out; a move the source marks with `!` gets a `glyph` instead.
 
+## Home page and home-screen app (PWA)
+
+`index.html` is the home page: one big card per trainer (`openings.html`, `threat-scan.html`), each with a line of progress read straight from that trainer's localStorage, so the home page keeps no state of its own (it re-reads on `pageshow` too, since the back button can restore it from the bfcache). Every page has a «← Главная» link in a shared `.page-header`, because an app launched from the home screen has no browser back button.
+
+The **whole app** installs to a phone home screen as «Шахматы»; the **iPhone** is the primary device. There is no install button on iOS — it is Safari → Share → *На экран «Домой»*, ideally from the home page. iOS reads the head of whichever page is added — `apple-touch-icon` (180 px, must be opaque: iOS renders transparency black and rounds the corners itself), `apple-mobile-web-app-capable`, `-title`, `-status-bar-style: default` — so **all three pages carry the same PWA head block**. `public/manifest.webmanifest` (`id` and `scope` `./`, `start_url` `./index.html`, standalone, portrait; URLs relative to the manifest so the Pages base path works) serves Android/desktop and gives iOS 16.4+ the display mode. Absolute `/icons/…` and `/manifest.webmanifest` hrefs in the HTML are rewritten with the base by Vite — check `dist/*.html` if the base changes.
+
+The icon is original artwork (not the board's CC BY-SA piece set): a magnifying glass over a blue board finds a knight, and the four squares it attacks glow red with move dots — the threat you are meant to spot. The knight faces those squares. Sources are `public/icons/icon.svg` and `icon-maskable.svg` (board and art scaled together into the 80 % safe zone, for Android), rendered to PNG at 180/192/512 and 32 for the favicon. They were rendered with headless Chrome; any SVG rasteriser will do, but re-check the 180 has no alpha (`sips -g hasAlpha`).
+
+**Service worker, hand-rolled** (no PWA plugin dependency). `src/shared/sw.js` is a template; the `service-worker` plugin in `vite.config.js` runs after every production build, lists every file in `dist/` (except SVG sources), and writes `dist/sw.js` with that precache list and a cache name hashed from the files' contents. Navigations are network-first (a new deploy appears on the next launch — verified: the first reload after a rebuild showed the new text), everything else cache-first (asset names are content-hashed). The new worker installs, takes over, and deletes old `chess-trainer-*` caches. `src/shared/pwa.js` registers it from every page, **only in production** (`import.meta.env.PROD`) so it never fights Vite's dev server, and asks for `navigator.storage.persist()`. Service workers need https (or localhost): over the LAN address the app installs and runs standalone but has no offline support; on GitHub Pages it has.
+
+Verified offline (production preview with the deploy base, network cut after first load): home, openings (with `?line=`), Threat Scan, and the old-URL redirect all render from cache.
+
 ## Threat Scan trainer ("Поиск угроз")
 
-A separate page, `threat-scan.html`, linked from the top of the opening trainer. It trains board awareness: Aleksei misses opponent threats and hangs pieces, so each position makes him find *everything* before moving on. Pure chess.js analysis, no engine. Built as a second Vite entry (`vite.config.js` → `rollupOptions.input`) rather than a mode inside `main.js`, so the opening trainer was not restructured; the two pages share only `src/shared/board.js`.
+A separate page, `threat-scan.html`, reached from the home page. It trains board awareness: Aleksei misses opponent threats and hangs pieces, so each position makes him find *everything* before moving on. Pure chess.js analysis, no engine. Built as a second Vite entry (`vite.config.js` → `rollupOptions.input`) rather than a mode inside `main.js`, so the opening trainer was not restructured; the two pages share only `src/shared/board.js`.
 
 Three deliberate departures from the opening trainer's rules, all by request: the UI is **Russian**, it **persists** to localStorage (one key, `threatScan.v1`: settings, difficulty, seen ids, the current session and lifetime stats; every access in try/catch), and a mistake does **not** restart anything.
 
@@ -254,17 +273,7 @@ dropped            >5 hanging 44, >8 forcing 262 (of ~5,600 analysed)
 
 `npm test` covers attackers/defenders, the hanging rule, the forcing-move set and SEE on hand-built positions: a pin, en passant, a promotion capture, king-adjacent pieces, a battery, a forced losing first capture, and the blunder wrapper (back-rank mate, hung queen, even trade, best-move exemption). The expected values were worked out by hand before the code ran — the one disagreement was a hand-analysis miss (…Qa7+ along the a7–g1 diagonal), recorded in the test.
 
-### Home-screen app (PWA)
-
-Threat Scan installs to a phone home screen; the **iPhone** is the primary device. There is no install button on iOS — it is Safari → Share → *На экран «Домой»*. What iOS actually reads is the head of `threat-scan.html`: `apple-touch-icon` (180 px, must be opaque — iOS renders transparency black and rounds the corners itself), `apple-mobile-web-app-capable`, `-title`, and `-status-bar-style: default`. `public/manifest.webmanifest` (standalone, portrait, `start_url`/`scope` relative to the manifest so the GitHub Pages base path works) serves Android/desktop and gives iOS 16.4+ the display mode. Absolute `/icons/…` and `/manifest.webmanifest` hrefs in the HTML are rewritten with the base by Vite — check `dist/threat-scan.html` if the base changes.
-
-The icon is original artwork (not the board's CC BY-SA piece set): a magnifying glass over a blue board finds a knight, and the four squares it attacks glow red with move dots — the threat you are meant to spot. The knight faces those squares. Sources are `public/icons/icon.svg` and `icon-maskable.svg` (board and art scaled together into the 80 % safe zone, for Android), rendered to PNG at 180/192/512 and 32 for the favicon. They were rendered with headless Chrome; any SVG rasteriser will do, but re-check the 180 has no alpha (`sips -g hasAlpha`).
-
-**Service worker, hand-rolled** (no PWA plugin dependency). `src/threat-scan/sw.js` is a template; the `service-worker` plugin in `vite.config.js` runs after every production build, lists every file in `dist/` (except SVG sources), and writes `dist/sw.js` with that precache list and a cache name hashed from the files' contents. Navigations are network-first (a new deploy appears on the next launch — verified: the first reload after a rebuild showed the new text), everything else cache-first (asset names are content-hashed). The new worker installs, takes over, and deletes old `chess-trainer-*` caches. It registers **only in production** (`import.meta.env.PROD`) so it never fights Vite's dev server, and only from `threat-scan.html` — but its scope is the whole app folder, so **the openings page is cached and works offline too**. Service workers need https (or localhost): over the LAN address the app installs and runs standalone but has no offline support; on GitHub Pages it has.
-
-Verified offline (production preview with the deploy base, network cut after first load): both pages, with and without `?pos=`, render from cache.
-
-**Storage on iPhone.** Everything already lives in localStorage — settings, level, seen ids, current session, lifetime stats — plus `current`, the id of the position in progress: iOS kills a backgrounded home-screen app freely, and on relaunch that position reopens from Step 1 instead of being silently skipped. `navigator.storage.persist()` is requested. Note that an installed iOS web app has its **own storage, separate from Safari's** — stats made in Safari do not appear in the home-screen app (and the LAN dev address and the deployed site are separate origins again).
+**Storage on iPhone.** Threat Scan keeps everything in localStorage — settings, level, seen ids, current session, lifetime stats — plus `current`, the id of the position in progress: iOS kills a backgrounded home-screen app freely, and on relaunch that position reopens from Step 1 instead of being silently skipped. `navigator.storage.persist()` is requested. Note that an installed iOS web app has its **own storage, separate from Safari's** — stats made in Safari do not appear in the home-screen app (and the LAN dev address and the deployed site are separate origins again).
 
 **Phone layout.** Stats/Settings are 48 px icon buttons so the header stays one row, and a `max-height: 720px` media query tightens the chrome so «Проверить» is visible without scrolling on an installed iPhone SE (375×647). chessground's file letters are re-anchored to each square's corner: its default (centred, strip shifted 24 px) puts every letter in the neighbouring column on a phone-sized board and caused an 8 px horizontal scroll. Both fixes, with the reset, buttons and board sizing, live in `src/shared/base.css`, which every page imports before its own stylesheet.
 

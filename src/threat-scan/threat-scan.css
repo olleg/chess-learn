@@ -1,20 +1,5 @@
 /* Threat Scan trainer. Tablet-first; every tap target is at least 48px. */
 
-#ts-header {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 4px;
-}
-#ts-header h1 { flex: 1; margin: 0; font-size: 1.25rem; text-align: center; white-space: nowrap; }
-#ts-back {
-  display: inline-flex;
-  align-items: center;
-  min-height: 48px;
-  padding: 0 8px;
-  color: #1f5fa8;
-  text-decoration: none;
-}
 #ts-nav { display: flex; gap: 6px; }
 #ts-nav .icon-btn { width: 48px; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
 #ts-nav .icon-btn svg {

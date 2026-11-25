@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Дебюты — шахматный тренер</title>
+    <!-- Home-screen app (PWA). iPhone is the primary device: it reads the
+         apple-* tags and the 180px apple-touch-icon, not the manifest icons,
+         from whichever page is added, so every page carries them. -->
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <meta name="theme-color" content="#ffffff" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Шахматы" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  </head>
+  <body>
+    <div id="app">
+      <header class="page-header">
+        <a class="back-link" href="./index.html">← Главная</a>
+        <h1>Дебюты</h1>
+      </header>
+
+      <div id="top-bar">
+        <select id="line-select"></select>
+        <div id="mode-tabs">
+          <button class="tab-btn active" id="learn-tab-btn">Изучение</button>
+          <button class="tab-btn" id="practice-tab-btn">Тренировка</button>
+        </div>
+      </div>
+
+      <div id="status-bar"><span id="status-text">Загрузка…</span></div>
+
+      <div id="board-wrap"><div id="board"></div></div>
+      <div id="note-bar" hidden></div>
+      <div id="alts-bar" hidden></div>
+
+      <!-- Learn mode controls -->
+      <div id="learn-controls">
+        <button id="learn-prev-btn">← Назад</button>
+        <span id="learn-counter">0 / 0</span>
+        <button id="learn-next-btn">Вперёд →</button>
+        <button id="learn-practice-btn">Тренировка →</button>
+        <button id="learn-exit-alt-btn" hidden>↩ К главной линии</button>
+      </div>
+
+      <!-- Practice mode controls -->
+      <div id="practice-controls" hidden>
+        <button id="hint-btn" hidden>Подсказка</button>
+        <button id="new-game-btn">Заново</button>
+      </div>
+
+      <div id="move-list"></div>
+    </div>
+    <script type="module" src="/src/openings/main.js"></script>
+  </body>
+</html>

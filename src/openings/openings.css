@@ -3,11 +3,6 @@
   touch-action: manipulation;
 }
 
-h1 {
-  margin: 0 0 8px;
-  font-size: 1.4rem;
-  text-align: center;
-}
 
 /* Two lines' worth of height is reserved so a longer side-line announcement
    wrapping never pushes the board down mid-move. */
@@ -236,19 +231,4 @@ h1 {
 
 #board-wrap.error-flash {
   animation: errorFlash 0.5s ease-out;
-}
-
-#mode-link {
-  margin: -4px 0 8px;
-  text-align: center;
-}
-
-#mode-link a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  padding: 0 12px;
-  color: #1f5fa8;
-  font-weight: 600;
-  text-decoration: none;
 }

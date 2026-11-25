@@ -3,7 +3,7 @@ import { createHash } from 'crypto';
 import { readFileSync, readdirSync, statSync, writeFileSync } from 'fs';
 import { join, relative, resolve } from 'path';
 
-// Writes dist/sw.js from src/threat-scan/sw.js once the build is complete,
+// Writes dist/sw.js from src/shared/sw.js once the build is complete,
 // with the list of every emitted file to precache and a cache name derived
 // from their contents — so any change to the build installs a fresh cache and
 // the old one is deleted. Hand-rolled to avoid a PWA plugin dependency.
@@ -29,7 +29,7 @@ function serviceWorker() {
       const hash = createHash('sha256');
       for (const f of files) hash.update(f).update(readFileSync(join(outDir, f)));
       const precache = ['./', ...files];
-      const source = readFileSync(resolve(import.meta.dirname, 'src/threat-scan/sw.js'), 'utf8')
+      const source = readFileSync(resolve(import.meta.dirname, 'src/shared/sw.js'), 'utf8')
         .replace('__CACHE__', `chess-trainer-${hash.digest('hex').slice(0, 12)}`)
         .replace('__PRECACHE__', JSON.stringify(precache, null, 2));
       writeFileSync(join(outDir, 'sw.js'), source);
@@ -42,9 +42,10 @@ export default defineConfig({
   plugins: [serviceWorker()],
   build: {
     rollupOptions: {
-      // Two pages: the opening trainer and the Threat Scan trainer.
+      // Three pages: home, the opening trainer and the Threat Scan trainer.
       input: {
-        main: resolve(import.meta.dirname, 'index.html'),
+        home: resolve(import.meta.dirname, 'index.html'),
+        openings: resolve(import.meta.dirname, 'openings.html'),
         threatScan: resolve(import.meta.dirname, 'threat-scan.html'),
       },
     },

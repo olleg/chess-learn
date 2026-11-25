@@ -8,6 +8,8 @@ import { initBoard, setPosition } from '../shared/board.js';
 import positions from '../../data/threat-scan/positions.json';
 import { analyzePosition, flipTurn, checkBlunder, toUci, other } from './analysis.js';
 import * as store from './store.js';
+import { registerApp } from '../shared/pwa.js';
+import { plural } from '../shared/ru.js';
 import '../shared/base.css';
 import './threat-scan.css';
 
@@ -49,13 +51,6 @@ function formatTime(ms) {
   const s = Math.round(ms / 1000);
   if (s < 60) return `${s} с`;
   return `${Math.floor(s / 60)} мин ${String(s % 60).padStart(2, '0')} с`;
-}
-
-function plural(n, one, few, many) {
-  const m10 = n % 10, m100 = n % 100;
-  if (m10 === 1 && m100 !== 11) return one;
-  if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return few;
-  return many;
 }
 
 function feedback(text, tone = '') {
@@ -579,14 +574,7 @@ function init() {
   if (direct || resumed) startPosition(direct || resumed, false);
   else nextPosition();
 
-  // Ask the browser not to evict localStorage under storage pressure.
-  navigator.storage?.persist?.().catch(() => {});
-
-  // Offline support for the installed app. Production only: a worker in dev
-  // would cache Vite's modules and fight hot reload.
-  if (import.meta.env.PROD && 'serviceWorker' in navigator) {
-    navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`).catch(() => {});
-  }
+  registerApp();
 }
 
 init();

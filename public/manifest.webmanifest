@@ -1,18 +1,33 @@
 {
-  "id": "./threat-scan.html",
-  "name": "Поиск угроз",
-  "short_name": "Поиск угроз",
-  "description": "Тренировка: найди все угрозы на доске.",
+  "id": "./",
+  "name": "Шахматный тренер",
+  "short_name": "Шахматы",
+  "description": "Дебюты и поиск угроз: тренировки для юного шахматиста.",
   "lang": "ru",
-  "start_url": "./threat-scan.html",
+  "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#ffffff",
   "theme_color": "#ffffff",
   "icons": [
-    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ]
 }

@@ -1,0 +1,42 @@
+/* Home page: two big cards, one per trainer. */
+
+#home-title {
+  margin: 12px 0 20px;
+  font-size: 1.5rem;
+  text-align: center;
+}
+
+.trainer-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 0 0 14px;
+  padding: 18px 16px;
+  min-height: 112px;
+  border: 1px solid #d6dde8;
+  border-radius: 14px;
+  background: #f7f9fc;
+  color: inherit;
+  text-decoration: none;
+  touch-action: manipulation;
+}
+.trainer-card:active { background: #e8eef7; transform: scale(0.99); }
+
+.card-icon {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 14px;
+  background: #1f5fa8;
+}
+.card-icon svg { width: 46px; height: 46px; }
+
+.card-body { flex: 1; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.card-title { font-size: 1.3rem; font-weight: 700; }
+.card-line { font-size: 0.95rem; color: #555; }
+.card-hint { color: #1f5fa8; font-weight: 600; }
+
+.card-arrow { flex: none; font-size: 2rem; color: #9aa8bb; line-height: 1; }

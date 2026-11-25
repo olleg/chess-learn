@@ -1,4 +1,4 @@
-// Service worker template. NOT served as-is: the `service-worker` plugin in
+// Service worker template for the whole app. NOT served as-is: the `service-worker` plugin in
 // vite.config.js fills in CACHE and PRECACHE at build time and writes the
 // result to dist/sw.js. Dev mode registers no worker.
 //
@@ -9,7 +9,7 @@
 //     falling back to the cached page when offline;
 //   - everything else: cache first — asset names are content-hashed, so a
 //     cached copy is never stale.
-// The scope is the whole app folder, so the openings page is cached too.
+// The scope is the whole app folder: home, openings and Threat Scan.
 
 const CACHE = '__CACHE__';
 const PRECACHE = __PRECACHE__;
