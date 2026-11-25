@@ -1,6 +1,6 @@
 # Chess Trainer (chess-learn) — Architecture Reference
 
-A client-side chess trainer with four pages: a **home page** (`index.html`) to pick a trainer, the **opening trainer** (`openings.html`), the **Threat Scan** board-awareness trainer (`threat-scan.html`, see its own section below), and a combined **stats page** (`stats.html`). The opening trainer has twelve lines: a Sicilian repertoire for Black (four Open Sicilian Dragons plus four anti-Sicilians), a Caro-Kann as a second answer to 1.e4, a King's Indian against 1.d4, an English against 1.c4, and one Italian for White. Designed for a single user on a tablet.
+A client-side chess trainer with four pages: a **home page** (`index.html`) to pick a trainer, the **opening trainer** (`openings.html`), the **Threat Scan** board-awareness trainer (`threat-scan.html`, see its own section below), and a combined **stats page** (`stats.html`). The opening trainer offers five lines, all for Black: the coach's three Dragons and Alapin, and an English against 1.c4. Seven more are archived — see **Archived lines** below. Designed for a single user on a tablet.
 
 ## Running the project
 
@@ -50,7 +50,7 @@ chess-learn/
 │   │   ├── main.js             # stats page: every line + Threat Scan summary
 │   │   └── stats.css
 │   ├── openings/
-│   │   ├── lines.js            # the twelve lines, grouped for the picker
+│   │   ├── lines.js            # the five offered lines, grouped for the picker
 │   │   ├── store.js            # progress: clean streaks, «выучено», what is due
 │   │   ├── main.js             # opening trainer state and all game logic
 │   │   └── openings.css        # layout, touch polish, side-line chrome
@@ -64,18 +64,19 @@ chess-learn/
 │   └── openings-store.test.js  # unit tests for openings/store.js
 ├── data/
 │   ├── openings/
-│   │   ├── dragon-main-line.json   # 30 half-moves, Yugoslav Attack Dragon
 │   │   ├── dragon-kb1.json         # 76 half-moves, 11.Kb1 main line + variations
 │   │   ├── dragon-g4.json          # 68 half-moves, g4 Attack + variations
 │   │   ├── dragon-h5.json          # 60 half-moves, 13.h5 line + variations
 │   │   ├── alapin.json             # 38 half-moves, 2.c3 + variations
-│   │   ├── moscow.json             # 22 half-moves, 3.Bb5+
-│   │   ├── closed-sicilian.json    # 20 half-moves, 2.Nc3
-│   │   ├── morra.json              # 12 half-moves, Smith-Morra declined
-│   │   ├── caro-kann.json          # 28 half-moves, Classical 4…Bf5 + Advance/Panov
-│   │   ├── kings-indian.json       # 30 half-moves, Classical KID
 │   │   ├── english.json            # 52 half-moves, 1.c4 e5, game ending in mate
-│   │   └── italian-giuoco.json     # 35 half-moves, Möller Attack
+│   │   └── archive/                # not offered in the app, still validated
+│   │       ├── dragon-main-line.json   # 30 half-moves, Yugoslav Attack Dragon
+│   │       ├── italian-giuoco.json     # 35 half-moves, Möller Attack (for White)
+│   │       ├── moscow.json             # 22 half-moves, 3.Bb5+
+│   │       ├── closed-sicilian.json    # 20 half-moves, 2.Nc3
+│   │       ├── morra.json              # 12 half-moves, Smith-Morra declined
+│   │       ├── caro-kann.json          # 28 half-moves, Classical 4…Bf5 + Advance/Panov
+│   │       └── kings-indian.json       # 30 half-moves, Classical KID
 │   └── threat-scan/
 │       └── positions.json      # 504 Lichess puzzle positions (generated)
 └── scripts/
@@ -142,7 +143,7 @@ Restart-on-mistake shapes the definitions: a run that reaches the end is *always
 - **Due for review**: `INTERVALS` by clean streak — 0, 1, 2, 4, 7, then 14 days after the last practice. A streak of 0 (recent mistakes) is due straight away. Lines never practised are «новая», not due. This is deliberately a simple schedule, not a full spaced-repetition algorithm.
 - Mistakes are counted **per move** (`mistakesAt`, keyed by main-line ply or side-line position, with a readable label such as «12…Rfc8» or «4…Nxe4 (ответвление)»), so the trainer can say where the line keeps slipping.
 
-Where it shows: a chip on every picker entry (новая / N из 3 / повторить / выучено ✓), a «Повторить сегодня» group at the top of the picker (most overdue first), a progress strip under the move list (completions and how many were clean, the clean streak, total mistakes, when last practised, the most-missed move), a completion message with the streak, the home card («Выучено N из 12», plus the first due line or the next new one), and every line on the stats page.
+Where it shows: a chip on every picker entry (новая / N из 3 / повторить / выучено ✓), a «Повторить сегодня» group at the top of the picker (most overdue first), a progress strip under the move list (completions and how many were clean, the clean streak, total mistakes, when last practised, the most-missed move), a completion message with the streak, the home card («Выучено N из 5», plus the first due line or the next new one), and every line on the stats page.
 
 Verified end to end by playing Morra — whose drilled 4.cxd4 Nxe4 branch is part of the run — once cleanly and once with a mistake on move 1.
 
@@ -175,11 +176,11 @@ Optional per-move fields:
 
 `npm run validate` rejects a misspelt source value and a `noteBy`/`labelBy` left behind without its note or label, since either would silently show one voice as the other.
 
-Run `npm run validate` any time after editing the JSON. It replays every variation at every depth through chess.js; `--verbose` lists each move. 850 moves across the twelve files as of the last import (30 / 115 / 207 / 106 / 134 / 30 / 26 / 27 / 46 / 42 / 52 / 35, in picker order).
+Run `npm run validate` any time after editing the JSON. It replays every variation at every depth through chess.js; `--verbose` lists each move. It reads every `.json` in `data/openings/` and in `data/openings/archive/`: 850 moves across the twelve files as of the last import. Replay, note-source, drill and transposition checks cover the archive too, so an archived line can be restored as it is; the cross-line check below covers only the offered lines, since an archived one cannot contradict what is taught.
 
 It then runs a **cross-line consistency check**: if two lines ask the user to play a different move from the same position, Practice would punish whatever the other line taught, so that is a hard error. Only the player's own moves are compared (the opponent's side is played for them, so the Sicilians answering 1.e4 with `…c5` do not clash with the Italian's `…e5`, which the computer plays), and only main lines — within one line a variation deliberately differs from the main move at the same position. This is the check that caught the 13.h5 / 11.Kb1 clash at move 10; it now runs automatically rather than living in a scratch script.
 
-The one exception is a **declared divergence**, listed in `DIVERGENCES`: a position where two lines answer differently because they are different *defences* rather than two takes on the same one. There is one entry — the Sicilians answer 1.e4 with `…c5`, `caro-kann.json` with `…c6`. Each declaration names the full set of answers it permits, so an answer nobody declared is still a hard error (adding a French later fails until someone writes down that a third answer to 1.e4 is intended), and a declaration whose position no longer diverges is reported **stale**, because an exemption covering nothing is a hole in the check that nobody would notice.
+The one exception is a **declared divergence**, listed in `DIVERGENCES`: a position where two lines answer differently because they are different *defences* rather than two takes on the same one. The list is empty while the Caro-Kann is archived; its entry (the Sicilians answer 1.e4 with `…c5`, `caro-kann.json` with `…c6`) is kept in a comment beside `DIVERGENCES` and must go back when the line does. Each declaration names the full set of answers it permits, so an answer nobody declared is still a hard error (adding a French later fails until someone writes down that a third answer to 1.e4 is intended), and a declaration whose position no longer diverges is reported **stale**, because an exemption covering nothing is a hole in the check that nobody would notice.
 
 If any file fails to replay, the cross-file checks are skipped rather than run on positions that cannot be trusted — they used to crash with a stack trace on top of the clean error.
 
@@ -188,15 +189,24 @@ Then two checks over the `drill` flag, both hard errors:
 - **Drilled but rejected.** Every top-level `drill: true` variation has its `label` and the notes on its own moves matched against `REJECTIONS`, a word list in the script. Both cases previously caught by hand trip it — `dragon-g4`'s `плохо` label and the «Мне не нравится» note closing its 22.g5 line. It reads only the variation's *own* prose: nested variations are never drilled, so a rejection inside one is study material (`dragon-g4` has exactly that three levels down). The list is deliberately conservative — `нельзя` is absent because a drilled line legitimately explains why some *other* move fails, `слабее` is listed rather than the stem `слаб` so "слабость" does not trip it, and `плохо` carries a negative lookbehind so «неплохо» reads as the praise it is.
 - **Inert drill flag.** A `drill: true` below the top level never reaches `startBranching`, so it silently does nothing while reading as "this is drilled" to whoever edits next. Move it up or drop it.
 
-Last, **declared transpositions** in `TRANSPOSITIONS`: two main lines asserted to reach one position, compared on the first four FEN fields. There is one entry, the `morra` → `alapin` claim below.
+Last, **declared transpositions** in `TRANSPOSITIONS`: two main lines asserted to reach one position, compared on the first four FEN fields. There is one entry, the `morra` → `alapin` claim below (it still runs, with `morra` archived).
 
 All four checks were verified to fire by breaking the data deliberately, not just to pass on it; so was the note-source check.
 
 En passant and promotion need no special handling: moves are stored as `from`/`to` and replayed with `chess.move({from, to, promotion: 'q'})`, which resolves both, and the board is re-set from `chess.fen()` after every move so a pawn captured en passant disappears correctly. `alapin.json` contains an en passant capture in a sub-variation, and `dragon-h5`'s closing note a promotion.
 
+## Archived lines
+
+In November 2026 the coach asked that Aleksei study **only the lines he gave**. Those are the four annotated games — `dragon-kb1`, `dragon-g4`, `dragon-h5`, `alapin` — and they are what the picker offers, plus `english.json` (a game score the user supplied; its notes are editorial). Everything else moved to `data/openings/archive/`, out of `lines.js` but not deleted:
+
+- the five theory lines written for the trainer — `moscow`, `closed-sicilian`, `morra`, `caro-kann`, `kings-indian`;
+- `dragon-main-line` and `italian-giuoco`, the first two lines (May 2026). Neither has a single note and the history does not say where the moves came from, so they were archived as of unknown source. (This file used to count the Italian among the coach's annotated games; with no commentary in it, that was not supported.)
+
+Saved progress for archived lines stays in localStorage, unused; `?line=<archived id>` falls back to the picker. To restore a line: move its file back up, import it in `lines.js` and add it to a group — and for the Caro-Kann, restore its `DIVERGENCES` entry. The sections below still describe the archived lines, since they would come back as they are.
+
 ## Three kinds of line
 
-**Annotated games** (`dragon-*.json`, `alapin.json`, `italian-giuoco.json`) come from PDF game scores with the coach's Russian commentary. The commentary is the point — it is why the moves are understood rather than memorised.
+**Annotated games** (`dragon-g4`, `dragon-h5`, `dragon-kb1`, `alapin.json`) come from PDF game scores with the coach's Russian commentary. The commentary is the point — it is why the moves are understood rather than memorised.
 
 **Theory lines** (`moscow.json`, `closed-sicilian.json`, `morra.json`, `caro-kann.json`, `kings-indian.json`) were authored to fill repertoire holes: 1.d4 had no answer at all, and `3.Bb5+` / `2.Nc3` / the Smith-Morra are common replies the Dragon lines never reach. Every move is standard main-line theory verified through chess.js, but there is no game behind them and no coach's commentary — their notes are explanatory and editorial (`"notesBy": "editor"`), so they show tagged «пояснение» rather than as the coach's words. They were written in English at first and translated to Russian in November 2026 along with the rest of the UI. Two consequences worth knowing:
 

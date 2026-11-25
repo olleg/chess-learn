@@ -1,4 +1,4 @@
-import { readFileSync } from 'fs';
+import { readdirSync, readFileSync } from 'fs';
 import { fileURLToPath } from 'url';
 import { basename, dirname, join } from 'path';
 import { Chess } from 'chess.js';
@@ -97,13 +97,12 @@ function sourceCheck(line) {
 // answer that is not listed is still a hard error, which is what keeps this from
 // becoming a blanket exemption — adding a French later would fail until someone
 // decides, in writing, that a third answer to 1.e4 is intended.
-const DIVERGENCES = [
-  {
-    fen: 'rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq -',
-    allow: ['c5', 'c6'],
-    why: '1.e4 — Sicilian …c5 and Caro-Kann …c6 are different defences, not two answers to one question',
-  },
-];
+//
+// Empty while the Caro-Kann is archived. Restoring it needs this entry back:
+//   { fen: 'rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq -',
+//     allow: ['c5', 'c6'],
+//     why: '1.e4 — Sicilian …c5 and Caro-Kann …c6 are different defences, not two answers to one question' }
+const DIVERGENCES = [];
 
 function crossLineCheck(paths) {
   const seen = new Map();
@@ -274,25 +273,20 @@ function transpositionCheck(paths) {
   return broken;
 }
 
-const files = [
-  join(__dirname, '..', 'data', 'openings', 'dragon-main-line.json'),
-  join(__dirname, '..', 'data', 'openings', 'dragon-g4.json'),
-  join(__dirname, '..', 'data', 'openings', 'dragon-h5.json'),
-  join(__dirname, '..', 'data', 'openings', 'dragon-kb1.json'),
-  join(__dirname, '..', 'data', 'openings', 'alapin.json'),
-  join(__dirname, '..', 'data', 'openings', 'moscow.json'),
-  join(__dirname, '..', 'data', 'openings', 'closed-sicilian.json'),
-  join(__dirname, '..', 'data', 'openings', 'morra.json'),
-  join(__dirname, '..', 'data', 'openings', 'caro-kann.json'),
-  join(__dirname, '..', 'data', 'openings', 'kings-indian.json'),
-  join(__dirname, '..', 'data', 'openings', 'english.json'),
-  join(__dirname, '..', 'data', 'openings', 'italian-giuoco.json'),
-];
+// Active lines are the ones the app offers (src/openings/lines.js). Archived
+// lines are kept out of the app but still replayed and drill-checked, so any of
+// them can be brought back as it is. The cross-line check covers only the
+// active ones: an archived line cannot contradict what the user is taught.
+const dir = join(__dirname, '..', 'data', 'openings');
+const listJson = (d) => readdirSync(d).filter(f => f.endsWith('.json')).sort().map(f => join(d, f));
+const files = listJson(dir);
+const archived = listJson(join(dir, 'archive'));
+const everything = [...files, ...archived];
 
 const verbose = process.argv.includes('--verbose');
 
 let totalErrors = 0;
-for (const f of files) {
+for (const f of everything) {
   console.log(`\nValidating ${f}...`);
   totalErrors += validateFile(f, verbose);
 }
@@ -310,10 +304,10 @@ console.log('\nCross-line consistency...');
 totalErrors += crossLineCheck(files);
 
 console.log('\nDrilled variations...');
-totalErrors += drilledVariationCheck(files);
+totalErrors += drilledVariationCheck(everything);
 
 console.log('\nDeclared transpositions...');
-totalErrors += transpositionCheck(files);
+totalErrors += transpositionCheck(everything);
 
 if (totalErrors === 0) {
   console.log('\nAll lines validated successfully.');
