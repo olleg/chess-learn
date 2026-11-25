@@ -261,3 +261,18 @@ button:active {
 #board-wrap.error-flash {
   animation: errorFlash 0.5s ease-out;
 }
+
+#mode-link {
+  margin: -4px 0 8px;
+  text-align: center;
+}
+
+#mode-link a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 12px;
+  color: #1f5fa8;
+  font-weight: 600;
+  text-decoration: none;
+}

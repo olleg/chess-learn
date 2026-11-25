@@ -5,7 +5,9 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "validate": "node scripts/validate-line.js"
+    "validate": "node scripts/validate-line.js",
+    "test": "node --test \"test/**/*.test.js\"",
+    "build:threat-positions": "node scripts/build-threat-positions.js"
   },
   "dependencies": {
     "chess.js": "^1.4.0",

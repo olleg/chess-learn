@@ -1,6 +1,6 @@
 # Dragon Trainer — Architecture Reference
 
-A client-side chess opening trainer. Twelve lines: a Sicilian repertoire for Black (four Open Sicilian Dragons plus four anti-Sicilians), a Caro-Kann as a second answer to 1.e4, a King's Indian against 1.d4, an English against 1.c4, and one Italian for White. Designed for a single user on a tablet.
+A client-side chess trainer with two pages: the **opening trainer** (`index.html`) and the **Threat Scan** board-awareness trainer (`threat-scan.html`, see its own section below). The opening trainer has twelve lines: a Sicilian repertoire for Black (four Open Sicilian Dragons plus four anti-Sicilians), a Caro-Kann as a second answer to 1.e4, a King's Indian against 1.d4, an English against 1.c4, and one Italian for White. Designed for a single user on a tablet.
 
 ## Running the project
 
@@ -9,6 +9,7 @@ npm install
 npm run dev        # Vite dev server → http://localhost:5173
 npm run build      # production build → dist/
 npm run validate   # replay every move of every line through chess.js
+npm test           # Threat Scan analysis unit tests (node:test, no extra deps)
 ```
 
 ## Stack
@@ -25,12 +26,24 @@ No frameworks (no React/Vue/Svelte). No TypeScript. No backend. Vanilla JS ES mo
 
 ```
 dragon-trainer/
-├── index.html                  # app shell
+├── index.html                  # opening trainer shell
+├── threat-scan.html            # Threat Scan shell (second Vite entry), PWA head tags
+├── public/
+│   ├── manifest.webmanifest    # PWA manifest (start_url threat-scan.html)
+│   └── icons/                  # icon.svg + icon-maskable.svg sources, rendered PNGs
 ├── src/
-│   ├── main.js                 # trainer state and all game logic
+│   ├── main.js                 # opening trainer state and all game logic
 │   ├── style.css               # layout, touch polish, side-line chrome
-│   └── chess/
-│       └── board.js            # chessground init + setPosition wrapper
+│   ├── chess/
+│   │   └── board.js            # chessground init + setPosition wrapper (shared)
+│   └── threat-scan/
+│       ├── analysis.js         # pure chess logic: hanging, forcing moves, SEE, blunder check
+│       ├── store.js            # localStorage: settings, difficulty, seen ids, stats
+│       ├── main.js             # Threat Scan UI and step flow
+│       ├── sw.js               # service-worker TEMPLATE, filled in at build time
+│       └── threat-scan.css
+├── test/
+│   └── threat-scan.test.js     # unit tests for analysis.js
 ├── data/
 │   ├── dragon-main-line.json   # 30 half-moves, Yugoslav Attack Dragon
 │   ├── dragon-kb1.json         # 76 half-moves, 11.Kb1 main line + variations
@@ -43,9 +56,11 @@ dragon-trainer/
 │   ├── caro-kann.json          # 28 half-moves, Classical 4…Bf5 + Advance/Panov
 │   ├── kings-indian.json       # 30 half-moves, Classical KID
 │   ├── english.json            # 52 half-moves, 1.c4 e5, game ending in mate
-│   └── italian-giuoco.json     # 35 half-moves, Möller Attack
+│   ├── italian-giuoco.json     # 35 half-moves, Möller Attack
+│   └── threat-scan-positions.json  # 504 Lichess puzzle positions (generated)
 └── scripts/
-    └── validate-line.js        # Node.js script: verifies JSON against chess.js
+    ├── validate-line.js        # Node.js script: verifies JSON against chess.js
+    └── build-threat-positions.js   # one-off: Lichess puzzle CSV → positions JSON
 ```
 
 ## How the trainer works
@@ -190,6 +205,52 @@ A note on reading the source here, since the bracket nesting is easy to misread.
 
 **Only the author's own commentary becomes a `note`.** The generated English diagram captions in the PDFs ("zwischenzug wins the exchange") are not the annotator's words and are left out; a move the source marks with `!` gets a `glyph` instead.
 
+## Threat Scan trainer ("Поиск угроз")
+
+A separate page, `threat-scan.html`, linked from the top of the opening trainer. It trains board awareness: Aleksei misses opponent threats and hangs pieces, so each position makes him find *everything* before moving on. Pure chess.js analysis, no engine. Built as a second Vite entry (`vite.config.js` → `rollupOptions.input`) rather than a mode inside `main.js`, so the opening trainer was not restructured; the two pages share only `src/chess/board.js`.
+
+Three deliberate departures from the opening trainer's rules, all by request: the UI is **Russian**, it **persists** to localStorage (one key, `threatScan.v1`: settings, difficulty, seen ids, the current session and lifetime stats; every access in try/catch), and a mistake does **not** restart anything.
+
+**Flow per position** (Aleksei always plays the side to move; the board is oriented that way):
+
+1. **Висячие фигуры.** Tap pieces to mark, press Проверить. Correct set = every non-king piece, either colour, that is attacked and either outnumbered (fewer defenders than attackers) or attacked by something cheaper (P1 N3 B3 R5 Q9). Kings count as attackers/defenders but never as "cheaper". Green = right, red = wrong mark, orange = missed — orange only after two failed checks. Counter "Найдено X из N". Each failed check is one mistake.
+2. **Что хочет соперник?** The position with the turn flipped (ep square cleared). He drags the opponent's pieces; the move is not played and the board snaps back. All legal destinations are offered, not only the forcing ones — otherwise the dots give the answer away. Correct set = every check or capture, keyed by from+to so the four promotion choices of one pawn move are one item. Found moves become chips and red arrows. A non-forcing entry is a mistake; Подсказка puts a yellow circle on a missing move's piece. **Skipped** when the side to move is in check — the flipped position would be illegal (chess.js loads such a FEN without complaint, so `flipTurn` tests it explicitly). 22 of the 504 positions skip it.
+3. **Твой ход.** He plays any legal move; it is blunder-checked, and the puzzle's solution is shown as a green arrow if he played something else.
+
+**Blunder rule — two deviations from the literal spec**, both to stop it crying wolf at a child. The spec says "blunder if the opponent has mate in one or a capture whose SEE wins ≥ 2". `checkBlunder` additionally (a) nets out what his own move just captured, so an even trade (he takes a knight, they take a bishop) is not flagged, and (b) never flags the dataset's `bestMove` — puzzle solutions are often sacrifices that a static count calls losing. `see()` itself is spec-literal; the adjustments live only in the wrapper.
+
+**Analysis is v1-simple on purpose:** direct attacks only, pinned pieces still count as attackers/defenders in Step 1, no x-rays in the hanging rule. SEE does recompute attackers after each capture (so batteries resolve) and handles promotion captures (+8), en passant, and the king being unable to recapture onto a defended square. Two chess.js facts the code depends on: en passant moves carry flag `e`, not `c`, so captures are read from `move.captured`; and `attackers()` ignores en passant, so `attackersOf` adds it.
+
+**Difficulty** starts at 900, +50 after a clean position (no mistakes, no hints), −50 after 3+ mistakes, clamped 800–1500. The next position is a random pick among the six unseen ones nearest the current level; when all are seen the history resets. **Повторить** replays a position: it is recorded in stats but does not move the level or the session counter.
+
+**Stats** per session and lifetime, both persisted (a tablet evicting the tab must not reset "Позиция 7 из 10"). Step clocks pause while Stats or Settings is open. Tracked: positions, clean positions, average time and mistakes per step, hints, and missed items by category — own hanging piece, opponent hanging piece, missed check, missed capture. A missed item counts once per position: Step 1 counts pieces still unmarked at a failed check, Step 2 counts moves revealed by a hint. The most-missed category heads the stats screen.
+
+Settings: session length 5/10/15 (default 10), optional timer 1/2/3 min shown as a soft bar with no penalty, reset level. `?pos=<puzzle id>` opens one position directly. There is no sound — the repo has no Web Audio module to reuse.
+
+**Positions** come from the Lichess puzzle database (CC0) via `scripts/build-threat-positions.js`, which reads the CSV from stdin (`zstd -dc lichess_db_puzzle.csv.zst | npm run build:threat-positions`). Keep the CSV out of the repo. Each entry is `{ id, fen, rating, themes, bestMove }`: `fen` is the position *after* the puzzle's first move (what the solver sees), `bestMove` the solution's first move in UCI. Filters: rating 800–1500; one of `hangingPiece fork pin discoveredAttack mateIn1` as a whole theme token; rating deviation ≤ 90, popularity ≥ 85, ≥ 300 plays. Then 36 per 50-point band (14 bands → 504, i.e. 50 sessions of 10 before anything repeats; raised from 22/308 on request), round-robin across themes, most popular first. Positions with more than 5 hanging pieces or 8 opponent checks/captures are dropped as tedious. Output is deterministic for a given CSV. The run that produced the shipped file (November 2026 export, 6.19 M rows):
+
+```
+hanging set size   0:107  1:147  2:128  3:76  4:39  5:7
+forcing set size   0:9  1:56  2:74  3:100  4:82  5:59  6:47  7:40  8:15  skip:22
+dropped            >5 hanging 44, >8 forcing 262 (of ~5,600 analysed)
+```
+
+`npm test` covers attackers/defenders, the hanging rule, the forcing-move set and SEE on hand-built positions: a pin, en passant, a promotion capture, king-adjacent pieces, a battery, a forced losing first capture, and the blunder wrapper (back-rank mate, hung queen, even trade, best-move exemption). The expected values were worked out by hand before the code ran — the one disagreement was a hand-analysis miss (…Qa7+ along the a7–g1 diagonal), recorded in the test.
+
+### Home-screen app (PWA)
+
+Threat Scan installs to a phone home screen; the **iPhone** is the primary device. There is no install button on iOS — it is Safari → Share → *На экран «Домой»*. What iOS actually reads is the head of `threat-scan.html`: `apple-touch-icon` (180 px, must be opaque — iOS renders transparency black and rounds the corners itself), `apple-mobile-web-app-capable`, `-title`, and `-status-bar-style: default`. `public/manifest.webmanifest` (standalone, portrait, `start_url`/`scope` relative to the manifest so the GitHub Pages base path works) serves Android/desktop and gives iOS 16.4+ the display mode. Absolute `/icons/…` and `/manifest.webmanifest` hrefs in the HTML are rewritten with the base by Vite — check `dist/threat-scan.html` if the base changes.
+
+The icon is original artwork (not the board's CC BY-SA piece set): a magnifying glass over a blue board finds a knight, and the four squares it attacks glow red with move dots — the threat you are meant to spot. The knight faces those squares. Sources are `public/icons/icon.svg` and `icon-maskable.svg` (board and art scaled together into the 80 % safe zone, for Android), rendered to PNG at 180/192/512 and 32 for the favicon. They were rendered with headless Chrome; any SVG rasteriser will do, but re-check the 180 has no alpha (`sips -g hasAlpha`).
+
+**Service worker, hand-rolled** (no PWA plugin dependency). `src/threat-scan/sw.js` is a template; the `service-worker` plugin in `vite.config.js` runs after every production build, lists every file in `dist/` (except SVG sources), and writes `dist/sw.js` with that precache list and a cache name hashed from the files' contents. Navigations are network-first (a new deploy appears on the next launch — verified: the first reload after a rebuild showed the new text), everything else cache-first (asset names are content-hashed). The new worker installs, takes over, and deletes old `chess-trainer-*` caches. It registers **only in production** (`import.meta.env.PROD`) so it never fights Vite's dev server, and only from `threat-scan.html` — but its scope is the whole app folder, so **the openings page is cached and works offline too**. Service workers need https (or localhost): over the LAN address the app installs and runs standalone but has no offline support; on GitHub Pages it has.
+
+Verified offline (production preview with the deploy base, network cut after first load): both pages, with and without `?pos=`, render from cache.
+
+**Storage on iPhone.** Everything already lives in localStorage — settings, level, seen ids, current session, lifetime stats — plus `current`, the id of the position in progress: iOS kills a backgrounded home-screen app freely, and on relaunch that position reopens from Step 1 instead of being silently skipped. `navigator.storage.persist()` is requested. Note that an installed iOS web app has its **own storage, separate from Safari's** — stats made in Safari do not appear in the home-screen app (and the LAN dev address and the deployed site are separate origins again).
+
+**Phone layout.** Stats/Settings are 48 px icon buttons so the header stays one row, and a `max-height: 720px` media query tightens the chrome so «Проверить» is visible without scrolling on an installed iPhone SE (375×647). chessground's file letters are re-anchored to each square's corner: its default (centred, strip shifted 24 px) puts every letter in the neighbouring column on a phone-sized board and caused an 8 px horizontal scroll. The openings page still has both of those chessground issues.
+
 ## Hard rules
 
 - **No new frameworks** — vanilla JS, vanilla CSS, ES modules only.
@@ -197,7 +258,7 @@ A note on reading the source here, since the bracket nesting is easy to misread.
 - **No TypeScript migration** — plain JS is sufficient.
 - **No telemetry** — this is a private tool.
 - **No big refactors without discussion** — the architecture is intentional; propose changes in a comment here before touching structure.
-- **Code in English** — UI text is also English.
+- **Code in English** — UI text is also English, *except* the Threat Scan page, whose UI is Russian by explicit request in the feature spec.
 - **Never commit `node_modules/` or `dist/`.**
 
 ## Future work (do not start without explicit ask)
@@ -207,3 +268,4 @@ A note on reading the source here, since the bracket nesting is easy to misread.
 - A library of multiple games / lines on a start screen.
 - Spaced-repetition scheduling based on mistake history.
 - PGN import — paste a PGN, get a trainer for that line.
+- Threat Scan: positions from Aleksei's own games (PGN upload); engine analysis (Stockfish WASM); pin/x-ray-aware defender counting; quiet (non-capture) threats.

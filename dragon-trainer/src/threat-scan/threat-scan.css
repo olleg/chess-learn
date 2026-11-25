@@ -1,0 +1,223 @@
+/* Threat Scan trainer. Tablet-first; every tap target is at least 48px. */
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+  margin: 0 auto;
+  max-width: 600px;
+  padding: 8px 16px max(24px, env(safe-area-inset-bottom));
+  font-family: sans-serif;
+  background: #fff;
+  color: #222;
+  touch-action: manipulation;
+}
+
+#ts-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+#ts-header h1 { flex: 1; margin: 0; font-size: 1.25rem; text-align: center; white-space: nowrap; }
+#ts-back {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 8px;
+  color: #1f5fa8;
+  text-decoration: none;
+}
+#ts-nav { display: flex; gap: 6px; }
+#ts-nav .icon-btn { width: 48px; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
+#ts-nav .icon-btn svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: #1f5fa8;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+
+#ts-progress { text-align: center; color: #666; font-size: 0.9rem; }
+
+#ts-turn {
+  margin: 6px auto;
+  width: fit-content;
+  padding: 6px 18px;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 1.1rem;
+  border: 2px solid #333;
+}
+#ts-turn.white { background: #fff; color: #222; }
+#ts-turn.black { background: #222; color: #fff; }
+
+#ts-steps {
+  display: flex;
+  gap: 4px;
+  list-style: none;
+  padding: 0;
+  margin: 6px 0;
+  counter-reset: step;
+}
+#ts-steps li {
+  flex: 1;
+  text-align: center;
+  font-size: 0.8rem;
+  padding: 6px 2px;
+  border-radius: 6px;
+  background: #eee;
+  color: #777;
+  counter-increment: step;
+}
+#ts-steps li::before { content: counter(step) ". "; }
+#ts-steps li.active { background: #1f5fa8; color: #fff; font-weight: 700; }
+#ts-steps li.done { background: #d8eed8; color: #23682c; }
+#ts-steps li.skipped { text-decoration: line-through; }
+
+#ts-task {
+  min-height: 2.6em;
+  margin: 6px 0;
+  text-align: center;
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+#ts-timer {
+  height: 6px;
+  margin: 0 auto 6px;
+  width: min(calc(100vw - 32px), 560px);
+  background: #eee;
+  border-radius: 3px;
+  overflow: hidden;
+}
+#ts-timer-fill { height: 100%; width: 0; background: #8fb8e0; }
+#ts-timer.over #ts-timer-fill { background: #e8c27a; }
+
+#board-wrap {
+  width: min(calc(100vw - 32px), 560px);
+  aspect-ratio: 1 / 1;
+  margin: 0 auto;
+  position: relative;
+  /* chessground's file-coordinate strip is offset sideways and pokes ~8px past
+     the board, which gives a phone-width page a horizontal scroll. The labels
+     themselves sit inside the squares, so clipping costs nothing. */
+  overflow: hidden;
+}
+#board { width: 100%; height: 100%; }
+/* chessground centres each file letter in its column and then shifts the
+   whole strip 24px right — fine on a 70px tablet square, but on a ~43px phone
+   square every letter lands in the next column. Pin each one to its own
+   square's bottom-right corner instead, at any board size. */
+.cg-wrap coords.files { left: 0; }
+.cg-wrap coords.files coord { text-align: right; padding-right: 3px; }
+
+cg-container, cg-board {
+  width: 100% !important;
+  height: 100% !important;
+  touch-action: manipulation;
+}
+
+/* Step 1 marks. Inset shadows keep them readable on both square colours. */
+cg-board square.ts-mark   { background: rgba(31, 95, 168, 0.45); box-shadow: inset 0 0 0 4px #1f5fa8; }
+cg-board square.ts-ok     { background: rgba(46, 160, 67, 0.5);  box-shadow: inset 0 0 0 4px #23862f; }
+cg-board square.ts-wrong  { background: rgba(214, 48, 49, 0.5);  box-shadow: inset 0 0 0 4px #c0262a; }
+cg-board square.ts-missed { background: rgba(240, 140, 20, 0.55); box-shadow: inset 0 0 0 4px #d97a00; }
+
+#ts-feedback {
+  min-height: 2.6em;
+  margin: 8px 0 4px;
+  text-align: center;
+  font-size: 1rem;
+}
+#ts-feedback.good { color: #23682c; font-weight: 600; }
+#ts-feedback.bad  { color: #b02226; font-weight: 600; }
+
+#ts-chips { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 4px 0; }
+.chip {
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: #fde3e3;
+  border: 1px solid #e59a9a;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 1rem;
+}
+.chip.check { background: #fff0d0; border-color: #e0a94a; }
+
+#ts-actions, .actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  margin: 8px 0;
+}
+
+button {
+  min-height: 48px;
+  min-width: 48px;
+  padding: 12px 20px;
+  font-size: 1rem;
+  cursor: pointer;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  background: #f5f5f5;
+  color: #222;
+  touch-action: manipulation;
+}
+button:active { background: #ddd; transform: scale(0.97); }
+button.primary { background: #1f5fa8; border-color: #1f5fa8; color: #fff; font-weight: 600; }
+button.primary:active { background: #1a4e8b; }
+
+#ts-summary, #ts-stats, #ts-settings {
+  margin-top: 8px;
+  padding: 12px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  background: #fafafa;
+}
+#ts-summary h2, #ts-stats h2, #ts-settings h2 { margin: 0 0 8px; font-size: 1.15rem; text-align: center; }
+#ts-stats h3 { margin: 16px 0 6px; font-size: 1rem; }
+
+table { width: 100%; border-collapse: collapse; margin: 6px 0; font-size: 0.95rem; }
+th, td { padding: 6px 4px; border-bottom: 1px solid #e4e4e4; text-align: left; }
+th:not(:first-child), td:not(:first-child) { text-align: right; }
+
+.session-over { text-align: center; font-weight: 700; color: #23682c; }
+
+.most-missed {
+  margin: 4px 0 12px;
+  padding: 14px;
+  text-align: center;
+  font-size: 1.1rem;
+  border-radius: 8px;
+  background: #fff4e0;
+  border: 2px solid #e0a94a;
+}
+.most-missed b { font-size: 1.35rem; color: #8a5600; }
+
+fieldset { border: 1px solid #ddd; border-radius: 6px; margin: 0 0 12px; padding: 8px 10px; }
+legend { font-weight: 600; padding: 0 4px; }
+label.opt {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 48px;
+  padding: 0 12px 0 4px;
+  font-size: 1rem;
+}
+label.opt input { width: 22px; height: 22px; }
+
+/* Short phones (iPhone SE/8: 667pt, less the status bar when installed):
+   tighten the chrome above and below the board so "Проверить" fits without
+   scrolling. The board itself keeps its full width for touch. */
+@media (max-height: 720px) {
+  #ts-header { margin-bottom: 0; }
+  #ts-progress { font-size: 0.8rem; }
+  #ts-turn { margin: 3px auto; padding: 3px 14px; font-size: 1rem; }
+  #ts-steps { margin: 3px 0; }
+  #ts-steps li { padding: 3px 2px; }
+  #ts-task { min-height: 0; margin: 4px 0; font-size: 0.95rem; }
+  #ts-feedback { min-height: 2.4em; margin: 4px 0 2px; font-size: 0.92rem; }
+  #ts-actions { margin: 4px 0; }
+}

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Поиск угроз</title>
+    <!-- Home-screen app (PWA). iPhone is the primary device: it reads the
+         apple-* tags and the 180px apple-touch-icon, not the manifest icons. -->
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <meta name="theme-color" content="#ffffff" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Поиск угроз" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  </head>
+  <body>
+    <div id="ts-app">
+      <header id="ts-header">
+        <a id="ts-back" href="./index.html">← Дебюты</a>
+        <h1>Поиск угроз</h1>
+        <div id="ts-nav">
+          <!-- Icon buttons keep the header on one row at iPhone width. -->
+          <button id="stats-btn" class="icon-btn" aria-label="Статистика" title="Статистика">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3" /></svg>
+          </button>
+          <button id="settings-btn" class="icon-btn" aria-label="Настройки" title="Настройки">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2" /><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1" /></svg>
+          </button>
+        </div>
+      </header>
+
+      <main id="ts-trainer">
+        <div id="ts-progress"></div>
+        <div id="ts-turn"></div>
+        <ol id="ts-steps">
+          <li data-step="1">Висячие фигуры</li>
+          <li data-step="2">Что хочет соперник?</li>
+          <li data-step="3">Твой ход</li>
+        </ol>
+        <p id="ts-task"></p>
+        <div id="ts-timer" hidden><div id="ts-timer-fill"></div></div>
+        <div id="board-wrap"><div id="board"></div></div>
+        <p id="ts-feedback" aria-live="polite"></p>
+        <div id="ts-chips"></div>
+        <div id="ts-actions">
+          <button id="check-btn" class="primary">Проверить</button>
+          <button id="hint-btn">Подсказка</button>
+          <button id="continue-btn" class="primary">Дальше →</button>
+        </div>
+        <section id="ts-summary" hidden></section>
+      </main>
+
+      <section id="ts-stats" hidden></section>
+      <section id="ts-settings" hidden></section>
+    </div>
+    <script type="module" src="/src/threat-scan/main.js"></script>
+  </body>
+</html>
