@@ -1,4 +1,4 @@
-// One-off: build data/threat-scan-positions.json from the Lichess puzzle
+// One-off: build data/threat-scan/positions.json from the Lichess puzzle
 // database (CC0, https://database.lichess.org/#puzzles).
 //
 //   curl -LO https://database.lichess.org/lichess_db_puzzle.csv.zst
@@ -31,7 +31,7 @@ import { Chess } from 'chess.js';
 import { hangingPieces, opponentForcingMoves } from '../src/threat-scan/analysis.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
-const OUT = join(__dirname, '..', 'data', 'threat-scan-positions.json');
+const OUT = join(__dirname, '..', 'data', 'threat-scan', 'positions.json');
 
 const THEMES = ['hangingPiece', 'fork', 'pin', 'discoveredAttack', 'mateIn1'];
 const MIN_RATING = 800;

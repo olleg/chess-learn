@@ -246,18 +246,18 @@ function transpositionCheck(paths) {
 }
 
 const files = [
-  join(__dirname, '..', 'data', 'dragon-main-line.json'),
-  join(__dirname, '..', 'data', 'dragon-g4.json'),
-  join(__dirname, '..', 'data', 'dragon-h5.json'),
-  join(__dirname, '..', 'data', 'dragon-kb1.json'),
-  join(__dirname, '..', 'data', 'alapin.json'),
-  join(__dirname, '..', 'data', 'moscow.json'),
-  join(__dirname, '..', 'data', 'closed-sicilian.json'),
-  join(__dirname, '..', 'data', 'morra.json'),
-  join(__dirname, '..', 'data', 'caro-kann.json'),
-  join(__dirname, '..', 'data', 'kings-indian.json'),
-  join(__dirname, '..', 'data', 'english.json'),
-  join(__dirname, '..', 'data', 'italian-giuoco.json'),
+  join(__dirname, '..', 'data', 'openings', 'dragon-main-line.json'),
+  join(__dirname, '..', 'data', 'openings', 'dragon-g4.json'),
+  join(__dirname, '..', 'data', 'openings', 'dragon-h5.json'),
+  join(__dirname, '..', 'data', 'openings', 'dragon-kb1.json'),
+  join(__dirname, '..', 'data', 'openings', 'alapin.json'),
+  join(__dirname, '..', 'data', 'openings', 'moscow.json'),
+  join(__dirname, '..', 'data', 'openings', 'closed-sicilian.json'),
+  join(__dirname, '..', 'data', 'openings', 'morra.json'),
+  join(__dirname, '..', 'data', 'openings', 'caro-kann.json'),
+  join(__dirname, '..', 'data', 'openings', 'kings-indian.json'),
+  join(__dirname, '..', 'data', 'openings', 'english.json'),
+  join(__dirname, '..', 'data', 'openings', 'italian-giuoco.json'),
 ];
 
 const verbose = process.argv.includes('--verbose');

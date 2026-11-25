@@ -1,4 +1,4 @@
-# Dragon Trainer — Architecture Reference
+# Chess Trainer (chess-learn) — Architecture Reference
 
 A client-side chess trainer with two pages: the **opening trainer** (`index.html`) and the **Threat Scan** board-awareness trainer (`threat-scan.html`, see its own section below). The opening trainer has twelve lines: a Sicilian repertoire for Black (four Open Sicilian Dragons plus four anti-Sicilians), a Caro-Kann as a second answer to 1.e4, a King's Indian against 1.d4, an English against 1.c4, and one Italian for White. Designed for a single user on a tablet.
 
@@ -24,18 +24,22 @@ No frameworks (no React/Vue/Svelte). No TypeScript. No backend. Vanilla JS ES mo
 
 ## File structure
 
+The app lives at the repo root and deploys to `https://olleg.github.io/chess-learn/` (Vite `base` comes from `VITE_BASE`, set to `/chess-learn/` in the workflow). It used to live in `dragon-trainer/` at `/chess-learn/dragon-trainer/`; `public/dragon-trainer/index.html` redirects that old address, keeping `?line=` and `?admin`, so old bookmarks keep working.
+
 ```
-dragon-trainer/
+chess-learn/
 ├── index.html                  # opening trainer shell
 ├── threat-scan.html            # Threat Scan shell (second Vite entry), PWA head tags
 ├── public/
 │   ├── manifest.webmanifest    # PWA manifest (start_url threat-scan.html)
-│   └── icons/                  # icon.svg + icon-maskable.svg sources, rendered PNGs
+│   ├── icons/                  # icon.svg + icon-maskable.svg sources, rendered PNGs
+│   └── dragon-trainer/index.html   # redirect from the old URL
 ├── src/
-│   ├── main.js                 # opening trainer state and all game logic
-│   ├── style.css               # layout, touch polish, side-line chrome
-│   ├── chess/
-│   │   └── board.js            # chessground init + setPosition wrapper (shared)
+│   ├── shared/
+│   │   └── board.js            # chessground init + setPosition wrapper
+│   ├── openings/
+│   │   ├── main.js             # opening trainer state and all game logic
+│   │   └── openings.css        # layout, touch polish, side-line chrome
 │   └── threat-scan/
 │       ├── analysis.js         # pure chess logic: hanging, forcing moves, SEE, blunder check
 │       ├── store.js            # localStorage: settings, difficulty, seen ids, stats
@@ -45,21 +49,23 @@ dragon-trainer/
 ├── test/
 │   └── threat-scan.test.js     # unit tests for analysis.js
 ├── data/
-│   ├── dragon-main-line.json   # 30 half-moves, Yugoslav Attack Dragon
-│   ├── dragon-kb1.json         # 76 half-moves, 11.Kb1 main line + variations
-│   ├── dragon-g4.json          # 68 half-moves, g4 Attack + variations
-│   ├── dragon-h5.json          # 60 half-moves, 13.h5 line + variations
-│   ├── alapin.json             # 38 half-moves, 2.c3 + variations
-│   ├── moscow.json             # 22 half-moves, 3.Bb5+
-│   ├── closed-sicilian.json    # 20 half-moves, 2.Nc3
-│   ├── morra.json              # 12 half-moves, Smith-Morra declined
-│   ├── caro-kann.json          # 28 half-moves, Classical 4…Bf5 + Advance/Panov
-│   ├── kings-indian.json       # 30 half-moves, Classical KID
-│   ├── english.json            # 52 half-moves, 1.c4 e5, game ending in mate
-│   ├── italian-giuoco.json     # 35 half-moves, Möller Attack
-│   └── threat-scan-positions.json  # 504 Lichess puzzle positions (generated)
+│   ├── openings/
+│   │   ├── dragon-main-line.json   # 30 half-moves, Yugoslav Attack Dragon
+│   │   ├── dragon-kb1.json         # 76 half-moves, 11.Kb1 main line + variations
+│   │   ├── dragon-g4.json          # 68 half-moves, g4 Attack + variations
+│   │   ├── dragon-h5.json          # 60 half-moves, 13.h5 line + variations
+│   │   ├── alapin.json             # 38 half-moves, 2.c3 + variations
+│   │   ├── moscow.json             # 22 half-moves, 3.Bb5+
+│   │   ├── closed-sicilian.json    # 20 half-moves, 2.Nc3
+│   │   ├── morra.json              # 12 half-moves, Smith-Morra declined
+│   │   ├── caro-kann.json          # 28 half-moves, Classical 4…Bf5 + Advance/Panov
+│   │   ├── kings-indian.json       # 30 half-moves, Classical KID
+│   │   ├── english.json            # 52 half-moves, 1.c4 e5, game ending in mate
+│   │   └── italian-giuoco.json     # 35 half-moves, Möller Attack
+│   └── threat-scan/
+│       └── positions.json      # 504 Lichess puzzle positions (generated)
 └── scripts/
-    ├── validate-line.js        # Node.js script: verifies JSON against chess.js
+    ├── validate-openings.js    # verifies every opening line against chess.js
     └── build-threat-positions.js   # one-off: Lichess puzzle CSV → positions JSON
 ```
 
@@ -76,7 +82,7 @@ The board is oriented with the player's colour at the bottom. The opponent's mov
    - **Wrong:** lock board, red flash, "Wrong move — restarting…", `resetPractice()` after 1.2 s.
 5. When the moves run out, `handlePracticeComplete()` fires — "Well done! Line complete!".
 
-**State (all in `main.js`):**
+**State (all in `src/openings/main.js`):**
 
 ```js
 learn    = { chess, step, stack }          // stack = one frame per variation level
@@ -112,7 +118,7 @@ Because of this, `playAutoMove` must run its branch check before handing the boa
 
 ## Opening data
 
-One JSON file per line, listed in `LINES` in `main.js` (that array's order is the dropdown order). Each file is `{ id, title, subtitle, playerColor, moves }`.
+One JSON file per line, listed in `LINES` in `src/openings/main.js` (that array's order is the dropdown order). Each file is `{ id, title, subtitle, playerColor, moves }`.
 
 Each move entry: `{ moveIndex, player, from, to, san }`. `san` strings are authoritative — they were verified against chess.js. `from`/`to` coordinates are derived from them.
 
@@ -207,7 +213,7 @@ A note on reading the source here, since the bracket nesting is easy to misread.
 
 ## Threat Scan trainer ("Поиск угроз")
 
-A separate page, `threat-scan.html`, linked from the top of the opening trainer. It trains board awareness: Aleksei misses opponent threats and hangs pieces, so each position makes him find *everything* before moving on. Pure chess.js analysis, no engine. Built as a second Vite entry (`vite.config.js` → `rollupOptions.input`) rather than a mode inside `main.js`, so the opening trainer was not restructured; the two pages share only `src/chess/board.js`.
+A separate page, `threat-scan.html`, linked from the top of the opening trainer. It trains board awareness: Aleksei misses opponent threats and hangs pieces, so each position makes him find *everything* before moving on. Pure chess.js analysis, no engine. Built as a second Vite entry (`vite.config.js` → `rollupOptions.input`) rather than a mode inside `main.js`, so the opening trainer was not restructured; the two pages share only `src/shared/board.js`.
 
 Three deliberate departures from the opening trainer's rules, all by request: the UI is **Russian**, it **persists** to localStorage (one key, `threatScan.v1`: settings, difficulty, seen ids, the current session and lifetime stats; every access in try/catch), and a mistake does **not** restart anything.
 

@@ -1,11 +1,11 @@
 {
-  "name": "dragon-trainer",
+  "name": "chess-learn",
   "version": "1.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "validate": "node scripts/validate-line.js",
+    "validate": "node scripts/validate-openings.js",
     "test": "node --test \"test/**/*.test.js\"",
     "build:threat-positions": "node scripts/build-threat-positions.js"
   },

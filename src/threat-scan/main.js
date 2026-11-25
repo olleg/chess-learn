@@ -4,8 +4,8 @@
 // until it is done completely. All analysis lives in analysis.js.
 
 import { Chess } from 'chess.js';
-import { initBoard, setPosition } from '../chess/board.js';
-import positions from '../../data/threat-scan-positions.json';
+import { initBoard, setPosition } from '../shared/board.js';
+import positions from '../../data/threat-scan/positions.json';
 import { analyzePosition, flipTurn, checkBlunder, toUci, other } from './analysis.js';
 import * as store from './store.js';
 import './threat-scan.css';

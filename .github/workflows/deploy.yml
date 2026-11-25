@@ -1,4 +1,4 @@
-name: Deploy Dragon Trainer to GitHub Pages
+name: Deploy to GitHub Pages
 
 on:
   push:
@@ -26,28 +26,22 @@ jobs:
         with:
           node-version: 24
           cache: npm
-          cache-dependency-path: dragon-trainer/package-lock.json
 
       - name: Install dependencies
         run: npm ci
-        working-directory: dragon-trainer
 
+      # The site lives at the root of the Pages URL. The old /dragon-trainer/
+      # address is a redirect page shipped from public/dragon-trainer/.
       - name: Build
         run: npm run build
-        working-directory: dragon-trainer
         env:
-          VITE_BASE: /chess-learn/dragon-trainer/
-
-      - name: Prepare Pages structure
-        run: |
-          mkdir -p site/dragon-trainer
-          cp -r dragon-trainer/dist/. site/dragon-trainer/
+          VITE_BASE: /chess-learn/
 
       - uses: actions/configure-pages@v6
 
       - uses: actions/upload-pages-artifact@v5
         with:
-          path: site
+          path: dist
 
       - uses: actions/deploy-pages@v5
         id: deployment
