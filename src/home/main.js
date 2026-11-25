@@ -4,6 +4,7 @@
 import '../shared/base.css';
 import './home.css';
 import { LINES } from '../openings/lines.js';
+import * as openingsStore from '../openings/store.js';
 import * as threatStore from '../threat-scan/store.js';
 import { plural } from '../shared/ru.js';
 import { registerApp } from '../shared/pwa.js';
@@ -17,8 +18,25 @@ function showHint(id, text) {
 
 function renderOpenings() {
   const n = LINES.length;
-  $('openings-line').textContent =
-    `${n} ${plural(n, 'линия', 'линии', 'линий')}: Сицилианская, Каро-Канн, Староиндийская…`;
+  const st = openingsStore.load();
+  const today = openingsStore.todayKey();
+  const stats = (l) => openingsStore.lineStats(st, l.id);
+  if (!LINES.some(l => openingsStore.isStarted(stats(l)))) {
+    $('openings-line').textContent =
+      `${n} ${plural(n, 'линия', 'линии', 'линий')}: Сицилианская, Каро-Канн, Староиндийская…`;
+    showHint('openings-hint', null);
+    return;
+  }
+  const learned = LINES.filter(l => openingsStore.isLearned(stats(l))).length;
+  $('openings-line').textContent = `Выучено ${learned} из ${n}`;
+  const due = openingsStore.dueLines(st, LINES, today);
+  const fresh = LINES.find(l => !openingsStore.isStarted(stats(l)));
+  if (due.length) {
+    const more = due.length > 1 ? ` и ещё ${due.length - 1}` : '';
+    showHint('openings-hint', `Повторить сегодня: ${due[0].subtitle}${more}`);
+  } else {
+    showHint('openings-hint', fresh ? `Новая линия: ${fresh.subtitle}` : null);
+  }
 }
 
 function renderThreatScan() {

@@ -9,7 +9,7 @@ npm install
 npm run dev        # Vite dev server → http://localhost:5173
 npm run build      # production build → dist/
 npm run validate   # replay every move of every line through chess.js
-npm test           # Threat Scan analysis unit tests (node:test, no extra deps)
+npm test           # unit tests: Threat Scan analysis, opening progress rules (node:test)
 ```
 
 ## Stack
@@ -46,7 +46,8 @@ chess-learn/
 │   │   ├── main.js             # home page: progress line per trainer
 │   │   └── home.css
 │   ├── openings/
-│   │   ├── lines.js            # the twelve lines, in display order
+│   │   ├── lines.js            # the twelve lines, grouped for the picker
+│   │   ├── store.js            # progress: clean streaks, «выучено», what is due
 │   │   ├── main.js             # opening trainer state and all game logic
 │   │   └── openings.css        # layout, touch polish, side-line chrome
 │   └── threat-scan/
@@ -55,7 +56,8 @@ chess-learn/
 │       ├── main.js             # Threat Scan UI and step flow
 │       └── threat-scan.css
 ├── test/
-│   └── threat-scan.test.js     # unit tests for analysis.js
+│   ├── threat-scan.test.js     # unit tests for threat-scan/analysis.js
+│   └── openings-store.test.js  # unit tests for openings/store.js
 ├── data/
 │   ├── openings/
 │   │   ├── dragon-main-line.json   # 30 half-moves, Yugoslav Attack Dragon
@@ -104,7 +106,7 @@ chess.js is the single source of truth for position. chessground is always synce
 
 **Wrong move = full restart.** The trainer resets to the starting position on any mistake. There is no "try again from here". This keeps the loop tight and reinforces memorisation.
 
-**No persistence.** localStorage saving was removed when the restart-on-mistake behaviour was adopted — saving mid-run progress no longer made sense.
+**Progress persists, mid-run state does not.** Saving a run in progress was dropped when restart-on-mistake was adopted, and still is. What *is* saved (since November 2026, on request) is each line's history — see **Opening progress** below.
 
 **Move validation via `after` callback + FEN revert.** chessground fires `after(from, to)` after the piece has already moved visually. On a wrong move we immediately call `setPosition(cg, {fen: chess.fen(), ...})` which animates the piece back. No pre-move hook is needed.
 
@@ -123,6 +125,22 @@ Because of this, `playAutoMove` must run its branch check before handing the boa
 **Picking a line.** `openings.html` without `?line=` is the **picker**: the lines grouped by the opponent's first move (Против 1.e4 / 1.d4 / 1.c4, За белых), defined once as `GROUPS` in `src/openings/lines.js`. Each entry is a plain link to `openings.html?line=<id>` (the `id` field of the data file), so every line is bookmarkable and both the browser's back button and the header's «← Дебюты» return to the list — there is no in-page line switcher any more (it was a dropdown). The bare `?admin` flag is carried across those links. Matching is case-insensitive; an unknown id logs a warning and shows the picker. The line is resolved before `initBoard` is called, since board orientation comes from its `playerColor`. In the trainer the line's name sits above a full-width Изучение / Тренировка switch.
 
 **chessground FEN note.** `cg.set({fen: chess.fen()})` works correctly — chessground stops parsing at the first space in the FEN string, so the full chess.js FEN can be passed directly.
+
+## Opening progress
+
+Each line's history is kept in localStorage under `openings.v1` (`src/openings/store.js`; pure functions with the date passed in, tested in `test/openings-store.test.js`). Learn mode records nothing; Practice records every mistake, hint and completion.
+
+Restart-on-mistake shapes the definitions: a run that reaches the end is *always* mistake-free, since any mistake restarts it. So:
+
+- A **practice session** runs from entering Practice (or the end of the previous completion) until the line is completed, across the restarts mistakes cause. «Заново» mid-run continues it — otherwise a restart would wipe the mistakes.
+- A completion is **clean** when the session had no mistake and no hint. Hints count because the third stage plays the move for you.
+- **«Выучено»** = `LEARNED_STREAK` (3) clean completions in a row. A mistake resets the streak at once.
+- **Due for review**: `INTERVALS` by clean streak — 0, 1, 2, 4, 7, then 14 days after the last practice. A streak of 0 (recent mistakes) is due straight away. Lines never practised are «новая», not due. This is deliberately a simple schedule, not a full spaced-repetition algorithm.
+- Mistakes are counted **per move** (`mistakesAt`, keyed by main-line ply or side-line position, with a readable label such as «12…Rfc8» or «4…Nxe4 (ответвление)»), so the trainer can say where the line keeps slipping.
+
+Where it shows: a chip on every picker entry (новая / N из 3 / повторить / выучено ✓), a «Повторить сегодня» group at the top of the picker (most overdue first), a progress strip under the move list (completions, clean streak, total mistakes, most-missed move), a completion message with the streak, and the home card («Выучено N из 12», plus the first due line or the next new one).
+
+Verified end to end by playing Morra — whose drilled 4.cxd4 Nxe4 branch is part of the run — once cleanly and once with a mistake on move 1.
 
 ## Opening data
 
@@ -291,7 +309,6 @@ dropped            >5 hanging 44, >8 forcing 262 (of ~5,600 analysed)
 
 - White-side variations after move 7 (Be2 classical, Bc4 Yugoslav alternative).
 - Training as White against the Dragon.
-- A library of multiple games / lines on a start screen.
-- Spaced-repetition scheduling based on mistake history.
 - PGN import — paste a PGN, get a trainer for that line.
+- A real spaced-repetition algorithm (per-move scheduling from `mistakesAt`) in place of the fixed `INTERVALS`.
 - Threat Scan: positions from Aleksei's own games (PGN upload); engine analysis (Stockfish WASM); pin/x-ray-aware defender counting; quiet (non-capture) threats.

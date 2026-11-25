@@ -4,6 +4,8 @@ import '../shared/base.css';
 import './openings.css';
 import { GROUPS, LINES } from './lines.js';
 import { registerApp } from '../shared/pwa.js';
+import { plural } from '../shared/ru.js';
+import * as progress from './store.js';
 
 // ── State ──────────────────────────────────────────────────────────────────────
 
@@ -36,7 +38,14 @@ const practice = {
   altTotal: 0,
   altCurrent: 0,
   branchHistoryLength: 0,
+  // One practice session spans the restarts caused by mistakes, until the line
+  // is completed: a completion is clean only if the whole session was.
+  session: { mistakes: 0, hints: 0 },
+  newSession: true,
 };
+
+// Per-line progress (store.js), saved after every mistake, hint and completion.
+const saved = progress.load();
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -466,10 +475,17 @@ function enterPracticeMode() {
   document.getElementById('practice-tab-btn').classList.add('active');
   document.getElementById('learn-tab-btn').classList.remove('active');
 
+  practice.newSession = true;
   resetPractice();
 }
 
 function resetPractice() {
+  // A restart after a mistake continues the session; a restart after the line
+  // was completed (or a fresh entry into Practice) begins a new one.
+  if (practice.newSession || practice.runComplete) {
+    practice.session = { mistakes: 0, hints: 0 };
+    practice.newSession = false;
+  }
   practice.chess = new Chess();
   practice.moveIndex = 0;
   practice.hintLevel = 0;
@@ -591,8 +607,48 @@ function handleUserMove(from, to) {
       movableColor: 'none',
     });
     flashError();
+    practice.session.mistakes++;
+    progress.recordMistake(saved, currentLine.id, currentMoveRef(), progress.todayKey());
+    progress.save(saved);
+    renderLineStats();
     setStatus('Неверный ход — начинаем заново…');
     setTimeout(resetPractice, 1200);
+  }
+}
+
+// Where in the line the player is, for recording a mistake: a stable key and
+// the move as the player would read it ("12…Rfc8"). Inside a side line, move
+// j of the variation sits at ply moveIndex + j (it replaces the main move).
+function currentMoveRef() {
+  const m = getCurrentMove();
+  const side = inSideLine();
+  const ply = practice.moveIndex + (side ? practice.altIndex : 0);
+  const num = Math.floor(ply / 2) + 1;
+  const label = `${num}${m.player === 'white' ? '.' : '…'}${m.san}${side ? ' (ответвление)' : ''}`;
+  const key = side ? `${practice.moveIndex}/${practice.altCurrent}/${practice.altIndex}` : String(practice.moveIndex);
+  return { key, label };
+}
+
+// Progress strip under the move list.
+function renderLineStats() {
+  const el = document.getElementById('line-stats');
+  const s = progress.lineStats(saved, currentLine.id);
+  if (!progress.isStarted(s)) {
+    el.textContent = 'Эту линию ещё не тренировали: пройди её в «Изучении», потом в «Тренировке».';
+    return;
+  }
+  const goal = progress.LEARNED_STREAK;
+  const parts = [
+    `Пройдено: ${s.completed}`,
+    progress.isLearned(s) ? `без ошибок подряд: ${s.streak} — выучено ✓` : `без ошибок подряд: ${s.streak} из ${goal}`,
+    `ошибок всего: ${s.mistakes}`,
+  ];
+  const top = progress.topMistake(s);
+  el.replaceChildren(parts.join(' · '));
+  if (top) {
+    const p = document.createElement('div');
+    p.textContent = `Чаще всего ошибка на ходе ${top.label} (${top.n} ${plural(top.n, 'раз', 'раза', 'раз')})`;
+    el.append(p);
   }
 }
 
@@ -602,6 +658,9 @@ function handleHint() {
   if (!expected || expected.player !== currentLine.playerColor) return;
 
   practice.hintLevel++;
+  practice.session.hints++;
+  progress.recordHint(saved, currentLine.id);
+  progress.save(saved);
   if (practice.hintLevel === 1) {
     cg.setAutoShapes([{ orig: expected.from, brush: 'blue' }]);
     setStatus('Подсказка: ходи этой фигурой');
@@ -616,7 +675,15 @@ function handleHint() {
 function handlePracticeComplete() {
   practice.runComplete = true;
   setSideLineChrome({ frame: false, pill: null });
-  setStatus('Молодец! Линия пройдена!');
+  const clean = practice.session.mistakes === 0 && practice.session.hints === 0;
+  const s = progress.recordCompletion(saved, currentLine.id, { clean }, progress.todayKey());
+  progress.save(saved);
+  renderLineStats();
+  const goal = progress.LEARNED_STREAK;
+  if (!clean) setStatus('Линия пройдена! Теперь попробуй без ошибок.');
+  else if (s.streak === goal) setStatus('Молодец! Линия выучена ✓');
+  else if (s.streak < goal) setStatus(`Молодец! Без ошибок: ${s.streak} из ${goal} до «выучено».`);
+  else setStatus(`Молодец! Без ошибок ${s.streak} раз подряд ✓`);
   setPosition(cg, {
     fen: practice.chess.fen(),
     lastMove: getLastMoveCoords(practice.chess),
@@ -630,7 +697,8 @@ function handlePracticeComplete() {
 // Which side the player takes. Derived from playerColor rather than stored in
 // the title, so the two can never disagree.
 function sideLabel(line) {
-  return line.playerColor === 'white' ? 'за белых' : 'за чёрных';
+  // Non-breaking space: "за / чёрных" split across lines reads badly.
+  return line.playerColor === 'white' ? 'за\u00a0белых' : 'за\u00a0чёрных';
 }
 
 // `?line=<id>` opens straight into that line, so each one is bookmarkable; the
@@ -656,27 +724,62 @@ function lineHref(line) {
 }
 const pickerHref = `./openings.html${isAdmin ? '?admin' : ''}`;
 
+// Status chip per line: where it stands and whether it wants repeating.
+function statusChip(line, today) {
+  const s = progress.lineStats(saved, line.id);
+  const st = progress.status(s, today);
+  const text = {
+    new: 'новая',
+    due: 'повторить',
+    learned: 'выучено ✓',
+    progress: `${s.streak} из ${progress.LEARNED_STREAK}`,
+  }[st];
+  return `<span class="chip chip-${st}">${text}</span>`;
+}
+
+function lineItem(line, today) {
+  const a = document.createElement('a');
+  a.className = 'line-item';
+  a.href = lineHref(line);
+  a.dataset.line = line.id;
+  a.innerHTML =
+    `<span class="line-item-body">` +
+      `<span class="line-item-name">${escapeHtml(line.subtitle)}</span>` +
+      `<span class="line-item-meta">${escapeHtml(line.title)} · ${sideLabel(line)}</span>` +
+    `</span>` +
+    statusChip(line, today) +
+    `<span class="line-item-arrow" aria-hidden="true">›</span>`;
+  return a;
+}
+
+function groupTitle(text, cls = '') {
+  const h = document.createElement('h2');
+  h.className = `group-title ${cls}`.trim();
+  h.textContent = text;
+  return h;
+}
+
 function renderPicker() {
   const el = document.getElementById('picker');
+  const today = progress.todayKey();
   el.replaceChildren();
+
+  const learned = LINES.filter(l => progress.isLearned(progress.lineStats(saved, l.id))).length;
+  const summary = document.createElement('p');
+  summary.id = 'picker-summary';
+  summary.textContent = `Выучено ${learned} из ${LINES.length}. Линия считается выученной после ${progress.LEARNED_STREAK} тренировок подряд без ошибок.`;
+  el.append(summary);
+
+  // The one obvious next step: lines due for review, most overdue first.
+  const due = progress.dueLines(saved, LINES, today);
+  if (due.length) {
+    el.append(groupTitle('Повторить сегодня', 'due-title'));
+    for (const line of due) el.append(lineItem(line, today));
+  }
+
   for (const group of GROUPS) {
-    const h = document.createElement('h2');
-    h.className = 'group-title';
-    h.textContent = group.title;
-    el.append(h);
-    for (const line of group.lines) {
-      const a = document.createElement('a');
-      a.className = 'line-item';
-      a.href = lineHref(line);
-      a.dataset.line = line.id;
-      a.innerHTML =
-        `<span class="line-item-body">` +
-          `<span class="line-item-name">${escapeHtml(line.subtitle)}</span>` +
-          `<span class="line-item-meta">${escapeHtml(line.title)} · ${sideLabel(line)}</span>` +
-        `</span>` +
-        `<span class="line-item-arrow" aria-hidden="true">›</span>`;
-      el.append(a);
-    }
+    el.append(groupTitle(group.title));
+    for (const line of group.lines) el.append(lineItem(line, today));
   }
   el.hidden = false;
 }
@@ -700,6 +803,7 @@ function init() {
   document.getElementById('line-name').textContent = line.subtitle;
   document.getElementById('line-meta').textContent = `${line.title} · ${sideLabel(line)}`;
   document.title = `${line.subtitle} — Дебюты`;
+  renderLineStats();
 
   cg = initBoard(
     document.getElementById('board'),
