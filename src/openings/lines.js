@@ -10,6 +10,8 @@ import dragonG4Data from '../../data/openings/dragon-g4.json';
 import dragonH5Data from '../../data/openings/dragon-h5.json';
 import dragonKb1Data from '../../data/openings/dragon-kb1.json';
 import alapinData from '../../data/openings/alapin.json';
+import closedQd2Data from '../../data/openings/closed-g2-qd2.json';
+import closedF4Data from '../../data/openings/closed-g2-f4.json';
 import englishData from '../../data/openings/english.json';
 
 // The picker groups lines by what the opponent plays first, which is how the
@@ -17,7 +19,10 @@ import englishData from '../../data/openings/english.json';
 export const GROUPS = [
   {
     title: 'Против 1.e4',
-    lines: [dragonKb1Data, dragonG4Data, dragonH5Data, alapinData],
+    lines: [
+      dragonKb1Data, dragonG4Data, dragonH5Data, alapinData,
+      closedQd2Data, closedF4Data,
+    ],
   },
   { title: 'Против 1.c4', lines: [englishData] },
 ];

@@ -1,6 +1,6 @@
 # Chess Trainer (chess-learn) — Architecture Reference
 
-A client-side chess trainer with four pages: a **home page** (`index.html`) to pick a trainer, the **opening trainer** (`openings.html`), the **Threat Scan** board-awareness trainer (`threat-scan.html`, see its own section below), and a combined **stats page** (`stats.html`). The opening trainer offers five lines, all for Black: the coach's three Dragons and Alapin, and an English against 1.c4. Seven more are archived — see **Archived lines** below. Designed for a single user on a tablet.
+A client-side chess trainer with four pages: a **home page** (`index.html`) to pick a trainer, the **opening trainer** (`openings.html`), the **Threat Scan** board-awareness trainer (`threat-scan.html`, see its own section below), and a combined **stats page** (`stats.html`). The opening trainer offers seven lines, all for Black: the coach's three Dragons, Alapin and two Closed Sicilians, and an English against 1.c4. Seven more are archived — see **Archived lines** below. Designed for a single user on a tablet.
 
 ## Running the project
 
@@ -50,7 +50,7 @@ chess-learn/
 │   │   ├── main.js             # stats page: every line + Threat Scan summary
 │   │   └── stats.css
 │   ├── openings/
-│   │   ├── lines.js            # the five offered lines, grouped for the picker
+│   │   ├── lines.js            # the seven offered lines, grouped for the picker
 │   │   ├── store.js            # progress: clean streaks, «выучено», what is due
 │   │   ├── main.js             # opening trainer state and all game logic
 │   │   └── openings.css        # layout, touch polish, side-line chrome
@@ -68,6 +68,8 @@ chess-learn/
 │   │   ├── dragon-g4.json          # 68 half-moves, g4 Attack + variations
 │   │   ├── dragon-h5.json          # 60 half-moves, 13.h5 line + variations
 │   │   ├── alapin.json             # 38 half-moves, 2.c3 + variations
+│   │   ├── closed-g2-qd2.json      # 92 half-moves, Closed Sicilian 7.Qd2, game ending in mate
+│   │   ├── closed-g2-f4.json       # 20 half-moves, Closed Sicilian 7.f4, up to move 10
 │   │   ├── english.json            # 52 half-moves, 1.c4 e5, game ending in mate
 │   │   └── archive/                # not offered in the app, still validated
 │   │       ├── dragon-main-line.json   # 30 half-moves, Yugoslav Attack Dragon
@@ -143,7 +145,7 @@ Restart-on-mistake shapes the definitions: a run that reaches the end is *always
 - **Due for review**: `INTERVALS` by clean streak — 0, 1, 2, 4, 7, then 14 days after the last practice. A streak of 0 (recent mistakes) is due straight away. Lines never practised are «новая», not due. This is deliberately a simple schedule, not a full spaced-repetition algorithm.
 - Mistakes are counted **per move** (`mistakesAt`, keyed by main-line ply or side-line position, with a readable label such as «12…Rfc8» or «4…Nxe4 (ответвление)»), so the trainer can say where the line keeps slipping.
 
-Where it shows: a chip on every picker entry (новая / N из 3 / повторить / выучено ✓), a «Повторить сегодня» group at the top of the picker (most overdue first), a progress strip under the move list (completions and how many were clean, the clean streak, total mistakes, when last practised, the most-missed move), a completion message with the streak, the home card («Выучено N из 5», plus the first due line or the next new one), and every line on the stats page.
+Where it shows: a chip on every picker entry (новая / N из 3 / повторить / выучено ✓), a «Повторить сегодня» group at the top of the picker (most overdue first), a progress strip under the move list (completions and how many were clean, the clean streak, total mistakes, when last practised, the most-missed move), a completion message with the streak, the home card («Выучено N из 7», plus the first due line or the next new one), and every line on the stats page.
 
 Verified end to end by playing Morra — whose drilled 4.cxd4 Nxe4 branch is part of the run — once cleanly and once with a mistake on move 1.
 
@@ -197,7 +199,7 @@ En passant and promotion need no special handling: moves are stored as `from`/`t
 
 ## Archived lines
 
-In November 2026 the coach asked that Aleksei study **only the lines he gave**. Those are the four annotated games — `dragon-kb1`, `dragon-g4`, `dragon-h5`, `alapin` — and they are what the picker offers, plus `english.json` (a game score the user supplied; its notes are editorial). Everything else moved to `data/openings/archive/`, out of `lines.js` but not deleted:
+In November 2026 the coach asked that Aleksei study **only the lines he gave**. Those are the annotated games — `dragon-kb1`, `dragon-g4`, `dragon-h5`, `alapin`, and the two Closed Sicilians added after the request — and they are what the picker offers, plus `english.json` (a game score the user supplied; its notes are editorial). Everything else moved to `data/openings/archive/`, out of `lines.js` but not deleted:
 
 - the five theory lines written for the trainer — `moscow`, `closed-sicilian`, `morra`, `caro-kann`, `kings-indian`;
 - `dragon-main-line` and `italian-giuoco`, the first two lines (May 2026). Neither has a single note and the history does not say where the moves came from, so they were archived as of unknown source. (This file used to count the Italian among the coach's annotated games; with no commentary in it, that was not supported.)
@@ -206,7 +208,7 @@ Saved progress for archived lines stays in localStorage, unused; `?line=<archive
 
 ## Three kinds of line
 
-**Annotated games** (`dragon-g4`, `dragon-h5`, `dragon-kb1`, `alapin.json`) come from PDF game scores with the coach's Russian commentary. The commentary is the point — it is why the moves are understood rather than memorised.
+**Annotated games** (`dragon-g4`, `dragon-h5`, `dragon-kb1`, `alapin.json`, `closed-g2-*.json`) come from game scores with the coach's Russian commentary. The commentary is the point — it is why the moves are understood rather than memorised.
 
 **Theory lines** (`moscow.json`, `closed-sicilian.json`, `morra.json`, `caro-kann.json`, `kings-indian.json`) were authored to fill repertoire holes: 1.d4 had no answer at all, and `3.Bb5+` / `2.Nc3` / the Smith-Morra are common replies the Dragon lines never reach. Every move is standard main-line theory verified through chess.js, but there is no game behind them and no coach's commentary — their notes are explanatory and editorial (`"notesBy": "editor"`), so they show tagged «пояснение» rather than as the coach's words. They were written in English at first and translated to Russian in November 2026 along with the rest of the UI. Two consequences worth knowing:
 
@@ -258,6 +260,13 @@ Demoting `14…Bb7` left the line with no drilled variation at all — the only 
 A note on reading the source here, since the bracket nesting is easy to misread. The PDF shows `[14… Rd8 — правильно! 15. Ng5]`, then `[15… Qxe5 16.Bxh7+ Kf8 …]` below it, then the game's `15.Ng5 Bxg5`. That second bracket is the **continuation of the `Rd8` line**, not an alternative to the game's `15…Bxg5`: after `14…Bb7 15.Ng5 Qxe5 16.Bxh7+`, the move `Kf8` is *illegal* — the rook still occupies f8. It is only playable because `Rd8` vacated the square. `15.Ng5` appearing in both places is just White's plan being the same either way; what differs is Black's answer to it (`15…Qxe5` after `Rd8`, `15…Bxg5` in the game).
 
 **Inferior game moves stay in the main line.** They are marked `?!` with a note, and the annotator's improvement is a drilled side line — `dragon-h5` 22…axb3 and `dragon-kb1` 26…Rb4. (`alapin` 14…Bb7 is *not* an example: `правильно!` on its alternative made that one an outright error, so it was demoted out of the main line per the rule above.) Promoting the improvement instead is not possible: those variations are 3- to 11-ply fragments that never rejoin the game, so promoting them would truncate 20+ moves of annotated play.
+
+**The two Closed Sicilians** (`closed-g2-qd2`, `closed-g2-f4`) arrived in November 2026 as two screenshots of the coach's ChessBase notes, with his instructions: the 7.Qd2 game «полностью», the 7.f4 analysis «до 10 хода». Both are 1.e4 c5 2.Nc3 Nc6 3.g3 g6 4.Bg2 Bg7 5.d3 e6 6.Be3 d6, then the two plans; the 7.f4 sheet names 7.Qd2 as «второй план игры».
+
+- `closed-g2-qd2` is the whole game, 46 Black moves to `46…Re3#` — the longest run in the trainer, kept whole because the coach said so; ending on mate softens it. Its 17th move is the **knight** `17.Nf4`, not the pawn (easy to misread in the scan; 21.Nh3 is only legal after it). chess.js added nine check marks the score lacks.
+- `closed-g2-f4` stops after `10…d5!` as instructed. The coach's analysis past that point (11.exd5 / 11.e5, 13.Ne5 / 13.Nxd4, to `15…Rc8=`) is kept verbatim in an editorial closing note, like the Alapin's and dragon-h5's tails.
+- Every bracketed White deviation with a Black answer is drilled (8.f4, 8.Nf3, 9.Bxd4 in the game; 9.d4, 10.Bf2, 10.Qd2 in the analysis). Nested lines (8…Nd4 «в такой редакции плохо», 12.Qb3) are Learn-only. The `9.d4` label «Преждевременно» is about *White's* move, which is why it is drilled.
+- `△` («с идеей») became a note («С идеей O-O.», «С идеей …Nf6!»); evaluation signs (`=`, `±`, `∓`) are glyphs, as `=` already was.
 
 **Only the author's own commentary becomes a `note`.** The generated English diagram captions in the PDFs ("zwischenzug wins the exchange") are not the annotator's words and are left out; a move the source marks with `!` gets a `glyph` instead.
 

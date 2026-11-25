@@ -23,7 +23,7 @@ function renderOpenings() {
   const stats = (l) => openingsStore.lineStats(st, l.id);
   if (!LINES.some(l => openingsStore.isStarted(stats(l)))) {
     $('openings-line').textContent =
-      `${n} ${plural(n, 'линия', 'линии', 'линий')}: Дракон, Алапин, Английское начало`;
+      `${n} ${plural(n, 'линия', 'линии', 'линий')}: Дракон, Алапин, Закрытая сицилианская, Английское начало`;
     showHint('openings-hint', null);
     return;
   }

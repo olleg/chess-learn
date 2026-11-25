@@ -1,0 +1,42 @@
+{
+  "id": "closed-g2-f4",
+  "title": "Сицилианская защита, Закрытый вариант",
+  "subtitle": "7.f4 (Bg2) — до 10-го хода",
+  "playerColor": "black",
+  "moves": [
+    {"moveIndex":0,"player":"white","from":"e2","to":"e4","san":"e4"},
+    {"moveIndex":1,"player":"black","from":"c7","to":"c5","san":"c5"},
+    {"moveIndex":2,"player":"white","from":"b1","to":"c3","san":"Nc3"},
+    {"moveIndex":3,"player":"black","from":"b8","to":"c6","san":"Nc6","note":"Препятствуем d4."},
+    {"moveIndex":4,"player":"white","from":"g2","to":"g3","san":"g3"},
+    {"moveIndex":5,"player":"black","from":"g7","to":"g6","san":"g6"},
+    {"moveIndex":6,"player":"white","from":"f1","to":"g2","san":"Bg2"},
+    {"moveIndex":7,"player":"black","from":"f8","to":"g7","san":"Bg7"},
+    {"moveIndex":8,"player":"white","from":"d2","to":"d3","san":"d3"},
+    {"moveIndex":9,"player":"black","from":"e7","to":"e6","san":"e6"},
+    {"moveIndex":10,"player":"white","from":"c1","to":"e3","san":"Be3"},
+    {"moveIndex":11,"player":"black","from":"d7","to":"d6","san":"d6"},
+    {"moveIndex":12,"player":"white","from":"f2","to":"f4","san":"f4","note":"Второй план игры: 7.Qd2."},
+    {"moveIndex":13,"player":"black","from":"g8","to":"e7","san":"Nge7"},
+    {"moveIndex":14,"player":"white","from":"g1","to":"f3","san":"Nf3"},
+    {"moveIndex":15,"player":"black","from":"e8","to":"g8","san":"O-O"},
+    {"moveIndex":16,"player":"white","from":"e1","to":"g1","san":"O-O","alternatives":[
+      {"label":"Преждевременно","drill":true,"moves":[
+        {"player":"white","from":"d3","to":"d4","san":"d4"},
+        {"player":"black","from":"d8","to":"b6","san":"Qb6","glyph":"∓"}
+      ]}
+    ]},
+    {"moveIndex":17,"player":"black","from":"b7","to":"b6","san":"b6"},
+    {"moveIndex":18,"player":"white","from":"d3","to":"d4","san":"d4","alternatives":[
+      {"drill":true,"moves":[
+        {"player":"white","from":"e3","to":"f2","san":"Bf2"},
+        {"player":"black","from":"e6","to":"e5","san":"e5","glyph":"!?"}
+      ]},
+      {"drill":true,"moves":[
+        {"player":"white","from":"d1","to":"d2","san":"Qd2"},
+        {"player":"black","from":"d6","to":"d5","san":"d5","glyph":"!∓"}
+      ]}
+    ]},
+    {"moveIndex":19,"player":"black","from":"d6","to":"d5","san":"d5","glyph":"!","note":"Тренер дал эту линию до 10-го хода. Его анализ дальше: 11.exd5 (11.e5 Nf5 12.Bf2 Ba6 13.Re1 cxd4 14.Nxd4 Nfxd4 15.Bxd4 Nxd4 16.Qxd4 Qc7∓) 11…Nf5! 12.Bf2 Ncxd4 13.Ne5 (Ничего не даёт 13.Nxd4 Nxd4 14.dxe6 Bxe6 15.Bxa8 Qxa8∓ — и у белых очень слабый король) 13…exd5 14.Nxd5 Be6 15.c4 Rc8=","noteBy":"editor"}
+  ]
+}
