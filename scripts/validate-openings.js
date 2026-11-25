@@ -172,7 +172,7 @@ function crossLineCheck(paths) {
 // why some *other* move fails, and `слабее` is listed rather than the stem
 // `слаб` so that "слабость" (a weakness to play against) does not trip it.
 const REJECTIONS = [
-  /ошиб/i, /(?<!не)плохо/i, /не нравится/i, /неточн/i,
+  /ошиб/i, /(?<!не)плохо(?![а-яё])/i, /не нравится/i, /неточн/i,
   /сомнительн/i, /хуже/i, /проигрыв/i, /слабее/i,
   /mistake/i, /blunder/i, /dubious/i, /inferior/i, /refuted/i, /unsound/i,
 ];
