@@ -1,7 +1,7 @@
 {
   "id": "caro-kann",
-  "title": "Caro-Kann Defence",
-  "subtitle": "Classical 4…Bf5 — Play as Black",
+  "title": "Защита Каро-Канн",
+  "subtitle": "Классический вариант 4…Bf5",
   "playerColor": "black",
   "moves": [
     {"moveIndex":0,"player":"white","from":"e2","to":"e4","san":"e4"},

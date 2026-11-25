@@ -1,7 +1,7 @@
 {
   "id": "kings-indian",
-  "title": "King's Indian Defence",
-  "subtitle": "Classical — Play as Black",
+  "title": "Староиндийская защита",
+  "subtitle": "Классическая система",
   "playerColor": "black",
   "moves": [
     {"moveIndex":0,"player":"white","from":"d2","to":"d4","san":"d4"},

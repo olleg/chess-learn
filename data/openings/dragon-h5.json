@@ -1,7 +1,7 @@
 {
   "id": "dragon-h5",
-  "title": "Sicilian Dragon",
-  "subtitle": "13.h5 Line (Bc4) — Play as Black",
+  "title": "Сицилианская защита, Дракон",
+  "subtitle": "Линия 13.h5 (Bc4)",
   "playerColor": "black",
   "moves": [
     {"moveIndex":0,"player":"white","from":"e2","to":"e4","san":"e4"},

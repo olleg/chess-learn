@@ -1,7 +1,7 @@
 {
   "id": "english",
-  "title": "English Opening",
-  "subtitle": "1.c4 e5 — Play as Black",
+  "title": "Английское начало",
+  "subtitle": "1.c4 e5",
   "playerColor": "black",
   "moves": [
     {"moveIndex":0,"player":"white","from":"c2","to":"c4","san":"c4"},

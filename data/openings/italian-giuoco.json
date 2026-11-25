@@ -1,7 +1,7 @@
 {
   "id": "italian",
-  "title": "Italian Game",
-  "subtitle": "Möller Attack — Play as White",
+  "title": "Итальянская партия",
+  "subtitle": "Атака Мёллера",
   "playerColor": "white",
   "moves": [
     {"moveIndex":0,"player":"white","from":"e2","to":"e4","san":"e4"},

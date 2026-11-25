@@ -1,7 +1,7 @@
 {
   "id": "dragon-kb1",
-  "title": "Sicilian Dragon",
-  "subtitle": "11.Kb1 Main Line — Play as Black",
+  "title": "Сицилианская защита, Дракон",
+  "subtitle": "Главная линия 11.Kb1",
   "playerColor": "black",
   "moves": [
     {"moveIndex":0,"player":"white","from":"e2","to":"e4","san":"e4"},

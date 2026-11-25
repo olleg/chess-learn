@@ -215,7 +215,7 @@ function advancePosition() {
 function finishSideLine() {
   const backToMain = practice.altQueue[0] === 'main';
   setSideLineChrome({ frame: true, pill: 'return' });
-  setStatus(backToMain ? '↩ Back to the main line' : '⤷ Now the other side line…');
+  setStatus(backToMain ? '↩ Возвращаемся к главной линии' : '⤷ Теперь следующее ответвление…');
 
   setTimeout(() => {
     rewindFromAlt();
@@ -224,7 +224,7 @@ function finishSideLine() {
       setStatus(sideLineIntro());
     } else {
       setSideLineChrome({ frame: false, pill: 'return' });
-      setStatus('↩ Back to the main line');
+      setStatus('↩ Возвращаемся к главной линии');
     }
     setTimeout(playAutoMove, 800);
   }, 900);
@@ -267,12 +267,12 @@ function sideLineIntro() {
   const num = Math.floor(practice.moveIndex / 2) + 1;
   const sep = main.player === 'white' ? '.' : '…';
   const played = practice.currentAltMoves[0].san;
-  return `⤷ Side line${sideLineCount()} — ${num}${sep}${played} instead of ${num}${sep}${main.san}`;
+  return `⤷ Ответвление${sideLineCount()} — ${num}${sep}${played} вместо ${num}${sep}${main.san}`;
 }
 
 function userTurnStatus() {
-  if (inSideLine()) return `⤷ Side line${sideLineCount()} — your turn`;
-  return `Move ${Math.ceil(practice.moveIndex / 2) + 1} — your turn`;
+  if (inSideLine()) return `⤷ Ответвление${sideLineCount()} — твой ход`;
+  return `Ход ${Math.ceil(practice.moveIndex / 2) + 1} — твоя очередь`;
 }
 
 // ── Move list ─────────────────────────────────────────────────────────────────
@@ -312,7 +312,7 @@ function enterLearnMode() {
 
   showNote(null);
   renderLearn();
-  setStatus('Step through the line, then click Practice to drill it.');
+  setStatus('Пройди линию по ходам, потом нажми «Тренировка».');
 }
 
 // The level currently being stepped through: the top alt frame, or the main line.
@@ -395,7 +395,7 @@ function renderLearn() {
   document.getElementById('learn-next-btn').disabled = view.step === total;
   document.getElementById('learn-exit-alt-btn').hidden = learn.stack.length === 0;
   document.getElementById('learn-exit-alt-btn').textContent =
-    learn.stack.length > 1 ? '↩ Back' : '↩ Main line';
+    learn.stack.length > 1 ? '↩ Назад' : '↩ К главной линии';
   document.getElementById('learn-practice-btn').hidden = learn.stack.length > 0;
   setSideLineChrome({ frame: learn.stack.length > 0, pill: null });
 
@@ -480,7 +480,7 @@ function resetPractice() {
     movableColor: 'none',
   });
   updateMoveList(practice.chess);
-  setStatus('Loading...');
+  setStatus('Начинаем…');
   setTimeout(playAutoMove, 700);
 }
 
@@ -583,7 +583,7 @@ function handleUserMove(from, to) {
       movableColor: 'none',
     });
     flashError();
-    setStatus('Wrong move — restarting...');
+    setStatus('Неверный ход — начинаем заново…');
     setTimeout(resetPractice, 1200);
   }
 }
@@ -596,10 +596,10 @@ function handleHint() {
   practice.hintLevel++;
   if (practice.hintLevel === 1) {
     cg.setAutoShapes([{ orig: expected.from, brush: 'blue' }]);
-    setStatus('Hint: move this piece');
+    setStatus('Подсказка: ходи этой фигурой');
   } else if (practice.hintLevel === 2) {
     cg.setAutoShapes([{ orig: expected.from, dest: expected.to, brush: 'blue' }]);
-    setStatus('Hint: move here');
+    setStatus('Подсказка: ходи сюда');
   } else {
     handleUserMove(expected.from, expected.to);
   }
@@ -608,7 +608,7 @@ function handleHint() {
 function handlePracticeComplete() {
   practice.runComplete = true;
   setSideLineChrome({ frame: false, pill: null });
-  setStatus('Well done! Line complete!');
+  setStatus('Молодец! Линия пройдена!');
   setPosition(cg, {
     fen: practice.chess.fen(),
     lastMove: getLastMoveCoords(practice.chess),
@@ -618,6 +618,12 @@ function handlePracticeComplete() {
 }
 
 // ── Line selector ─────────────────────────────────────────────────────────────
+
+// Which side the player takes. Derived from playerColor rather than stored in
+// the title, so the two can never disagree.
+function sideLabel(line) {
+  return line.playerColor === 'white' ? 'за белых' : 'за чёрных';
+}
 
 // `?line=<id>` opens straight into that line, so each one is bookmarkable. Ids
 // are the `id` field of the data files: dragon, dragon-kb1, dragon-g4,
@@ -660,7 +666,7 @@ function buildLineSelector() {
   LINES.forEach((line, i) => {
     const opt = document.createElement('option');
     opt.value = i;
-    opt.textContent = `${line.title}: ${line.subtitle}`;
+    opt.textContent = `${line.title}: ${line.subtitle} — ${sideLabel(line)}`;
     sel.appendChild(opt);
   });
   sel.value = String(LINES.indexOf(currentLine));

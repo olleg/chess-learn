@@ -1,7 +1,7 @@
 {
   "id": "closed-sicilian",
-  "title": "Sicilian Closed",
-  "subtitle": "2.Nc3 — Play as Black",
+  "title": "Сицилианская защита",
+  "subtitle": "Закрытый вариант 2.Nc3",
   "playerColor": "black",
   "moves": [
     {"moveIndex":0,"player":"white","from":"e2","to":"e4","san":"e4"},

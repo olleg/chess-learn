@@ -1,25 +1,25 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ru">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-    <title>Dragon Trainer</title>
+    <title>Дебюты — шахматный тренер</title>
     <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png" />
   </head>
   <body>
     <div id="app">
-      <h1>Chess Trainer</h1>
+      <h1>Дебюты</h1>
       <p id="mode-link"><a href="./threat-scan.html">Поиск угроз →</a></p>
 
       <div id="top-bar">
         <select id="line-select"></select>
         <div id="mode-tabs">
-          <button class="tab-btn active" id="learn-tab-btn">Learn</button>
-          <button class="tab-btn" id="practice-tab-btn">Practice</button>
+          <button class="tab-btn active" id="learn-tab-btn">Изучение</button>
+          <button class="tab-btn" id="practice-tab-btn">Тренировка</button>
         </div>
       </div>
 
-      <div id="status-bar"><span id="status-text">Loading...</span></div>
+      <div id="status-bar"><span id="status-text">Загрузка…</span></div>
 
       <div id="board-wrap"><div id="board"></div></div>
       <div id="note-bar" hidden></div>
@@ -27,17 +27,17 @@
 
       <!-- Learn mode controls -->
       <div id="learn-controls">
-        <button id="learn-prev-btn">← Back</button>
+        <button id="learn-prev-btn">← Назад</button>
         <span id="learn-counter">0 / 0</span>
-        <button id="learn-next-btn">Next →</button>
-        <button id="learn-practice-btn">Practice →</button>
-        <button id="learn-exit-alt-btn" hidden>↩ Main line</button>
+        <button id="learn-next-btn">Вперёд →</button>
+        <button id="learn-practice-btn">Тренировка →</button>
+        <button id="learn-exit-alt-btn" hidden>↩ К главной линии</button>
       </div>
 
       <!-- Practice mode controls -->
       <div id="practice-controls" hidden>
-        <button id="hint-btn" hidden>Hint</button>
-        <button id="new-game-btn">New game</button>
+        <button id="hint-btn" hidden>Подсказка</button>
+        <button id="new-game-btn">Заново</button>
       </div>
 
       <div id="move-list"></div>

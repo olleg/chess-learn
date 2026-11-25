@@ -1,7 +1,7 @@
 {
   "id": "dragon",
-  "title": "Sicilian Dragon",
-  "subtitle": "Yugoslav Attack — Play as Black",
+  "title": "Сицилианская защита, Дракон",
+  "subtitle": "Югославская атака",
   "playerColor": "black",
   "moves": [
     {"moveIndex":0,"player":"white","from":"e2","to":"e4","san":"e4"},

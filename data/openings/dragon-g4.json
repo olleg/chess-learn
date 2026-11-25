@@ -1,7 +1,7 @@
 {
   "id": "dragon-g4",
-  "title": "Sicilian Dragon",
-  "subtitle": "g4 Attack (Bc4) — Play as Black",
+  "title": "Сицилианская защита, Дракон",
+  "subtitle": "Атака g4 (Bc4)",
   "playerColor": "black",
   "moves": [
     {"moveIndex":0,"player":"white","from":"e2","to":"e4","san":"e4"},

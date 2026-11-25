@@ -71,7 +71,7 @@ chess-learn/
 
 ## How the trainer works
 
-The board is oriented with the player's colour at the bottom. The opponent's moves play automatically. Two modes share one board: **Learn** steps through the line with commentary, **Practice** drills it.
+The board is oriented with the player's colour at the bottom. The opponent's moves play automatically. Two modes share one board: **Learn** («Изучение») steps through the line with commentary, **Practice** («Тренировка») drills it.
 
 **Practice flow:**
 1. `resetPractice()` → 700 ms delay → `playAutoMove()`.
@@ -79,8 +79,8 @@ The board is oriented with the player's colour at the bottom. The opponent's mov
 3. Legal destinations come from `movable.dests`, so any legal move can be attempted.
 4. `handleUserMove` compares `from`/`to` against `getCurrentMove()`.
    - **Correct:** apply to chess.js, `advancePosition()`, schedule `playAutoMove` in 700 ms.
-   - **Wrong:** lock board, red flash, "Wrong move — restarting…", `resetPractice()` after 1.2 s.
-5. When the moves run out, `handlePracticeComplete()` fires — "Well done! Line complete!".
+   - **Wrong:** lock board, red flash, «Неверный ход — начинаем заново…», `resetPractice()` after 1.2 s.
+5. When the moves run out, `handlePracticeComplete()` fires — «Молодец! Линия пройдена!».
 
 **State (all in `src/openings/main.js`):**
 
@@ -203,7 +203,7 @@ Nested variations are never drilled regardless of the flag: `startBranching` is 
 
 This is a *different* call from the one below, and the difference is how the source words it: `неточно!` ("inaccurate") leaves the move in the main line with the improvement drilled beside it, whereas `правильно!` on the alternative says outright that the game move was wrong, so the alternative becomes the main line. Reading the annotator's wording is the whole job here.
 
-Demoting `14…Bb7` left the line with no drilled variation at all — the only annotated line where Practice never branched. The two **White** deviations now carry `drill: true`: `14.Qe4` (9 Black moves, ends `=`) and `15.Bg5` (4 Black moves). Black's answer to a White deviation is exactly what wants memorising, and neither is a line the annotator rejects, so both are fair game where `14…Bb7` is not. Neither has a `label` — the source gave none, and inventing prose for one would put words in the annotator's mouth; `sideLineIntro()` builds the banner from SAN, so an unlabelled branch still announces itself as "14.Qe4 instead of 14.Re1".
+Demoting `14…Bb7` left the line with no drilled variation at all — the only annotated line where Practice never branched. The two **White** deviations now carry `drill: true`: `14.Qe4` (9 Black moves, ends `=`) and `15.Bg5` (4 Black moves). Black's answer to a White deviation is exactly what wants memorising, and neither is a line the annotator rejects, so both are fair game where `14…Bb7` is not. Neither has a `label` — the source gave none, and inventing prose for one would put words in the annotator's mouth; `sideLineIntro()` builds the banner from SAN, so an unlabelled branch still announces itself as «14.Qe4 вместо 14.Re1».
 
 A note on reading the source here, since the bracket nesting is easy to misread. The PDF shows `[14… Rd8 — правильно! 15. Ng5]`, then `[15… Qxe5 16.Bxh7+ Kf8 …]` below it, then the game's `15.Ng5 Bxg5`. That second bracket is the **continuation of the `Rd8` line**, not an alternative to the game's `15…Bxg5`: after `14…Bb7 15.Ng5 Qxe5 16.Bxh7+`, the move `Kf8` is *illegal* — the rook still occupies f8. It is only playable because `Rd8` vacated the square. `15.Ng5` appearing in both places is just White's plan being the same either way; what differs is Black's answer to it (`15…Qxe5` after `Rd8`, `15…Bxg5` in the game).
 
@@ -264,7 +264,7 @@ Verified offline (production preview with the deploy base, network cut after fir
 - **No TypeScript migration** — plain JS is sufficient.
 - **No telemetry** — this is a private tool.
 - **No big refactors without discussion** — the architecture is intentional; propose changes in a comment here before touching structure.
-- **Code in English** — UI text is also English, *except* the Threat Scan page, whose UI is Russian by explicit request in the feature spec.
+- **Code in English, UI in Russian.** Identifiers and comments are English; everything the player sees is Russian (switched over on request in November 2026). Move notation stays Latin SAN (`Qh2`, `Bb5+`), as the coach writes it. Line titles are Russian in the data files; «за белых / за чёрных» is derived from `playerColor`, not stored in the title.
 - **Never commit `node_modules/` or `dist/`.**
 
 ## Future work (do not start without explicit ask)

@@ -1,7 +1,7 @@
 {
   "id": "moscow",
-  "title": "Sicilian Moscow",
-  "subtitle": "3.Bb5+ — Play as Black",
+  "title": "Сицилианская защита",
+  "subtitle": "Московский вариант 3.Bb5+",
   "playerColor": "black",
   "moves": [
     {"moveIndex":0,"player":"white","from":"e2","to":"e4","san":"e4"},

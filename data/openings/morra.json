@@ -1,7 +1,7 @@
 {
   "id": "morra",
-  "title": "Smith-Morra Gambit",
-  "subtitle": "Declined — Play as Black",
+  "title": "Гамбит Смита-Морры",
+  "subtitle": "Отказ от гамбита",
   "playerColor": "black",
   "moves": [
     {"moveIndex":0,"player":"white","from":"e2","to":"e4","san":"e4"},

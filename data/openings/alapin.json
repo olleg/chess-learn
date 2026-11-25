@@ -1,7 +1,7 @@
 {
   "id": "alapin",
-  "title": "Sicilian Alapin",
-  "subtitle": "2.c3 — Play as Black",
+  "title": "Сицилианская защита",
+  "subtitle": "Вариант Алапина 2.c3",
   "playerColor": "black",
   "moves": [
     {"moveIndex":0,"player":"white","from":"e2","to":"e4","san":"e4"},
