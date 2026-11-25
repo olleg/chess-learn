@@ -272,7 +272,8 @@ function sideLineIntro() {
 
 function userTurnStatus() {
   if (inSideLine()) return `⤷ Ответвление${sideLineCount()} — твой ход`;
-  return `Ход ${Math.ceil(practice.moveIndex / 2) + 1} — твоя очередь`;
+  // moveIndex is the ply about to be played: ply 0 and 1 are both move 1.
+  return `Ход ${Math.floor(practice.moveIndex / 2) + 1} — твоя очередь`;
 }
 
 // ── Move list ─────────────────────────────────────────────────────────────────
