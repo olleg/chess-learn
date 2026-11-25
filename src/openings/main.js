@@ -1,5 +1,6 @@
 import { Chess } from 'chess.js';
 import { initBoard, setPosition } from '../shared/board.js';
+import '../shared/base.css';
 import './openings.css';
 import dragonData from '../../data/openings/dragon-main-line.json';
 import italianData from '../../data/openings/italian-giuoco.json';

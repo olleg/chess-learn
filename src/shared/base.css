@@ -1,0 +1,59 @@
+/* Base styles shared by every page: reset, page frame, buttons, and the board.
+   Page stylesheets are imported after this one and add only their own parts. */
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+  margin: 0 auto;
+  max-width: 600px;
+  /* The bottom inset keeps controls clear of the iPhone home indicator when the
+     app runs from the home screen. */
+  padding: 8px 16px max(24px, env(safe-area-inset-bottom));
+  font-family: sans-serif;
+  background: #fff;
+  color: #222;
+  touch-action: manipulation;
+}
+
+/* Every tap target is at least 48px: the app is used on a phone or tablet. */
+button {
+  min-height: 48px;
+  min-width: 48px;
+  padding: 12px 20px;
+  font-size: 1rem;
+  cursor: pointer;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  background: #f5f5f5;
+  color: #222;
+  touch-action: manipulation;
+}
+button:active { background: #ddd; transform: scale(0.97); }
+button.primary { background: #1f5fa8; border-color: #1f5fa8; color: #fff; font-weight: 600; }
+button.primary:active { background: #1a4e8b; }
+
+#board-wrap {
+  width: min(calc(100vw - 32px), 560px);
+  aspect-ratio: 1 / 1;
+  margin: 0 auto;
+  position: relative;
+  /* chessground's file-coordinate strip pokes ~8px past the board and gives a
+     phone-width page a horizontal scroll. The letters sit inside the squares,
+     so clipping costs nothing. (The board's own outline and box-shadow, used
+     for side lines and the error flash, are not clipped by this.) */
+  overflow: hidden;
+}
+#board { width: 100%; height: 100%; }
+cg-container, cg-board {
+  width: 100% !important;
+  height: 100% !important;
+  touch-action: manipulation;
+}
+
+/* chessground centres each file letter in its column and then shifts the
+   whole strip 24px right — fine on a 70px tablet square, but on a ~43px phone
+   square every letter lands in the next column. Pin each one to its own
+   square's bottom-right corner instead, at any board size. */
+.cg-wrap coords.files { left: 0; }
+.cg-wrap coords.files coord { text-align: right; padding-right: 3px; }

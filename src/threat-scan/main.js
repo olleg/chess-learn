@@ -8,6 +8,7 @@ import { initBoard, setPosition } from '../shared/board.js';
 import positions from '../../data/threat-scan/positions.json';
 import { analyzePosition, flipTurn, checkBlunder, toUci, other } from './analysis.js';
 import * as store from './store.js';
+import '../shared/base.css';
 import './threat-scan.css';
 
 const $ = (id) => document.getElementById(id);

@@ -1,18 +1,5 @@
 /* Threat Scan trainer. Tablet-first; every tap target is at least 48px. */
 
-* { box-sizing: border-box; }
-[hidden] { display: none !important; }
-
-body {
-  margin: 0 auto;
-  max-width: 600px;
-  padding: 8px 16px max(24px, env(safe-area-inset-bottom));
-  font-family: sans-serif;
-  background: #fff;
-  color: #222;
-  touch-action: manipulation;
-}
-
 #ts-header {
   display: flex;
   align-items: center;
@@ -95,30 +82,6 @@ body {
 #ts-timer-fill { height: 100%; width: 0; background: #8fb8e0; }
 #ts-timer.over #ts-timer-fill { background: #e8c27a; }
 
-#board-wrap {
-  width: min(calc(100vw - 32px), 560px);
-  aspect-ratio: 1 / 1;
-  margin: 0 auto;
-  position: relative;
-  /* chessground's file-coordinate strip is offset sideways and pokes ~8px past
-     the board, which gives a phone-width page a horizontal scroll. The labels
-     themselves sit inside the squares, so clipping costs nothing. */
-  overflow: hidden;
-}
-#board { width: 100%; height: 100%; }
-/* chessground centres each file letter in its column and then shifts the
-   whole strip 24px right — fine on a 70px tablet square, but on a ~43px phone
-   square every letter lands in the next column. Pin each one to its own
-   square's bottom-right corner instead, at any board size. */
-.cg-wrap coords.files { left: 0; }
-.cg-wrap coords.files coord { text-align: right; padding-right: 3px; }
-
-cg-container, cg-board {
-  width: 100% !important;
-  height: 100% !important;
-  touch-action: manipulation;
-}
-
 /* Step 1 marks. Inset shadows keep them readable on both square colours. */
 cg-board square.ts-mark   { background: rgba(31, 95, 168, 0.45); box-shadow: inset 0 0 0 4px #1f5fa8; }
 cg-board square.ts-ok     { background: rgba(46, 160, 67, 0.5);  box-shadow: inset 0 0 0 4px #23862f; }
@@ -152,22 +115,6 @@ cg-board square.ts-missed { background: rgba(240, 140, 20, 0.55); box-shadow: in
   justify-content: center;
   margin: 8px 0;
 }
-
-button {
-  min-height: 48px;
-  min-width: 48px;
-  padding: 12px 20px;
-  font-size: 1rem;
-  cursor: pointer;
-  border: 1px solid #ccc;
-  border-radius: 6px;
-  background: #f5f5f5;
-  color: #222;
-  touch-action: manipulation;
-}
-button:active { background: #ddd; transform: scale(0.97); }
-button.primary { background: #1f5fa8; border-color: #1f5fa8; color: #fff; font-weight: 600; }
-button.primary:active { background: #1a4e8b; }
 
 #ts-summary, #ts-stats, #ts-settings {
   margin-top: 8px;

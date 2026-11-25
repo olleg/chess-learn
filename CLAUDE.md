@@ -36,7 +36,8 @@ chess-learn/
 │   └── dragon-trainer/index.html   # redirect from the old URL
 ├── src/
 │   ├── shared/
-│   │   └── board.js            # chessground init + setPosition wrapper
+│   │   ├── board.js            # chessground init + setPosition wrapper
+│   │   └── base.css            # reset, page frame, buttons, board sizing, phone fixes
 │   ├── openings/
 │   │   ├── main.js             # opening trainer state and all game logic
 │   │   └── openings.css        # layout, touch polish, side-line chrome
@@ -265,7 +266,7 @@ Verified offline (production preview with the deploy base, network cut after fir
 
 **Storage on iPhone.** Everything already lives in localStorage — settings, level, seen ids, current session, lifetime stats — plus `current`, the id of the position in progress: iOS kills a backgrounded home-screen app freely, and on relaunch that position reopens from Step 1 instead of being silently skipped. `navigator.storage.persist()` is requested. Note that an installed iOS web app has its **own storage, separate from Safari's** — stats made in Safari do not appear in the home-screen app (and the LAN dev address and the deployed site are separate origins again).
 
-**Phone layout.** Stats/Settings are 48 px icon buttons so the header stays one row, and a `max-height: 720px` media query tightens the chrome so «Проверить» is visible without scrolling on an installed iPhone SE (375×647). chessground's file letters are re-anchored to each square's corner: its default (centred, strip shifted 24 px) puts every letter in the neighbouring column on a phone-sized board and caused an 8 px horizontal scroll. The openings page still has both of those chessground issues.
+**Phone layout.** Stats/Settings are 48 px icon buttons so the header stays one row, and a `max-height: 720px` media query tightens the chrome so «Проверить» is visible without scrolling on an installed iPhone SE (375×647). chessground's file letters are re-anchored to each square's corner: its default (centred, strip shifted 24 px) puts every letter in the neighbouring column on a phone-sized board and caused an 8 px horizontal scroll. Both fixes, with the reset, buttons and board sizing, live in `src/shared/base.css`, which every page imports before its own stylesheet.
 
 ## Hard rules
 
