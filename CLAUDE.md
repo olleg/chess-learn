@@ -120,13 +120,13 @@ Because of this, `playAutoMove` must run its branch check before handing the boa
 
 **Hint button hidden by default; visible at `?admin`.** Navigate to `http://localhost:5173/openings.html?admin` to show the Hint button. Three stages: (1) blue circle on the from-square, (2) blue arrow from→to, (3) auto-play.
 
-**`?line=<id>` opens a line directly**, so each one is bookmarkable — `?line=alapin`, `?line=dragon-h5`, and so on, using the `id` field of the data files (`dragon`, `dragon-kb1`, `dragon-g4`, `dragon-h5`, `alapin`, `italian`). Matching is case-insensitive; an unknown id logs a warning and falls back to the first line. Changing the dropdown rewrites the URL with `replaceState`, so the address bar is always shareable without filling the back button, and other params such as `?admin` are preserved. The line must be resolved before `initBoard` is called, since board orientation comes from its `playerColor`.
+**Picking a line.** `openings.html` without `?line=` is the **picker**: the lines grouped by the opponent's first move (Против 1.e4 / 1.d4 / 1.c4, За белых), defined once as `GROUPS` in `src/openings/lines.js`. Each entry is a plain link to `openings.html?line=<id>` (the `id` field of the data file), so every line is bookmarkable and both the browser's back button and the header's «← Дебюты» return to the list — there is no in-page line switcher any more (it was a dropdown). The bare `?admin` flag is carried across those links. Matching is case-insensitive; an unknown id logs a warning and shows the picker. The line is resolved before `initBoard` is called, since board orientation comes from its `playerColor`. In the trainer the line's name sits above a full-width Изучение / Тренировка switch.
 
 **chessground FEN note.** `cg.set({fen: chess.fen()})` works correctly — chessground stops parsing at the first space in the FEN string, so the full chess.js FEN can be passed directly.
 
 ## Opening data
 
-One JSON file per line, listed in `LINES` in `src/openings/lines.js` (that array's order is the dropdown order). Each file is `{ id, title, subtitle, playerColor, notesBy?, moves }`.
+One JSON file per line, listed in `LINES` in `src/openings/lines.js` (grouped as `GROUPS`; that order is the picker's order). Each file is `{ id, title, subtitle, playerColor, notesBy?, moves }`.
 
 Each move entry: `{ moveIndex, player, from, to, san }`. `san` strings are authoritative — they were verified against chess.js. `from`/`to` coordinates are derived from them.
 
@@ -153,7 +153,7 @@ Optional per-move fields:
 
 `npm run validate` rejects a misspelt source value and a `noteBy`/`labelBy` left behind without its note or label, since either would silently show one voice as the other.
 
-Run `npm run validate` any time after editing the JSON. It replays every variation at every depth through chess.js; `--verbose` lists each move. 850 moves across the twelve files as of the last import (30 / 115 / 207 / 106 / 134 / 30 / 26 / 27 / 46 / 42 / 52 / 35, in dropdown order).
+Run `npm run validate` any time after editing the JSON. It replays every variation at every depth through chess.js; `--verbose` lists each move. 850 moves across the twelve files as of the last import (30 / 115 / 207 / 106 / 134 / 30 / 26 / 27 / 46 / 42 / 52 / 35, in picker order).
 
 It then runs a **cross-line consistency check**: if two lines ask the user to play a different move from the same position, Practice would punish whatever the other line taught, so that is a hard error. Only the player's own moves are compared (the opponent's side is played for them, so the Sicilians answering 1.e4 with `…c5` do not clash with the Italian's `…e5`, which the computer plays), and only main lines — within one line a variation deliberately differs from the main move at the same position. This is the check that caught the 13.h5 / 11.Kb1 clash at move 10; it now runs automatically rather than living in a scratch script.
 
@@ -198,7 +198,7 @@ The three annotated Dragons and the Alapin were transcribed from PDF game scores
 
 **Move orders were normalised so the lines don't contradict each other.** `dragon-h5` and `dragon-kb1` reach an identical position after 10.O-O-O. The source played 10…Ne5 in one and 10…Qa5 in the other — and the h5 notes explicitly warn against 10…Qa5. `dragon-kb1` was therefore reordered to 10…Ne5 11.Kb1 Qa5 12.Bb3 Rfc8, a transposition verified to reach the same FEN by move 13. Both lines now train the same reply. **If you add another Dragon, check this first** — two lines demanding different moves from one position means Practice punishes the user for what the other line taught.
 
-A different opening reaching the same position as another line is *not* the same problem: `alapin.json` and `italian-giuoco.json` differ at move 1 (1…c5 vs 1…e5), which is fine — the user picks the line from the dropdown, and lines are never matched against each other at runtime. Only a same-opening clash in a position a learner could confuse matters. Note the Italian needs no declaration for this while the Caro-Kann does: in the Italian the player is White, so its `1…e5` is played *for* them and never compared, whereas `…c6` is the player's own move sitting in the same position as the Sicilians' `…c5`.
+A different opening reaching the same position as another line is *not* the same problem: `alapin.json` and `italian-giuoco.json` differ at move 1 (1…c5 vs 1…e5), which is fine — the user picks the line from the picker, and lines are never matched against each other at runtime. Only a same-opening clash in a position a learner could confuse matters. Note the Italian needs no declaration for this while the Caro-Kann does: in the Italian the player is White, so its `1…e5` is played *for* them and never compared, whereas `…c6` is the player's own move sitting in the same position as the Sicilians' `…c5`.
 
 **Check markers come from chess.js, not the PDF.** The sources omit most of them; 16 moves across the three Dragons gained a `+` or `#`. Several are discovered checks (an opening c-file behind Rc8, the long diagonal behind Bg7) — exactly the tactical point, so they are worth showing.
 

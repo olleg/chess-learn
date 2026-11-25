@@ -14,10 +14,22 @@ import kingsIndianData from '../../data/openings/kings-indian.json';
 import caroKannData from '../../data/openings/caro-kann.json';
 import englishData from '../../data/openings/english.json';
 
-// Dropdown order: the four Open Sicilian Dragons, then the anti-Sicilians, then
-// the second answer to 1.e4, then 1.d4, then 1.c4, then the one White line.
-export const LINES = [
-  dragonData, dragonKb1Data, dragonG4Data, dragonH5Data,
-  alapinData, moscowData, closedSicilianData, morraData,
-  caroKannData, kingsIndianData, englishData, italianData,
+// The picker groups lines by what the opponent plays first, which is how the
+// choice comes up over the board. Within 1.e4: the four Open Sicilian Dragons,
+// then the anti-Sicilians, then the Caro-Kann as the second answer.
+export const GROUPS = [
+  {
+    title: 'Против 1.e4',
+    lines: [
+      dragonData, dragonKb1Data, dragonG4Data, dragonH5Data,
+      alapinData, moscowData, closedSicilianData, morraData,
+      caroKannData,
+    ],
+  },
+  { title: 'Против 1.d4', lines: [kingsIndianData] },
+  { title: 'Против 1.c4', lines: [englishData] },
+  { title: 'За белых', lines: [italianData] },
 ];
+
+// Every line, in display order.
+export const LINES = GROUPS.flatMap(g => g.lines);

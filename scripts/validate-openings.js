@@ -92,7 +92,7 @@ function sourceCheck(line) {
 // line a variation deliberately differs from the main move at the same position.
 // Two lines may legitimately answer one position differently when they are
 // different *defences* rather than two takes on the same one: the user picks the
-// line from the dropdown, so Practice never asks for both in one run. Each such
+// line from the picker, so Practice never asks for both in one run. Each such
 // position must be declared here, with the full set of answers allowed. An
 // answer that is not listed is still a hard error, which is what keeps this from
 // becoming a blanket exemption — adding a French later would fail until someone

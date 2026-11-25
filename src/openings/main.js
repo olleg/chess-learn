@@ -2,7 +2,7 @@ import { Chess } from 'chess.js';
 import { initBoard, setPosition } from '../shared/board.js';
 import '../shared/base.css';
 import './openings.css';
-import { LINES } from './lines.js';
+import { GROUPS, LINES } from './lines.js';
 import { registerApp } from '../shared/pwa.js';
 
 // ── State ──────────────────────────────────────────────────────────────────────
@@ -633,9 +633,8 @@ function sideLabel(line) {
   return line.playerColor === 'white' ? 'за белых' : 'за чёрных';
 }
 
-// `?line=<id>` opens straight into that line, so each one is bookmarkable. Ids
-// are the `id` field of the data files: dragon, dragon-kb1, dragon-g4,
-// dragon-h5, alapin, italian.
+// `?line=<id>` opens straight into that line, so each one is bookmarkable; the
+// ids are the `id` field of the data files. Without it the page is the picker.
 function lineFromUrl() {
   const wanted = new URLSearchParams(window.location.search).get('line');
   if (!wanted) return null;
@@ -647,45 +646,60 @@ function lineFromUrl() {
   return found || null;
 }
 
-// Keeps the address bar shareable after the dropdown is used. replaceState, so
-// picking through the lines doesn't fill up the back button. Other params
-// (notably ?admin) survive.
-function syncUrlToLine(line) {
-  if (!window.history?.replaceState) return;
-  const params = new URLSearchParams(window.location.search);
-  params.set('line', line.id);
-  // URLSearchParams would render the bare `?admin` flag as `admin=`; drop the
-  // trailing `=` so the address bar keeps the shape the user typed.
-  const query = params.toString().replace(/=(?=&|$)/g, '');
-  window.history.replaceState(null, '', `?${query}${window.location.hash}`);
-}
+const isAdmin = new URLSearchParams(window.location.search).has('admin');
 
-function loadLine(line) {
-  currentLine = line;
-  syncUrlToLine(line);
-  cg.set({ orientation: line.playerColor });
-  if (appMode === 'learn') enterLearnMode();
-  else enterPracticeMode();
+// Links between the picker and a line are plain navigations, so the browser's
+// back button and the header's back link both work. The bare `?admin` flag is
+// carried along.
+function lineHref(line) {
+  return `./openings.html?line=${encodeURIComponent(line.id)}${isAdmin ? '&admin' : ''}`;
 }
+const pickerHref = `./openings.html${isAdmin ? '?admin' : ''}`;
 
-function buildLineSelector() {
-  const sel = document.getElementById('line-select');
-  sel.innerHTML = '';
-  LINES.forEach((line, i) => {
-    const opt = document.createElement('option');
-    opt.value = i;
-    opt.textContent = `${line.title}: ${line.subtitle} — ${sideLabel(line)}`;
-    sel.appendChild(opt);
-  });
-  sel.value = String(LINES.indexOf(currentLine));
-  sel.addEventListener('change', () => loadLine(LINES[+sel.value]));
+function renderPicker() {
+  const el = document.getElementById('picker');
+  el.replaceChildren();
+  for (const group of GROUPS) {
+    const h = document.createElement('h2');
+    h.className = 'group-title';
+    h.textContent = group.title;
+    el.append(h);
+    for (const line of group.lines) {
+      const a = document.createElement('a');
+      a.className = 'line-item';
+      a.href = lineHref(line);
+      a.dataset.line = line.id;
+      a.innerHTML =
+        `<span class="line-item-body">` +
+          `<span class="line-item-name">${escapeHtml(line.subtitle)}</span>` +
+          `<span class="line-item-meta">${escapeHtml(line.title)} · ${sideLabel(line)}</span>` +
+        `</span>` +
+        `<span class="line-item-arrow" aria-hidden="true">›</span>`;
+      el.append(a);
+    }
+  }
+  el.hidden = false;
 }
 
 // ── Init ──────────────────────────────────────────────────────────────────────
 
 function init() {
+  registerApp();
+
   // Resolve the line before the board is built — orientation depends on it.
-  currentLine = lineFromUrl() || currentLine;
+  const line = lineFromUrl();
+  if (!line) {
+    renderPicker();
+    return;
+  }
+  currentLine = line;
+  document.getElementById('trainer').hidden = false;
+  const back = document.getElementById('back-link');
+  back.href = pickerHref;
+  back.textContent = '← Дебюты';
+  document.getElementById('line-name').textContent = line.subtitle;
+  document.getElementById('line-meta').textContent = `${line.title} · ${sideLabel(line)}`;
+  document.title = `${line.subtitle} — Дебюты`;
 
   cg = initBoard(
     document.getElementById('board'),
@@ -693,9 +707,6 @@ function init() {
     handleUserMove
   );
 
-  buildLineSelector();
-
-  const isAdmin = new URLSearchParams(window.location.search).has('admin');
   document.getElementById('hint-btn').hidden = !isAdmin;
 
   document.getElementById('learn-prev-btn').addEventListener('click', learnPrev);
@@ -714,7 +725,6 @@ function init() {
   });
 
   enterLearnMode();
-  registerApp();
 }
 
 document.addEventListener('DOMContentLoaded', init);

@@ -19,12 +19,19 @@
   <body>
     <div id="app">
       <header class="page-header">
-        <a class="back-link" href="./index.html">← Главная</a>
+        <a class="back-link" id="back-link" href="./index.html">← Главная</a>
         <h1>Дебюты</h1>
       </header>
 
+      <!-- Without ?line=: the list of lines. With it: the trainer for that line. -->
+      <section id="picker" hidden></section>
+
+      <div id="trainer" hidden>
       <div id="top-bar">
-        <select id="line-select"></select>
+        <div id="line-title">
+          <span id="line-name"></span>
+          <span id="line-meta"></span>
+        </div>
         <div id="mode-tabs">
           <button class="tab-btn active" id="learn-tab-btn">Изучение</button>
           <button class="tab-btn" id="practice-tab-btn">Тренировка</button>
@@ -53,6 +60,7 @@
       </div>
 
       <div id="move-list"></div>
+      </div>
     </div>
     <script type="module" src="/src/openings/main.js"></script>
   </body>
