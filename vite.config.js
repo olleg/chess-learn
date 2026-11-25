@@ -42,9 +42,10 @@ export default defineConfig({
   plugins: [serviceWorker()],
   build: {
     rollupOptions: {
-      // Three pages: home, the opening trainer and the Threat Scan trainer.
+      // Four pages: home, the two trainers, and the combined stats page.
       input: {
         home: resolve(import.meta.dirname, 'index.html'),
+        stats: resolve(import.meta.dirname, 'stats.html'),
         openings: resolve(import.meta.dirname, 'openings.html'),
         threatScan: resolve(import.meta.dirname, 'threat-scan.html'),
       },

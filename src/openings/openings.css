@@ -187,20 +187,6 @@
 #picker-summary { margin: 4px 0 0; text-align: center; color: #555; font-size: 0.95rem; }
 .group-title.due-title { color: #b45f06; }
 
-/* Line status: новая / N из 3 / повторить / выучено. */
-.chip {
-  flex: none;
-  padding: 3px 9px;
-  border-radius: 999px;
-  font-size: 0.8rem;
-  font-weight: 600;
-  white-space: nowrap;
-}
-.chip-new      { background: #eceff3; color: #6b778a; }
-.chip-progress { background: #e3edf9; color: #1f5fa8; }
-.chip-due      { background: #fdebd3; color: #b45f06; }
-.chip-learned  { background: #dcefdc; color: #23682c; }
-
 /* Progress strip under the move list in the trainer. */
 #line-stats {
   margin: 10px 0 0;

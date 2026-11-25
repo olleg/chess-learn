@@ -1,6 +1,6 @@
 # Chess Trainer (chess-learn) — Architecture Reference
 
-A client-side chess trainer with three pages: a **home page** (`index.html`) to pick a trainer, the **opening trainer** (`openings.html`), and the **Threat Scan** board-awareness trainer (`threat-scan.html`, see its own section below). The opening trainer has twelve lines: a Sicilian repertoire for Black (four Open Sicilian Dragons plus four anti-Sicilians), a Caro-Kann as a second answer to 1.e4, a King's Indian against 1.d4, an English against 1.c4, and one Italian for White. Designed for a single user on a tablet.
+A client-side chess trainer with four pages: a **home page** (`index.html`) to pick a trainer, the **opening trainer** (`openings.html`), the **Threat Scan** board-awareness trainer (`threat-scan.html`, see its own section below), and a combined **stats page** (`stats.html`). The opening trainer has twelve lines: a Sicilian repertoire for Black (four Open Sicilian Dragons plus four anti-Sicilians), a Caro-Kann as a second answer to 1.e4, a King's Indian against 1.d4, an English against 1.c4, and one Italian for White. Designed for a single user on a tablet.
 
 ## Running the project
 
@@ -30,6 +30,7 @@ The app lives at the repo root and deploys to `https://olleg.github.io/chess-lea
 chess-learn/
 ├── index.html                  # home page: pick a trainer
 ├── openings.html               # opening trainer shell
+├── stats.html                  # combined stats page
 ├── threat-scan.html            # Threat Scan shell (second Vite entry), PWA head tags
 ├── public/
 │   ├── manifest.webmanifest    # PWA manifest for the whole app
@@ -41,10 +42,13 @@ chess-learn/
 │   │   ├── base.css            # reset, page frame, header, buttons, board, phone fixes
 │   │   ├── pwa.js              # service-worker registration + storage.persist, every page
 │   │   ├── sw.js               # service-worker TEMPLATE, filled in at build time
-│   │   └── ru.js               # Russian plural helper
+│   │   └── ru.js               # Russian plural and «вчера / 3 дня назад» helpers
 │   ├── home/
 │   │   ├── main.js             # home page: progress line per trainer
 │   │   └── home.css
+│   ├── stats/
+│   │   ├── main.js             # stats page: every line + Threat Scan summary
+│   │   └── stats.css
 │   ├── openings/
 │   │   ├── lines.js            # the twelve lines, grouped for the picker
 │   │   ├── store.js            # progress: clean streaks, «выучено», what is due
@@ -138,7 +142,7 @@ Restart-on-mistake shapes the definitions: a run that reaches the end is *always
 - **Due for review**: `INTERVALS` by clean streak — 0, 1, 2, 4, 7, then 14 days after the last practice. A streak of 0 (recent mistakes) is due straight away. Lines never practised are «новая», not due. This is deliberately a simple schedule, not a full spaced-repetition algorithm.
 - Mistakes are counted **per move** (`mistakesAt`, keyed by main-line ply or side-line position, with a readable label such as «12…Rfc8» or «4…Nxe4 (ответвление)»), so the trainer can say where the line keeps slipping.
 
-Where it shows: a chip on every picker entry (новая / N из 3 / повторить / выучено ✓), a «Повторить сегодня» group at the top of the picker (most overdue first), a progress strip under the move list (completions, clean streak, total mistakes, most-missed move), a completion message with the streak, and the home card («Выучено N из 12», plus the first due line or the next new one).
+Where it shows: a chip on every picker entry (новая / N из 3 / повторить / выучено ✓), a «Повторить сегодня» group at the top of the picker (most overdue first), a progress strip under the move list (completions and how many were clean, the clean streak, total mistakes, when last practised, the most-missed move), a completion message with the streak, the home card («Выучено N из 12», plus the first due line or the next new one), and every line on the stats page.
 
 Verified end to end by playing Morra — whose drilled 4.cxd4 Nxe4 branch is part of the run — once cleanly and once with a mistake on move 1.
 
@@ -249,7 +253,7 @@ A note on reading the source here, since the bracket nesting is easy to misread.
 
 ## Home page and home-screen app (PWA)
 
-`index.html` is the home page: one big card per trainer (`openings.html`, `threat-scan.html`), each with a line of progress read straight from that trainer's localStorage, so the home page keeps no state of its own (it re-reads on `pageshow` too, since the back button can restore it from the bfcache). Every page has a «← Главная» link in a shared `.page-header`, because an app launched from the home screen has no browser back button.
+`index.html` is the home page: one big card per trainer (`openings.html`, `threat-scan.html`), each with a line of progress read straight from that trainer's localStorage, so the home page keeps no state of its own (it re-reads on `pageshow` too, since the back button can restore it from the bfcache). Under the cards a «Статистика» button opens `stats.html`: every opening line with its status chip, completions, clean runs, mistakes, when it was last practised and its most-missed move (each row links into the line), then a Threat Scan summary — level, positions, clean positions, hints, the most-missed category and the per-category counts — with a link to that trainer's own, more detailed stats screen. Like the home page it only reads the trainers' stores. Every page has a «← Главная» link in a shared `.page-header`, because an app launched from the home screen has no browser back button.
 
 The **whole app** installs to a phone home screen as «Шахматы»; the **iPhone** is the primary device. There is no install button on iOS — it is Safari → Share → *На экран «Домой»*, ideally from the home page. iOS reads the head of whichever page is added — `apple-touch-icon` (180 px, must be opaque: iOS renders transparency black and rounds the corners itself), `apple-mobile-web-app-capable`, `-title`, `-status-bar-style: default` — so **all three pages carry the same PWA head block**. `public/manifest.webmanifest` (`id` and `scope` `./`, `start_url` `./index.html`, standalone, portrait; URLs relative to the manifest so the Pages base path works) serves Android/desktop and gives iOS 16.4+ the display mode. Absolute `/icons/…` and `/manifest.webmanifest` hrefs in the HTML are rewritten with the base by Vite — check `dist/*.html` if the base changes.
 
@@ -263,7 +267,7 @@ Verified offline (production preview with the deploy base, network cut after fir
 
 A separate page, `threat-scan.html`, reached from the home page. It trains board awareness: Aleksei misses opponent threats and hangs pieces, so each position makes him find *everything* before moving on. Pure chess.js analysis, no engine. Built as a second Vite entry (`vite.config.js` → `rollupOptions.input`) rather than a mode inside `main.js`, so the opening trainer was not restructured; the two pages share only `src/shared/board.js`.
 
-Three deliberate departures from the opening trainer's rules, all by request: the UI is **Russian**, it **persists** to localStorage (one key, `threatScan.v1`: settings, difficulty, seen ids, the current session and lifetime stats; every access in try/catch), and a mistake does **not** restart anything.
+It persists to localStorage under its own key, `threatScan.v1` (settings, difficulty, seen ids, the current session and lifetime stats; every access in try/catch). Unlike the opening trainer, a mistake does **not** restart anything — the point is finding everything, not reciting a sequence.
 
 **Flow per position** (Aleksei always plays the side to move; the board is oriented that way):
 
@@ -293,7 +297,7 @@ dropped            >5 hanging 44, >8 forcing 262 (of ~5,600 analysed)
 
 **Storage on iPhone.** Threat Scan keeps everything in localStorage — settings, level, seen ids, current session, lifetime stats — plus `current`, the id of the position in progress: iOS kills a backgrounded home-screen app freely, and on relaunch that position reopens from Step 1 instead of being silently skipped. `navigator.storage.persist()` is requested. Note that an installed iOS web app has its **own storage, separate from Safari's** — stats made in Safari do not appear in the home-screen app (and the LAN dev address and the deployed site are separate origins again).
 
-**Phone layout.** Stats/Settings are 48 px icon buttons so the header stays one row, and a `max-height: 720px` media query tightens the chrome so «Проверить» is visible without scrolling on an installed iPhone SE (375×647). chessground's file letters are re-anchored to each square's corner: its default (centred, strip shifted 24 px) puts every letter in the neighbouring column on a phone-sized board and caused an 8 px horizontal scroll. Both fixes, with the reset, buttons and board sizing, live in `src/shared/base.css`, which every page imports before its own stylesheet.
+**Phone layout.** Threat Scan's Stats/Settings are 48 px icon buttons so the header stays one row, and a `max-height: 720px` media query tightens the chrome so «Проверить» is visible without scrolling on an installed iPhone SE (375×647). chessground's file letters are re-anchored to each square's corner: its default (centred, strip shifted 24 px) puts every letter in the neighbouring column on a phone-sized board and caused an 8 px horizontal scroll. Both fixes, with the reset, buttons and board sizing, live in `src/shared/base.css`, which every page imports before its own stylesheet.
 
 ## Hard rules
 

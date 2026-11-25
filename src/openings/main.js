@@ -4,7 +4,7 @@ import '../shared/base.css';
 import './openings.css';
 import { GROUPS, LINES } from './lines.js';
 import { registerApp } from '../shared/pwa.js';
-import { plural } from '../shared/ru.js';
+import { plural, daysAgo } from '../shared/ru.js';
 import * as progress from './store.js';
 
 // ── State ──────────────────────────────────────────────────────────────────────
@@ -639,9 +639,10 @@ function renderLineStats() {
   }
   const goal = progress.LEARNED_STREAK;
   const parts = [
-    `Пройдено: ${s.completed}`,
-    progress.isLearned(s) ? `без ошибок подряд: ${s.streak} — выучено ✓` : `без ошибок подряд: ${s.streak} из ${goal}`,
+    `Пройдено: ${s.completed}, из них без ошибок: ${s.clean}`,
+    progress.isLearned(s) ? `подряд: ${s.streak} — выучено ✓` : `подряд: ${s.streak} из ${goal}`,
     `ошибок всего: ${s.mistakes}`,
+    `последний раз ${daysAgo(progress.daysBetween(s.lastPracticed, progress.todayKey()))}`,
   ];
   const top = progress.topMistake(s);
   el.replaceChildren(parts.join(' · '));

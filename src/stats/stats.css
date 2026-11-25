@@ -1,0 +1,42 @@
+/* Combined stats page. */
+
+.stats-section { margin: 12px 0 20px; }
+.stats-section h2 { margin: 0 0 6px; font-size: 1.15rem; }
+.stats-summary { margin: 0 0 10px; color: #444; }
+
+.stats-line {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin: 0 0 8px;
+  padding: 10px 14px;
+  border: 1px solid #d6dde8;
+  border-radius: 12px;
+  background: #f7f9fc;
+  color: inherit;
+  text-decoration: none;
+}
+.stats-line:active { background: #e8eef7; }
+.stats-line-top { display: flex; align-items: center; gap: 8px; }
+.stats-line-name { flex: 1; min-width: 0; font-weight: 600; }
+.stats-line-meta { font-size: 0.85rem; color: #666; }
+
+/* Same banner as Threat Scan's own stats screen. */
+.most-missed {
+  margin: 4px 0 10px;
+  padding: 12px;
+  text-align: center;
+  border-radius: 8px;
+  background: #fff4e0;
+  border: 2px solid #e0a94a;
+}
+.most-missed b { font-size: 1.2rem; color: #8a5600; }
+
+.stats-more {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  color: #1f5fa8;
+  text-decoration: none;
+  font-weight: 600;
+}

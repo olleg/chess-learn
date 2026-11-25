@@ -79,3 +79,18 @@ cg-container, cg-board {
    square's bottom-right corner instead, at any board size. */
 .cg-wrap coords.files { left: 0; }
 .cg-wrap coords.files coord { text-align: right; padding-right: 3px; }
+
+/* An opening line's status, on the picker and the stats page:
+   новая / N из 3 / повторить / выучено ✓. */
+.chip {
+  flex: none;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.chip-new      { background: #eceff3; color: #6b778a; }
+.chip-progress { background: #e3edf9; color: #1f5fa8; }
+.chip-due      { background: #fdebd3; color: #b45f06; }
+.chip-learned  { background: #dcefdc; color: #23682c; }
