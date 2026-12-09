@@ -287,7 +287,14 @@ A note on reading the source here, since the bracket nesting is easy to misread.
 3. Each new position is resolved against chess.js: a legal move from the current node, or a return to a node already seen (the coach stepping back to show a variation), or two quick moves. All 279 positions resolved; nothing was guessed.
 4. First-played continuation = main line, later ones = alternatives, as ChessBase itself orders them.
 
-The main line is a game to `36.Rxc6`. Black's tries (1…d6, 2…d5, 3…Nc6, 12…Na5, 15…b4, 32…Kh7, 33…Kh6) are drilled, 60 White moves in a full run. White's own alternatives (11.Nc3, 14.Nc5, 21.Rac1, 24.Nf6+ with a long analysis, 31.Rc5) are Learn-only **for now**: whether the coach recommends them is in the audio, which has not been transcribed, so the line has no notes yet. If the audio says 24.Nf6+ was the stronger move, it should be drilled beside the game's 24.Nh6+, as with the Dragons' improvements.
+The commentary was then transcribed locally with whisper.cpp (`brew install whisper-cpp`, model `~/.cache/whisper/ggml-large-v3-turbo.bin`, `-l ru` with a prompt of chess words; 23 minutes in about 90 s) and condensed into the notes, which stay the **coach's** — they are his spoken words, trimmed, not explanations of ours. It is his own game from a local tournament, and the audio settled what the board alone could not:
+
+- **The game to `36.Rxc6`** (the opponent resigned) is the main line, with two improvements the coach names drilled beside it, as with the Dragons: `24.Nf6+!` («фактически выигрывал партию», against the game's `24.Nh6+`) and `31.Rc5!` («наиболее точно»; after the game's `31.Bxe6?!` Black could have escaped to a draw with `32…Kh7!`).
+- Black's tries are drilled: 1…d6, 3…Nc6 («правильно» — he calls the game's `3…d6` an inaccuracy that loses a tempo), 12…Na5 (more accurate than the game's 12…Qb6), 15…b4, 32…Kh7!, 33…Kh6. A full run is 65 White moves.
+- Inside 3…Nc6 the board order was 8.Be3 first, but he prefers `8.d4`, so that is the variation's main move and 8.Be3 is nested.
+- `2…d5`, the main move against which he plays Nbd2, is Learn-only here: it is the setup of the Лой — Каряка line, labelled so (editorially).
+- 11.Nc3, 14.Nc5 and 21.Rac1 are «также хорошо / тоже хороший ход» — equal alternatives, not improvements, so Learn-only.
+- One place where his words and the board disagree: for 14.Nc5 he says «конь d7», but the board shows `14…Nb7` (a knight on a5 cannot reach d7). The board wins.
 
 **Only the author's own commentary becomes a `note`.** The generated English diagram captions in the PDFs ("zwischenzug wins the exchange") are not the annotator's words and are left out; a move the source marks with `!` gets a `glyph` instead.
 
