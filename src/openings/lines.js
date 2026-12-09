@@ -14,6 +14,7 @@ import closedQd2Data from '../../data/openings/closed-g2-qd2.json';
 import closedF4Data from '../../data/openings/closed-g2-f4.json';
 import englishData from '../../data/openings/english.json';
 import chekhoverData from '../../data/openings/chekhover.json';
+import kiaFrenchData from '../../data/openings/kia-french.json';
 
 // The picker groups lines by what the opponent plays first, which is how the
 // choice comes up over the board.
@@ -26,7 +27,7 @@ export const GROUPS = [
     ],
   },
   { title: 'Против 1.c4', lines: [englishData] },
-  { title: 'За белых', lines: [chekhoverData] },
+  { title: 'За белых', lines: [chekhoverData, kiaFrenchData] },
 ];
 
 // Every line, in display order.
