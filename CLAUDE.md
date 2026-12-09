@@ -1,6 +1,6 @@
 # Chess Trainer (chess-learn) — Architecture Reference
 
-A client-side chess trainer with four pages: a **home page** (`index.html`) to pick a trainer, the **opening trainer** (`openings.html`), the **Threat Scan** board-awareness trainer (`threat-scan.html`, see its own section below), and a combined **stats page** (`stats.html`). The opening trainer offers nine lines: for Black, the coach's three Dragons, Alapin and two Closed Sicilians, and an English against 1.c4; for White, the coach's Chekhover (1.e4 c5 2.Nf3 d6 3.d4 cxd4 4.Qxd4) and a King's Indian Attack against the French. Seven more are archived — see **Archived lines** below. Designed for a single user on a tablet.
+A client-side chess trainer with four pages: a **home page** (`index.html`) to pick a trainer, the **opening trainer** (`openings.html`), the **Threat Scan** board-awareness trainer (`threat-scan.html`, see its own section below), and a combined **stats page** (`stats.html`). The opening trainer offers ten lines: for Black, the coach's three Dragons, Alapin and two Closed Sicilians, and an English against 1.c4; for White, the coach's Chekhover (1.e4 c5 2.Nf3 d6 3.d4 cxd4 4.Qxd4) and two King's Indian Attack lines against the French («Староиндийское начало», the coach's name for it). Seven more are archived — see **Archived lines** below. Designed for a single user on a tablet.
 
 ## Running the project
 
@@ -50,7 +50,7 @@ chess-learn/
 │   │   ├── main.js             # stats page: every line + Threat Scan summary
 │   │   └── stats.css
 │   ├── openings/
-│   │   ├── lines.js            # the nine offered lines, grouped for the picker
+│   │   ├── lines.js            # the ten offered lines, grouped for the picker
 │   │   ├── store.js            # progress: clean streaks, «выучено», what is due
 │   │   ├── main.js             # opening trainer state and all game logic
 │   │   └── openings.css        # layout, touch polish, side-line chrome
@@ -73,6 +73,7 @@ chess-learn/
 │   │   ├── english.json            # 52 half-moves, 1.c4 e5, game ending in mate
 │   │   ├── chekhover.json          # 44 half-moves, for White: Sicilian 4.Qxd4 + 9 drilled tries
 │   │   ├── kia-french.json         # 57 half-moves, for White: KIA vs 1…e6, to move 29 + game as Learn-only
+│   │   ├── kia-french-c5.json      # 71 half-moves, for White: KIA vs 1…e6 2…c5, from the coach's video
 │   │   └── archive/                # not offered in the app, still validated
 │   │       ├── dragon-main-line.json   # 30 half-moves, Yugoslav Attack Dragon
 │   │       ├── italian-giuoco.json     # 35 half-moves, Möller Attack (for White)
@@ -147,7 +148,7 @@ Restart-on-mistake shapes the definitions: a run that reaches the end is *always
 - **Due for review**: `INTERVALS` by clean streak — 0, 1, 2, 4, 7, then 14 days after the last practice. A streak of 0 (recent mistakes) is due straight away. Lines never practised are «новая», not due. This is deliberately a simple schedule, not a full spaced-repetition algorithm.
 - Mistakes are counted **per move** (`mistakesAt`, keyed by main-line ply or side-line position, with a readable label such as «12…Rfc8» or «4…Nxe4 (ответвление)»), so the trainer can say where the line keeps slipping.
 
-Where it shows: a chip on every picker entry (новая / N из 3 / повторить / выучено ✓), a «Повторить сегодня» group at the top of the picker (most overdue first), a progress strip under the move list (completions and how many were clean, the clean streak, total mistakes, when last practised, the most-missed move), a completion message with the streak, the home card («Выучено N из 9», plus the first due line or the next new one), and every line on the stats page.
+Where it shows: a chip on every picker entry (новая / N из 3 / повторить / выучено ✓), a «Повторить сегодня» group at the top of the picker (most overdue first), a progress strip under the move list (completions and how many were clean, the clean streak, total mistakes, when last practised, the most-missed move), a completion message with the streak, the home card («Выучено N из 10», plus the first due line or the next new one), and every line on the stats page.
 
 Verified end to end by playing Morra — whose drilled 4.cxd4 Nxe4 branch is part of the run — once cleanly and once with a mistake on move 1.
 
@@ -201,7 +202,7 @@ En passant and promotion need no special handling: moves are stored as `from`/`t
 
 ## Archived lines
 
-In November 2026 the coach asked that Aleksei study **only the lines he gave**. Those are the annotated games — `dragon-kb1`, `dragon-g4`, `dragon-h5`, `alapin`, the two Closed Sicilians, the Chekhover and the King's Indian Attack added after the request — and they are what the picker offers, plus `english.json` (a game score the user supplied; its notes are editorial). Everything else moved to `data/openings/archive/`, out of `lines.js` but not deleted:
+In November 2026 the coach asked that Aleksei study **only the lines he gave**. Those are the annotated games — `dragon-kb1`, `dragon-g4`, `dragon-h5`, `alapin`, the two Closed Sicilians, the Chekhover and the two King's Indian Attack lines added after the request — and they are what the picker offers, plus `english.json` (a game score the user supplied; its notes are editorial). Everything else moved to `data/openings/archive/`, out of `lines.js` but not deleted:
 
 - the five theory lines written for the trainer — `moscow`, `closed-sicilian`, `morra`, `caro-kann`, `kings-indian`;
 - `dragon-main-line` and `italian-giuoco`, the first two lines (May 2026). Neither has a single note and the history does not say where the moves came from, so they were archived as of unknown source. (This file used to count the Italian among the coach's annotated games; with no commentary in it, that was not supported.)
@@ -210,7 +211,7 @@ Saved progress for archived lines stays in localStorage, unused; `?line=<archive
 
 ## Three kinds of line
 
-**Annotated games** (`dragon-g4`, `dragon-h5`, `dragon-kb1`, `alapin.json`, `closed-g2-*.json`, `chekhover.json`, `kia-french.json`) come from game scores with the coach's Russian commentary. The commentary is the point — it is why the moves are understood rather than memorised.
+**Annotated games** (`dragon-g4`, `dragon-h5`, `dragon-kb1`, `alapin.json`, `closed-g2-*.json`, `chekhover.json`, `kia-french*.json`) come from game scores with the coach's Russian commentary. The commentary is the point — it is why the moves are understood rather than memorised.
 
 **Theory lines** (`moscow.json`, `closed-sicilian.json`, `morra.json`, `caro-kann.json`, `kings-indian.json`) were authored to fill repertoire holes: 1.d4 had no answer at all, and `3.Bb5+` / `2.Nc3` / the Smith-Morra are common replies the Dragon lines never reach. Every move is standard main-line theory verified through chess.js, but there is no game behind them and no coach's commentary — their notes are explanatory and editorial (`"notesBy": "editor"`), so they show tagged «пояснение» rather than as the coach's words. They were written in English at first and translated to Russian in November 2026 along with the rest of the UI. Two consequences worth knowing:
 
@@ -272,12 +273,21 @@ A note on reading the source here, since the bracket nesting is easy to misread.
 
 **The Chekhover** (`chekhover.json`) is the coach's notes on 1.e4 c5 2.Nf3 d6 3.d4 cxd4 4.Qxd4, and it is a **White** line: the commentary speaks for White («и атакуем», «Хороший конь против плохого слона!», `13.Rxd5!` refuting `12…Nd5?`), and every bracket is a Black try with White's answer. So `playerColor` is white and all nine Black tries are drilled (2…Nc6, 4…a6, 6…bxc6, 8…e5, 12…Qa5, 12…Nd5?, 13…h6, 13…Bxg2, 15…Rxd1+), which makes a full run 59 White moves. The one player-side bracket, `22.Qe3` «на борьбу!» against the main line's drawish `22.Qxd5 Bxd5=`, is drilled too — the coach recommends it, and it is one move. The nested 9…Nd7, 11…Nd7 and 11.Bg5 / 11.Rd1 lines are Learn-only. The 2…Nc6 bracket transposes into the main line after 7.Qxd4 (checked by FEN); an editorial note says so.
 
-**The King's Indian Attack** (`kia-french.json`) is the coach's annotated game Лой — Каряка, 2010 (1.e4 e6 2.d3 d5 3.Nd2 c5 4.Ngf3 …, Black won), sent as one screenshot with the instruction «до 28 хода и вариант в скобочках». It is a **White** line — the commentary speaks for White («Закрываем игру!», «Важный размен слонов!», «Лучшая редакция для белых»). Read as: the game to `27…Rb6`, then the coach's move-28 bracket in place of the losing `28.Rab1`:
+**The King's Indian Attack** (`kia-french.json`; titled «Староиндийское начало», the Russian name the coach uses — «королевско-индийская атака» is a calque nobody says) is the coach's annotated game Лой — Каряка, 2010 (1.e4 e6 2.d3 d5 3.Nd2 c5 4.Ngf3 …, Black won), sent as one screenshot with the instruction «до 28 хода и вариант в скобочках». It is a **White** line — the commentary speaks for White («Закрываем игру!», «Важный размен слонов!», «Лучшая редакция для белых»). Read as: the game to `27…Rb6`, then the coach's move-28 bracket in place of the losing `28.Rab1`:
 
 - Main line ends `28.Re3!! Ba6 29.Rae1` («с последующей комбинацией Nf6»). The bracket's other choice, `28.Nf6!` … `31.Bxc8!!` … `34.Re1+-`, is a drilled player-side variation, so a run asks for both.
 - The game itself from `28.Rab1` to `45…Qxh6` (0:1) is kept as a Learn-only variation of move 28, labelled «Ход партии» (editorial), with the coach's brackets inside it.
 - Drilled Black tries: `10…Qc7` (to `18.d4±`), `23…Rb2` (`24.Ne3`), `27…Rb2` (to `32.Qf6`). Learn-only: the player-side `8.e5` («Можно»), `22.N1h2`, `25.N1h2`, and every nested bracket. A full run is 50 White moves.
 - The note «с идеей Kd1 вытесняя ладью» uses Russian piece letters: К is конь, so it is written `Nd1`.
+
+**The video line** (`kia-french-c5.json`) came as a 23-minute screen recording of the coach's ChessBase board («Староиндийское начало», his lesson for ChessLike.ru): no notation on screen, commentary spoken. The moves were recovered from the picture, not transcribed by hand:
+
+1. ffmpeg decodes 4 frames a second as raw RGB; each of the 64 squares (board at x/y 25–643, 77.25 px a square in the 668 px frame) is matched against templates cut from the initial position, the king and queen templates for the missing square colour synthesised by swapping the background.
+2. A position counts once it holds for two frames, which drops drags in progress and the cursor.
+3. Each new position is resolved against chess.js: a legal move from the current node, or a return to a node already seen (the coach stepping back to show a variation), or two quick moves. All 279 positions resolved; nothing was guessed.
+4. First-played continuation = main line, later ones = alternatives, as ChessBase itself orders them.
+
+The main line is a game to `36.Rxc6`. Black's tries (1…d6, 2…d5, 3…Nc6, 12…Na5, 15…b4, 32…Kh7, 33…Kh6) are drilled, 60 White moves in a full run. White's own alternatives (11.Nc3, 14.Nc5, 21.Rac1, 24.Nf6+ with a long analysis, 31.Rc5) are Learn-only **for now**: whether the coach recommends them is in the audio, which has not been transcribed, so the line has no notes yet. If the audio says 24.Nf6+ was the stronger move, it should be drilled beside the game's 24.Nh6+, as with the Dragons' improvements.
 
 **Only the author's own commentary becomes a `note`.** The generated English diagram captions in the PDFs ("zwischenzug wins the exchange") are not the annotator's words and are left out; a move the source marks with `!` gets a `glyph` instead.
 
