@@ -99,7 +99,7 @@ The board is oriented with the player's colour at the bottom. The opponent's mov
 3. Legal destinations come from `movable.dests`, so any legal move can be attempted.
 4. `handleUserMove` compares `from`/`to` against `getCurrentMove()`.
    - **Correct:** apply to chess.js, `advancePosition()`, schedule `playAutoMove` in 700 ms.
-   - **Wrong:** lock board, red flash, «Неверный ход — начинаем заново…», `resetPractice()` after 1.2 s.
+   - **Wrong:** lock board, red flash, a green arrow on the right move with its note, status «Неверно. Правильный ход: 12…Rfc8». Nothing restarts by itself: he picks «Повторить с хода N» (`resetPractice(fromTurn)`) or «Заново» (`resetPractice(0)`).
 5. When the moves run out, `handlePracticeComplete()` fires — «Молодец! Линия пройдена!».
 
 **State (all in `src/openings/main.js`):**
@@ -114,7 +114,12 @@ chess.js is the single source of truth for position. chessground is always synce
 
 ## Key architectural decisions
 
-**Wrong move = full restart.** The trainer resets to the starting position on any mistake. There is no "try again from here". This keeps the loop tight and reinforces memorisation.
+**Wrong move = no completion; the retry is short.** Until December 2026 any mistake restarted the line from move 1 after 1.2 s, without saying what the right move was. With runs of 46–65 moves that meant the late moves were rarely rehearsed and a mistake taught nothing, so now a mistake shows the right move (arrow + the coach's note) and offers two ways on:
+
+- **«Повторить с хода N»** replays the run silently (`fastForward`, which goes through the same branching rules as `playAutoMove`, side-line rewinds included) to `RETRY_BACK` (2) of his moves before the mistake, so he plays into the tricky spot again. It never goes back past the last rewind from a side line (`practice.segStart`): a mistake on the main line just after a side line retries from the main line, not from inside the side line that came before. When there is nothing to go back to, the button is hidden.
+- **«Заново»** — the whole line from the start.
+
+A retried run is **partial** (`practice.partial`): reaching its end says «Отрывок пройден! Теперь — вся линия с начала» and records nothing. Only a run from move 1 to the end counts as a completion, so a completion is still a mistake-free run of the whole line, and the progress rules below hold unchanged.
 
 **Progress persists, mid-run state does not.** Saving a run in progress was dropped when restart-on-mistake was adopted, and still is. What *is* saved (since November 2026, on request) is each line's history — see **Opening progress** below.
 
@@ -140,9 +145,9 @@ Because of this, `playAutoMove` must run its branch check before handing the boa
 
 Each line's history is kept in localStorage under `openings.v1` (`src/openings/store.js`; pure functions with the date passed in, tested in `test/openings-store.test.js`). Learn mode records nothing; Practice records every mistake, hint and completion.
 
-Restart-on-mistake shapes the definitions: a run that reaches the end is *always* mistake-free, since any mistake restarts it. So:
+Restart-on-mistake shapes the definitions: a completed run is *always* mistake-free, since after a mistake only a run from move 1 counts (the shorter retry is partial — see above). So:
 
-- A **practice session** runs from entering Practice (or the end of the previous completion) until the line is completed, across the restarts mistakes cause. «Заново» mid-run continues it — otherwise a restart would wipe the mistakes.
+- A **practice session** runs from entering Practice (or the end of the previous completion) until the line is completed, across the restarts and partial retries mistakes cause. «Заново» mid-run continues it — otherwise a restart would wipe the mistakes.
 - A completion is **clean** when the session had no mistake and no hint. Hints count because the third stage plays the move for you.
 - **«Выучено»** = `LEARNED_STREAK` (3) clean completions in a row. A mistake resets the streak at once.
 - **Due for review**: `INTERVALS` by clean streak — 0, 1, 2, 4, 7, then 14 days after the last practice. A streak of 0 (recent mistakes) is due straight away. Lines never practised are «новая», not due. This is deliberately a simple schedule, not a full spaced-repetition algorithm.

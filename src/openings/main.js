@@ -42,7 +42,20 @@ const practice = {
   // is completed: a completion is clean only if the whole session was.
   session: { mistakes: 0, hints: 0 },
   newSession: true,
+  // The player's moves made so far in this run, and the move number of each,
+  // so a retry can restart a couple of his moves before a mistake.
+  turn: 0,
+  turnMoveNo: [],
+  // The turn at which the board last rewound from a side line: a retry never
+  // goes back past it, into a line that has nothing to do with the mistake.
+  segStart: 0,
+  // A run started mid-line (a retry) — finishing it is not a completion.
+  partial: false,
 };
+
+// After a wrong move the trainer replays from this many of the player's moves
+// before it, so he plays into the tricky spot again rather than starting cold.
+const RETRY_BACK = 2;
 
 // Per-line progress (store.js), saved after every mistake, hint and completion.
 const saved = progress.load();
@@ -253,6 +266,7 @@ function rewindFromAlt() {
   }
   practice.currentAltMoves = practice.altQueue.shift();
   practice.altIndex = 0;
+  practice.segStart = practice.turn;
   if (practice.currentAltMoves !== 'main') {
     practice.altCurrent++;
   }
@@ -524,10 +538,13 @@ function enterPracticeMode() {
   resetPractice();
 }
 
-function resetPractice() {
+// `fromTurn` > 0 replays the run silently up to the player's fromTurn-th move
+// and hands the board over there: the retry after a mistake. Such a run is
+// partial, so finishing it does not count as completing the line.
+function resetPractice(fromTurn = 0) {
   // A restart after a mistake continues the session; a restart after the line
   // was completed (or a fresh entry into Practice) begins a new one.
-  if (practice.newSession || practice.runComplete) {
+  if (practice.newSession || (practice.runComplete && !practice.partial)) {
     practice.session = { mistakes: 0, hints: 0 };
     practice.newSession = false;
   }
@@ -535,22 +552,55 @@ function resetPractice() {
   practice.moveIndex = 0;
   practice.hintLevel = 0;
   practice.runComplete = false;
+  practice.turn = 0;
+  practice.segStart = 0;
+  practice.partial = fromTurn > 0;
   exitBranching();
 
   const hintBtn = document.getElementById('hint-btn');
   if (!hintBtn.hidden) hintBtn.disabled = false;
+  document.getElementById('retry-btn').hidden = true;
 
   showNote(null);
   showAlts(null);
   setSideLineChrome({ frame: false, pill: null });
+  if (practice.partial) fastForward(fromTurn);
   setPosition(cg, {
     fen: practice.chess.fen(),
-    lastMove: [],
+    lastMove: getLastMoveCoords(practice.chess),
     movableColor: 'none',
   });
   updateMoveList(practice.chess);
-  setStatus('Начинаем…');
-  setTimeout(playAutoMove, 700);
+  refreshPracticeChrome();
+  setStatus(practice.partial ? `Повторяем с хода ${practice.turnMoveNo[fromTurn]}…` : 'Начинаем…');
+  setTimeout(playAutoMove, practice.partial ? 1000 : 700);
+}
+
+// Plays the run without delays or board updates, both sides, through the same
+// branching rules as playAutoMove, until it is the player's `target`-th move.
+function fastForward(target) {
+  for (;;) {
+    if (!practice.inAlt) {
+      const alts = drillableAlts(currentLine.moves[practice.moveIndex]);
+      if (alts.length) startBranching(alts);
+    }
+    const move = getCurrentMove();
+    if (!move) return;
+    if (move.player === currentLine.playerColor) {
+      if (practice.turn >= target) return;
+      practice.turnMoveNo[practice.turn] = currentMoveRef().num;
+      practice.turn++;
+    }
+    practice.chess.move({ from: move.from, to: move.to, promotion: 'q' });
+    if (advancePosition().atAltEnd) {
+      while (practice.chess.history().length > practice.branchHistoryLength) practice.chess.undo();
+      practice.currentAltMoves = practice.altQueue.shift();
+      practice.altIndex = 0;
+      practice.segStart = practice.turn;
+      if (practice.currentAltMoves !== 'main') practice.altCurrent++;
+    }
+    if (!practice.inAlt && practice.moveIndex >= currentLine.moves.length) return;
+  }
 }
 
 // Plays the computer's side (whichever color is NOT playerColor).
@@ -621,6 +671,8 @@ function handleUserMove(from, to) {
   if (!expected || expected.player !== currentLine.playerColor) return;
 
   if (from === expected.from && to === expected.to) {
+    practice.turnMoveNo[practice.turn] = currentMoveRef().num;
+    practice.turn++;
     practice.chess.move({ from, to, promotion: 'q' });
     practice.hintLevel = 0;
     showNote(noteOf(expected));
@@ -646,18 +698,29 @@ function handleUserMove(from, to) {
       setTimeout(playAutoMove, 700);
     }
   } else {
+    // Show what the right move was — an arrow and the coach's note on it —
+    // and let him choose: the whole line again, or a couple of moves back.
+    const ref = currentMoveRef();
+    practice.turnMoveNo[practice.turn] = ref.num;
     setPosition(cg, {
       fen: practice.chess.fen(),
       lastMove: getLastMoveCoords(practice.chess),
       movableColor: 'none',
+      autoShapes: [{ orig: expected.from, dest: expected.to, brush: 'green' }],
     });
     flashError();
+    showNote(noteOf(expected));
     practice.session.mistakes++;
-    progress.recordMistake(saved, currentLine.id, currentMoveRef(), progress.todayKey());
+    progress.recordMistake(saved, currentLine.id, ref, progress.todayKey());
     progress.save(saved);
     renderLineStats();
-    setStatus('Неверный ход — начинаем заново…');
-    setTimeout(resetPractice, 1200);
+    setStatus(`Неверно. Правильный ход: ${ref.label}`);
+    const target = Math.max(practice.segStart, practice.turn - RETRY_BACK);
+    const retry = document.getElementById('retry-btn');
+    retry.hidden = target === 0;
+    retry.dataset.turn = String(target);
+    retry.textContent = `Повторить с хода ${practice.turnMoveNo[target]}`;
+    document.getElementById('hint-btn').disabled = true;
   }
 }
 
@@ -671,7 +734,7 @@ function currentMoveRef() {
   const num = Math.floor(ply / 2) + 1;
   const label = `${num}${m.player === 'white' ? '.' : '…'}${m.san}${side ? ' (ответвление)' : ''}`;
   const key = side ? `${practice.moveIndex}/${practice.altCurrent}/${practice.altIndex}` : String(practice.moveIndex);
-  return { key, label };
+  return { key, label, num };
 }
 
 // Progress strip under the move list.
@@ -721,6 +784,11 @@ function handleHint() {
 function handlePracticeComplete() {
   practice.runComplete = true;
   setSideLineChrome({ frame: false, pill: null });
+  if (practice.partial) {
+    setStatus('Отрывок пройден! Теперь — вся линия с начала: «Заново».');
+    document.getElementById('hint-btn').disabled = true;
+    return;
+  }
   const clean = practice.session.mistakes === 0 && practice.session.hints === 0;
   const s = progress.recordCompletion(saved, currentLine.id, { clean }, progress.todayKey());
   progress.save(saved);
@@ -865,7 +933,8 @@ function init() {
   document.getElementById('learn-tab-btn').addEventListener('click', enterLearnMode);
   document.getElementById('practice-tab-btn').addEventListener('click', enterPracticeMode);
   document.getElementById('hint-btn').addEventListener('click', handleHint);
-  document.getElementById('new-game-btn').addEventListener('click', resetPractice);
+  document.getElementById('new-game-btn').addEventListener('click', () => resetPractice(0));
+  document.getElementById('retry-btn').addEventListener('click', (e) => resetPractice(Number(e.currentTarget.dataset.turn)));
   document.getElementById('learn-exit-alt-btn').addEventListener('click', exitLearnAlt);
   document.getElementById('alts-bar').addEventListener('click', (e) => {
     if (appMode !== 'learn') return;
