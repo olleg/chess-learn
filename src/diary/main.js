@@ -5,7 +5,6 @@ import '../shared/base.css';
 import './diary.css';
 import * as store from './store.js';
 import * as quizStore from '../quiz/store.js';
-import { getShot, putShot, shrink } from './shots.js';
 import { plural } from '../shared/ru.js';
 import { registerApp } from '../shared/pwa.js';
 
@@ -15,7 +14,6 @@ let state = store.load();
 let quiz = quizStore.load();
 const quizDone = (date) => quizStore.isDayDone(quiz, date);
 let dayChoice = 'today';      // which day the child is filling in: today or yesterday
-const objectUrls = [];
 
 const MONTHS = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля',
   'августа', 'сентября', 'октября', 'ноября', 'декабря'];
@@ -43,16 +41,6 @@ function show(section) {
   window.scrollTo(0, 0);
 }
 
-function urlFor(blob) {
-  const url = URL.createObjectURL(blob);
-  objectUrls.push(url);
-  return url;
-}
-
-function freeUrls() {
-  while (objectUrls.length) URL.revokeObjectURL(objectUrls.pop());
-}
-
 // ——— the child's view ———
 
 function setTask(id, done, countText) {
@@ -70,13 +58,10 @@ function statusText(date) {
   }
   if (d.status === 'verified') return { text: 'Задание выполнено ✓ Подтверждено родителем.', cls: 'verified' };
   if (d.status === 'rejected') return { text: 'Родитель не подтвердил этот день. Спроси почему.', cls: 'rejected' };
-  return {
-    text: d.shot ? 'Задание выполнено ✓ Ждёт проверки родителя.' : 'Задание выполнено ✓ Прикрепи скриншот, чтобы родитель мог проверить.',
-    cls: 'done',
-  };
+  return { text: 'Задание выполнено ✓ Ждёт проверки родителя.', cls: 'done' };
 }
 
-async function renderToday() {
+function renderToday() {
   const date = selectedDate();
   const d = store.day(state, date);
   for (const b of document.querySelectorAll('#day-tabs .tab-btn')) b.classList.toggle('active', b.dataset.day === dayChoice);
@@ -89,34 +74,33 @@ async function renderToday() {
   else $('task-quiz').removeAttribute('href');
   setTask('task-tactics', d.tactics >= store.TACTICS_GOAL, `${d.tactics} / ${store.TACTICS_GOAL}`);
   setTask('task-endgames', d.endgames >= store.ENDGAMES_GOAL, `${d.endgames} / ${store.ENDGAMES_GOAL}`);
-  setTask('task-shot', d.shot, '');
-  $('shot-btn-text').textContent = d.shot ? 'Заменить' : 'Прикрепить';
 
   const st = statusText(date);
   $('day-status').textContent = st.text;
   $('day-status').className = st.cls;
 
-  const img = $('shot-preview');
-  img.hidden = true;
-  if (d.shot) {
-    const blob = await getShot(date).catch(() => null);
-    if (blob && date === selectedDate()) {
-      img.src = urlFor(blob);
-      img.hidden = false;
-    }
-  }
 }
 
 function renderStreak() {
-  const n = store.streak(state, today(), quizDone);
-  const best = store.bestStreak(state, today(), quizDone);
+  const t = store.timeline(state, today(), quizDone);
+  const n = t.streak;
   $('streak-num').textContent = n;
   const todayDone = store.counts(state, today(), quizDone);
   $('streak-text').textContent =
     `${plural(n, 'день', 'дня', 'дней')} подряд` +
     (n && !todayDone ? ' — сделай сегодняшнее задание, чтобы не прервать серию' : '') +
-    (best > n ? ` · рекорд: ${days(best)}` : '');
+    (t.best > n ? ` · рекорд: ${days(t.best)}` : '');
   $('streak-card').classList.toggle('active', n > 0);
+  $('freeze').textContent = `❄ ${t.freezes}`;
+  $('freeze').classList.toggle('none', t.freezes === 0);
+  const lastFrozen = t.frozen[t.frozen.length - 1];
+  const usedRecently = lastFrozen && store.daysBetween(lastFrozen, today()) <= 2;
+  $('freeze-text').textContent =
+    (usedRecently ? `Заморозка спасла серию (${longDate(lastFrozen)}). ` : '') +
+    (t.freezes
+      ? `${plural(t.freezes, 'Заморозка', 'Заморозки', 'Заморозок')}: ${t.freezes} из ${store.FREEZE_MAX} — пропущенный день не прервёт серию.`
+      : `Заморозок нет — новая через ${store.FREEZE_EVERY - (n % store.FREEZE_EVERY)} ${plural(store.FREEZE_EVERY - (n % store.FREEZE_EVERY), 'день', 'дня', 'дней')} серии.`) +
+    (t.freezes > 0 && t.freezes < store.FREEZE_MAX ? ` Ещё одна — каждые ${store.FREEZE_EVERY} дней подряд.` : '');
 }
 
 function renderPrize() {
@@ -157,8 +141,9 @@ function renderMedals() {
     : 'Все медали собраны!';
 }
 
-function calClass(date) {
+function calClass(date, frozen) {
   if (date > today()) return 'cal-future';
+  if (frozen.has(date)) return 'cal-frozen';
   const d = state.days[date];
   if (store.isComplete(state, date, quizDone)) {
     if (d?.status === 'verified') return 'cal-verified';
@@ -180,18 +165,18 @@ function renderCalendar() {
     el.textContent = w;
     return el;
   });
+  const frozen = new Set(store.timeline(state, today(), quizDone).frozen);
   for (let i = 0; i < 35; i++) {
     const date = store.addDays(start, i);
     const el = document.createElement('div');
-    el.className = `cal-day ${calClass(date)}` + (date === today() ? ' cal-today' : '');
-    el.textContent = String(+date.slice(8, 10));
+    el.className = `cal-day ${calClass(date, frozen)}` + (date === today() ? ' cal-today' : '');
+    el.textContent = frozen.has(date) ? '❄' : String(+date.slice(8, 10));
     cells.push(el);
   }
   $('calendar').replaceChildren(...cells);
 }
 
 function renderKid() {
-  freeUrls();
   renderStreak();
   renderPrize();
   renderToday();
@@ -206,21 +191,6 @@ function step(field, delta) {
   if (value === d[field]) return;
   store.updateDay(state, date, { [field]: value });
   persist();
-  renderKid();
-}
-
-async function attachShot(file) {
-  if (!file) return;
-  const date = selectedDate();
-  try {
-    const blob = await shrink(file);
-    await putShot(date, blob);
-    store.updateDay(state, date, { shot: true });
-    persist();
-  } catch (e) {
-    console.error(e);
-    alert('Не получилось сохранить скриншот.');
-  }
   renderKid();
 }
 
@@ -271,7 +241,6 @@ function openParent() {
 }
 
 function renderParent() {
-  freeUrls();
   const p = store.prizeProgress(state, today(), quizDone);
   $('prize-current').textContent = p
     ? `Сейчас: «${p.text}» — подтверждено ${p.done} из ${ofDays(p.goal)} (с ${longDate(state.prize.setOn)}).`
@@ -308,20 +277,6 @@ function parentDayRow(date) {
 
   row.append(top, nums);
 
-  if (d.shot) {
-    const img = document.createElement('img');
-    img.className = 'parent-shot';
-    img.alt = 'Скриншот';
-    getShot(date).then(blob => { if (blob) img.src = urlFor(blob); }).catch(() => {});
-    img.addEventListener('click', () => openViewer(img.src));
-    row.append(img);
-  } else {
-    const none = document.createElement('div');
-    none.className = 'parent-noshot';
-    none.textContent = 'Скриншота нет';
-    row.append(none);
-  }
-
   const btns = document.createElement('div');
   btns.className = 'row-btns';
   const ok = document.createElement('button');
@@ -357,10 +312,30 @@ function stepperFor(date, field, label, goal) {
   return wrap;
 }
 
-function openViewer(src) {
-  const v = $('shot-viewer');
-  v.querySelector('img').src = src;
-  v.hidden = false;
+function exportForCheck() {
+  const range = $('export-range').value;
+  const from = range === 'all' ? null : store.addDays(today(), -(Number(range) - 1));
+  const str = store.exportDays(state, today(), (d) => quizStore.dayStats(quiz, d), from);
+  const n = store.decodeExport(str).days.length;
+  $('export-out').value = str;
+  $('export-out').hidden = false;
+  $('export-copy').hidden = false;
+  $('export-status').textContent = `${n} ${plural(n, 'день', 'дня', 'дней')} в строке.`;
+}
+
+// Copy inside the tap itself (execCommand works over plain http and on iOS);
+// the clipboard API only as a fallback. The text stays selected either way.
+async function copyExport() {
+  const el = $('export-out');
+  el.focus();
+  el.select();
+  el.setSelectionRange(0, el.value.length);
+  let ok = false;
+  try { ok = document.execCommand('copy'); } catch { ok = false; }
+  if (!ok && navigator.clipboard) {
+    ok = await navigator.clipboard.writeText(el.value).then(() => true, () => false);
+  }
+  $('export-status').textContent = ok ? 'Скопировано.' : 'Строка выделена — скопируйте её вручную.';
 }
 
 // ——— wiring ———
@@ -372,11 +347,10 @@ function init() {
   for (const b of document.querySelectorAll('#kid .step-btn')) {
     b.addEventListener('click', () => step(b.dataset.field, Number(b.dataset.delta)));
   }
-  $('shot-input').addEventListener('change', (e) => { attachShot(e.target.files[0]); e.target.value = ''; });
-  $('shot-preview').addEventListener('click', () => openViewer($('shot-preview').src));
-  $('shot-viewer').addEventListener('click', () => { $('shot-viewer').hidden = true; });
 
   $('parent-btn').addEventListener('click', askPin);
+  $('export-btn').addEventListener('click', exportForCheck);
+  $('export-copy').addEventListener('click', copyExport);
   $('pin-ok').addEventListener('click', submitPin);
   $('pin-input').addEventListener('keydown', (e) => { if (e.key === 'Enter') submitPin(); });
   $('pin-cancel').addEventListener('click', () => { renderKid(); show('kid'); });

@@ -62,9 +62,8 @@ chess-learn/
 │   │   ├── main.js             # quiz UI
 │   │   └── quiz.css
 │   ├── diary/
-│   │   ├── store.js            # pure: day complete, streak, medals, prize, PIN hash
-│   │   ├── shots.js            # IndexedDB for the ChessTempo screenshots, downscaling
-│   │   ├── main.js             # the child's view and the parent's, behind the PIN
+│   │   ├── store.js            # pure: day complete, streak + freezes, medals, prize, PIN, export
+│   │   ├── main.js             # the child's view and the parent's (export, approvals), behind the PIN
 │   │   └── diary.css
 │   └── threat-scan/
 │       ├── analysis.js         # pure chess logic: hanging, forcing moves, SEE, blunder check
@@ -100,6 +99,7 @@ chess-learn/
 │       └── positions.json      # 504 Lichess puzzle positions (generated)
 └── scripts/
     ├── validate-openings.js    # verifies every opening line against chess.js
+    ├── diary-decode.js         # decodes the diary's export string for checking on ChessTempo
     └── build-threat-positions.js   # one-off: Lichess puzzle CSV → positions JSON
 ```
 
@@ -332,12 +332,13 @@ Added December 2026 for the problem Practice does not solve: Aleksei could finis
 Added December 2026 at the parent's request: a daily habit with streak medals, and a prize the parent gives. Aleksei also solves puzzles on chesstempo.com, so the task spans both:
 
 - **The day's task:** the quiz (`SESSION_SIZE` first answers today, read from `quiz.v1` — the diary does not copy it), ChessTempo tactics ≥ `TACTICS_GOAL` (3) and endgames ≥ `ENDGAMES_GOAL` (5).
-- **ChessTempo has no API** (only a manual spreadsheet export in its user guide), and with no backend nothing could fetch it anyway. So he enters the counts with − / + and attaches a **screenshot of his ChessTempo history** as evidence. Screenshots are downscaled to JPEG (≤ 1100 px) and kept in IndexedDB (`chess-diary` / `shots`, keyed by date), not localStorage, which they would fill. He can fill in **yesterday** too, for a day recorded late; the quiz itself can only be taken on the day.
-- **Verification:** «Для родителей» opens the parent's screen behind a PIN (set on first use, 4–8 digits). There the parent sees every day — quiz count, the two numbers (editable), the screenshot (tap to enlarge) — and approves or rejects it. The PIN only keeps a child out, so it is stored as a small FNV hash (`crypto.subtle` does not exist over plain http, i.e. the LAN dev address). If the child changes a day after it was approved, it goes back to «ждёт проверки»; a rejection stays until the parent lifts it (otherwise one tap on «+» would undo it). There is no PIN reset: a forgotten PIN means clearing `pinHash` from `diary.v1` by hand.
-- **Streak and medals count at once** — every complete day not rejected — so the reward is immediate. The streak ends today, or yesterday while today is unfinished (so it does not read 0 each morning). Medals go by the **best** streak, so a broken streak never takes one away: ♟ Пешка 3, ♞ Конь 7, ♝ Слон 14, ♜ Ладья 30, ♛ Ферзь 60, ♚ Король 100 days.
+- **ChessTempo has no API** (only a manual spreadsheet export in its user guide), and with no backend nothing could fetch it anyway. So he enters the counts with − / +, and the **parent checks them against the real account**: the parent's screen exports the days (a period of 7 / 30 days or all) as one base64 string (UTF-8 JSON `{ v: 1, exported, days: [{ date, tactics, endgames, quiz, quizCorrect, status }] }`, `exportDays`). Paste it to Claude, which decodes it with `node scripts/diary-decode.js <string>` (or `pbpaste | …`) and compares it with the ChessTempo history in Chrome, logged in. The approvals are then made by hand on the parent's screen. (A screenshot upload was built first and dropped, December 2026: a picture proves less than the account does.) He can fill in **yesterday** too, for a day recorded late; the quiz itself can only be taken on the day. «Скопировать» uses `execCommand('copy')` inside the tap, since the clipboard API is missing over plain http and hangs on a permission prompt elsewhere.
+- **Verification:** «Для родителей» opens the parent's screen behind a PIN (set on first use, 4–8 digits). There the parent sees every day — quiz count and the two numbers (editable) — and approves or rejects it. The PIN only keeps a child out, so it is stored as a small FNV hash (`crypto.subtle` does not exist over plain http, i.e. the LAN dev address). If the child changes a day after it was approved, it goes back to «ждёт проверки»; a rejection stays until the parent lifts it (otherwise one tap on «+» would undo it). There is no PIN reset: a forgotten PIN means clearing `pinHash` from `diary.v1` by hand.
+- **Streak freeze** (the child asked for it): he starts with `FREEZE_START` (1), earns one more every `FREEZE_EVERY` (7) days of streak, holds at most `FREEZE_MAX` (2); one is used automatically on each missed day while he has a streak. A frozen day keeps the streak but adds nothing to it, and shows ❄ in the calendar. A rejected day is refused rather than missed, so no freeze covers it. All of it is derived by walking the history (`timeline`), never stored — so filling in yesterday late gives the freeze back, and today in progress neither breaks the streak nor burns a freeze.
+- **Streak and medals count at once** — every complete day not rejected — so the reward is immediate. Medals go by the **best** streak (from `timeline`), so a broken streak never takes one away: ♟ Пешка 3, ♞ Конь 7, ♝ Слон 14, ♜ Ладья 30, ♛ Ферзь 60, ♚ Король 100 days.
 - **The prize counts only approved days**, in total (not consecutive) since the parent set it. Consecutive was considered and dropped: a pending day sitting between approved ones would make the count jump until it was checked; the streak already rewards consecutive days.
-- A five-week calendar colours each day: approved, done (awaiting the check), partial, rejected.
-- `diary.v1` = `{ days: { date: { tactics, endgames, shot, status } }, pinHash, prize: { text, days, setOn } }`. Pure rules in `store.js`, tested in `test/diary-store.test.js`.
+- A five-week calendar colours each day: approved, done (awaiting the check), partial, rejected, frozen.
+- `diary.v1` = `{ days: { date: { tactics, endgames, status } }, pinHash, prize: { text, days, setOn } }`. Pure rules in `store.js`, tested in `test/diary-store.test.js`.
 
 ## Home page and home-screen app (PWA)
 

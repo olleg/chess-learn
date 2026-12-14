@@ -4,11 +4,19 @@
 //
 // A day's task is three parts: the coach's quiz (read from the quiz's own store,
 // passed in as `quizDone(date)`), and ChessTempo tactics and endgames, entered by
-// hand — ChessTempo has no API, so the numbers are his word, backed by a
-// screenshot he attaches. The parent checks the screenshot behind a PIN and
-// approves or rejects the day. The streak and medals count every complete day
-// that was not rejected, so they move at once; the prize counts only approved
-// days, so it is the parent who decides when it is earned.
+// hand — ChessTempo has no API, so the numbers are his word. The parent exports
+// them (a base64 string, `exportDays`), checks them against the ChessTempo
+// account, and approves or rejects each day behind a PIN. The streak and
+// medals count every complete day that was not rejected, so they move at once;
+// the prize counts only approved days, so it is the parent who decides when it
+// is earned.
+//
+// A **freeze** keeps the streak alive over a missed day, the way a child asked
+// for: he starts with FREEZE_START, earns one more every FREEZE_EVERY days of
+// streak, holds at most FREEZE_MAX, and one is used up automatically on each
+// missed day while he has a streak. A rejected day is not missed but refused,
+// so no freeze covers it. Everything is derived from the day history
+// (`timeline`), so filling in yesterday late gives the freeze back.
 
 import { todayKey, daysBetween } from '../openings/store.js';
 import { addDays } from '../quiz/store.js';
@@ -34,8 +42,12 @@ export function emptyState() {
   return { days: {}, pinHash: null, prize: null };
 }
 
+export const FREEZE_START = 1;
+export const FREEZE_EVERY = 7;
+export const FREEZE_MAX = 2;
+
 export function emptyDay() {
-  return { tactics: 0, endgames: 0, shot: false, status: 'pending' };
+  return { tactics: 0, endgames: 0, status: 'pending' };
 }
 
 export function load() {
@@ -90,31 +102,40 @@ export function counts(state, date, quizDone) {
 }
 
 /**
- * Consecutive counting days ending today — or ending yesterday, while today is
- * still in progress, so the streak does not read 0 every morning.
+ * Walk the history from the first recorded day to today: the current streak,
+ * the best one, the freezes in hand and the days they covered. Today is only
+ * counted once done — while it is in progress it is neither kept nor missed,
+ * so the streak does not read 0 (or burn a freeze) every morning.
  */
-export function streak(state, today, quizDone) {
-  let d = counts(state, today, quizDone) ? today : addDays(today, -1);
-  let n = 0;
-  while (counts(state, d, quizDone)) {
-    n++;
-    d = addDays(d, -1);
+export function timeline(state, today, quizDone) {
+  const dates = Object.keys(state.days).filter(d => d <= today).sort();
+  const out = { streak: 0, best: 0, freezes: FREEZE_START, frozen: [] };
+  if (!dates.length) return out;
+  for (let d = dates[0]; d <= today; d = addDays(d, 1)) {
+    if (counts(state, d, quizDone)) {
+      out.streak++;
+      out.best = Math.max(out.best, out.streak);
+      if (out.streak % FREEZE_EVERY === 0) out.freezes = Math.min(FREEZE_MAX, out.freezes + 1);
+    } else if (d === today) {
+      break;
+    } else if (out.streak > 0 && out.freezes > 0 && day(state, d).status !== 'rejected') {
+      out.freezes--;
+      out.frozen.push(d);
+    } else {
+      out.streak = 0;
+    }
   }
-  return n;
+  return out;
 }
 
-/** Longest run of counting days ever. */
+/** Counting days in a row up to today (frozen days keep it, but add nothing). */
+export function streak(state, today, quizDone) {
+  return timeline(state, today, quizDone).streak;
+}
+
+/** Longest streak ever. */
 export function bestStreak(state, today, quizDone) {
-  const dates = new Set(Object.keys(state.days));
-  let best = 0;
-  for (const date of dates) {
-    // Start only at the first day of a run.
-    if (counts(state, addDays(date, -1), quizDone) || !counts(state, date, quizDone)) continue;
-    let n = 0;
-    for (let d = date; d <= today && counts(state, d, quizDone); d = addDays(d, 1)) n++;
-    best = Math.max(best, n);
-  }
-  return best;
+  return timeline(state, today, quizDone).best;
 }
 
 /** Medals earned (by best streak, so a broken streak never takes one away) and the next one. */
@@ -157,4 +178,29 @@ export function hashPin(pin) {
 
 export function checkPin(state, pin) {
   return state.pinHash !== null && hashPin(pin) === state.pinHash;
+}
+
+/**
+ * The days for checking against ChessTempo, as one copyable string: base64 of
+ * UTF-8 JSON. Decoded by scripts/diary-decode.js.
+ */
+export function exportDays(state, today, quizStats, fromDate = null) {
+  const days = Object.keys(state.days)
+    .filter(d => d <= today && (!fromDate || d >= fromDate))
+    .sort()
+    .map(date => {
+      const d = day(state, date);
+      const q = quizStats(date);
+      return { date, tactics: d.tactics, endgames: d.endgames, quiz: q.answered, quizCorrect: q.correct, status: d.status };
+    });
+  const json = JSON.stringify({ v: 1, exported: today, days });
+  const bytes = new TextEncoder().encode(json);
+  let bin = '';
+  for (const b of bytes) bin += String.fromCharCode(b);
+  return btoa(bin);
+}
+
+export function decodeExport(str) {
+  const bin = atob(str.trim());
+  return JSON.parse(new TextDecoder().decode(Uint8Array.from(bin, c => c.charCodeAt(0))));
 }

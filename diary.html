@@ -28,7 +28,9 @@
         <div id="streak-card">
           <div id="streak-num"></div>
           <div id="streak-text"></div>
+          <div id="freeze" title="Заморозка серии"></div>
         </div>
+        <p id="freeze-text"></p>
 
         <div id="prize-card" hidden></div>
 
@@ -62,12 +64,6 @@
               <button class="step-btn" data-field="endgames" data-delta="1" aria-label="больше">+</button>
             </span>
           </div>
-          <div class="task-row" id="task-shot">
-            <span class="task-check"></span>
-            <span class="task-name">Скриншот истории ChessTempo</span>
-            <label class="shot-btn"><span id="shot-btn-text">Прикрепить</span><input type="file" accept="image/*" id="shot-input" hidden /></label>
-          </div>
-          <img id="shot-preview" alt="Скриншот" hidden />
           <div id="day-status"></div>
         </div>
 
@@ -82,6 +78,7 @@
           <span><i class="cal-done"></i>выполнено</span>
           <span><i class="cal-partial"></i>не всё</span>
           <span><i class="cal-rejected"></i>отклонено</span>
+          <span><i class="cal-frozen"></i>заморозка</span>
         </div>
 
         <button id="parent-btn">Для родителей</button>
@@ -98,7 +95,7 @@
         </div>
       </section>
 
-      <!-- The parent's view: approve days, look at screenshots, set the prize. -->
+      <!-- The parent's view: export for checking, approve days, set the prize. -->
       <section id="parent" hidden>
         <div class="diary-card">
           <h2 class="diary-h">Приз</h2>
@@ -106,6 +103,24 @@
           <label class="field">Что за приз <input id="prize-text" type="text" maxlength="80" /></label>
           <label class="field">Сколько подтверждённых дней <input id="prize-days" type="number" min="1" max="365" inputmode="numeric" /></label>
           <button id="prize-save" class="primary">Назначить приз (счёт с сегодня)</button>
+        </div>
+
+        <div class="diary-card">
+          <h2 class="diary-h">Проверка по ChessTempo</h2>
+          <p class="hint-text">Строка со всеми днями — вставьте её Claude, он сверит с историей на ChessTempo.</p>
+          <label class="field">За какой период
+            <select id="export-range">
+              <option value="7">последние 7 дней</option>
+              <option value="30" selected>последние 30 дней</option>
+              <option value="all">всё время</option>
+            </select>
+          </label>
+          <div class="row-btns">
+            <button id="export-btn" class="primary">Экспорт</button>
+            <button id="export-copy" hidden>Скопировать</button>
+          </div>
+          <textarea id="export-out" readonly rows="4" hidden></textarea>
+          <p id="export-status" class="hint-text"></p>
         </div>
 
         <h2 class="diary-h">Дни</h2>
@@ -117,7 +132,6 @@
         </div>
       </section>
 
-      <div id="shot-viewer" hidden><img alt="Скриншот" /></div>
     </div>
     <script type="module" src="/src/diary/main.js"></script>
   </body>
