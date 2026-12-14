@@ -314,6 +314,51 @@ function updateMoveList(chess, glyphs) {
   el.scrollTop = el.scrollHeight;
 }
 
+// Learn mode lists the whole level being studied, not just the moves played so
+// far: every move is a button that jumps the board there, moves not reached yet
+// are dimmed, and main-line moves he has got wrong in Practice are marked, so
+// the place where he keeps failing is one tap away.
+function renderLearnMoves(view) {
+  const el = document.getElementById('move-list');
+  const missed = view.frame ? {} : progress.lineStats(saved, currentLine.id).mistakesAt;
+  const num = (ply, player, first) =>
+    player === 'white' ? `${Math.floor(ply / 2) + 1}. ` : (first ? `${Math.floor(ply / 2) + 1}… ` : '');
+  let html = '';
+  if (view.frame) {
+    // The path into the side line: context only, not part of this level.
+    view.frame.basePath.forEach((m, i) => {
+      html += `<span class="move-item base">${num(i, m.color === 'w' ? 'white' : 'black', i === 0)}` +
+              `${escapeHtml(m.san + (view.frame.baseGlyphs[i] || ''))}</span> `;
+    });
+  }
+  view.moves.forEach((m, j) => {
+    const ply = view.startPly + j;
+    const cls = ['move-item', 'jump'];
+    if (j >= view.step) cls.push('future');
+    if (j === view.step - 1) cls.push('current');
+    const miss = missed[String(ply)];
+    if (miss) cls.push('missed');
+    const title = miss ? ` title="Ошибок здесь: ${miss.n}"` : '';
+    html += `<button type="button" class="${cls.join(' ')}" data-step="${j + 1}"${title}>` +
+            `${num(ply, m.player, j === 0)}${escapeHtml(m.san + (m.glyph || ''))}</button> `;
+  });
+  el.innerHTML = html;
+  const cur = el.querySelector('.current') || el.querySelector('.jump');
+  if (cur) el.scrollTop = Math.max(0, cur.offsetTop - el.offsetTop - el.clientHeight / 2);
+}
+
+function learnJump(step) {
+  const view = learnView();
+  const chess = new Chess();
+  if (view.frame) {
+    for (const m of view.frame.basePath) chess.move({ from: m.from, to: m.to, promotion: m.promotion || 'q' });
+  }
+  for (const m of view.moves.slice(0, step)) chess.move({ from: m.from, to: m.to, promotion: 'q' });
+  if (view.frame) { view.frame.chess = chess; view.frame.step = step; }
+  else { learn.chess = chess; learn.step = step; }
+  renderLearn();
+}
+
 // ── Learn mode ────────────────────────────────────────────────────────────────
 
 function enterLearnMode() {
@@ -416,7 +461,7 @@ function renderLearn() {
   document.getElementById('learn-practice-btn').hidden = learn.stack.length > 0;
   setSideLineChrome({ frame: learn.stack.length > 0, pill: null });
 
-  updateMoveList(view.chess, view.glyphs);
+  renderLearnMoves(view);
 }
 
 function enterLearnAlt(group, idx) {
@@ -827,6 +872,11 @@ function init() {
     const btn = e.target.closest('.alt-line');
     if (!btn || btn.tagName !== 'BUTTON') return;
     enterLearnAlt(btn.dataset.group, parseInt(btn.dataset.idx, 10));
+  });
+  document.getElementById('move-list').addEventListener('click', (e) => {
+    if (appMode !== 'learn') return;
+    const btn = e.target.closest('button.jump');
+    if (btn) learnJump(parseInt(btn.dataset.step, 10));
   });
 
   enterLearnMode();

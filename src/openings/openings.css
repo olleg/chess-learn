@@ -245,7 +245,7 @@
 }
 
 #move-list {
-  max-height: 120px;
+  max-height: 160px;
   overflow-y: auto;
   font-family: monospace;
   font-size: 0.9rem;
@@ -262,6 +262,26 @@
 .move-item.current {
   font-weight: bold;
 }
+
+/* Learn mode: the whole level is listed and every move is a tap target. */
+.move-item.jump {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  border-radius: 4px;
+  padding: 3px 2px;
+  margin: 0;
+  min-height: 0;
+  min-width: 0;
+  cursor: pointer;
+}
+.move-item.jump:active { background: #e3eeff; transform: none; }
+.move-item.jump.current { background: #e3eeff; color: #1d4fb8; }
+.move-item.future { color: #9a9a9a; }
+/* Where he has gone wrong in Practice. */
+.move-item.missed { text-decoration: underline wavy #d9534f; text-underline-offset: 3px; }
+.move-item.base { color: #9a9a9a; }
 
 @keyframes errorFlash {
   0%   { box-shadow: 0 0 0 0 transparent; }
