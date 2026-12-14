@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Вопрос тренера — шахматный тренер</title>
+    <!-- Home-screen app (PWA). iPhone is the primary device: it reads the
+         apple-* tags and the 180px apple-touch-icon, not the manifest icons,
+         from whichever page is added, so every page carries them. -->
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <meta name="theme-color" content="#ffffff" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Шахматы" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  </head>
+  <body>
+    <div id="app">
+      <header class="page-header">
+        <a class="back-link" href="./index.html">← Главная</a>
+        <h1>Вопрос тренера</h1>
+      </header>
+
+      <!-- No line started yet: nothing to ask. -->
+      <section id="quiz-empty" class="quiz-panel" hidden>
+        <p>Вопросы берутся из линий, которые ты уже начал тренировать. Пройди хотя бы одну линию в «Дебютах» — и возвращайся.</p>
+        <a class="quiz-link" href="./openings.html">Дебюты →</a>
+      </section>
+
+      <section id="quiz-ask" hidden>
+        <div id="quiz-top">
+          <span id="quiz-count"></span>
+          <span id="quiz-day"></span>
+        </div>
+        <div id="quiz-line"></div>
+        <div id="quiz-path"></div>
+        <div id="quiz-prompt"></div>
+        <div id="board-wrap"><div id="board"></div></div>
+        <div id="note-bar" hidden></div>
+        <div id="quiz-controls">
+          <button id="quiz-show-btn">Не помню</button>
+          <button id="quiz-next-btn" class="primary" hidden>Дальше →</button>
+        </div>
+      </section>
+
+      <section id="quiz-done" class="quiz-panel" hidden>
+        <p id="quiz-result"></p>
+        <p id="quiz-day-result"></p>
+        <div id="quiz-done-controls">
+          <button id="quiz-again-btn" class="primary">Ещё 10 вопросов</button>
+          <a class="quiz-link" href="./index.html">На главную</a>
+        </div>
+      </section>
+    </div>
+    <script type="module" src="/src/quiz/main.js"></script>
+  </body>
+</html>

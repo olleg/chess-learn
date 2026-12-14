@@ -6,6 +6,8 @@ import './home.css';
 import { LINES } from '../openings/lines.js';
 import * as openingsStore from '../openings/store.js';
 import * as threatStore from '../threat-scan/store.js';
+import * as quizStore from '../quiz/store.js';
+import { buildItems } from '../quiz/items.js';
 import { plural } from '../shared/ru.js';
 import { registerApp } from '../shared/pwa.js';
 
@@ -39,6 +41,24 @@ function renderOpenings() {
   }
 }
 
+function renderQuiz() {
+  const progress = openingsStore.load();
+  const started = LINES.filter(l => openingsStore.isStarted(openingsStore.lineStats(progress, l.id)));
+  if (!started.length) {
+    $('quiz-line').textContent = '«Ты в этой позиции — твой ход?» по твоим линиям';
+    showHint('quiz-hint', null);
+    return;
+  }
+  const st = quizStore.load();
+  const today = quizStore.todayKey();
+  const day = quizStore.dayStats(st, today);
+  $('quiz-line').textContent = quizStore.isDayDone(st, today)
+    ? 'Задание дня выполнено ✓'
+    : `Сегодня: ${day.answered} из ${quizStore.SESSION_SIZE}`;
+  const due = quizStore.dueCount(st, buildItems(started), today);
+  showHint('quiz-hint', due ? `Повторить: ${due} ${plural(due, 'позиция', 'позиции', 'позиций')}` : null);
+}
+
 function renderThreatScan() {
   const s = threatStore.load();
   if (!s.overall.positions) {
@@ -53,8 +73,9 @@ function renderThreatScan() {
 }
 
 renderOpenings();
+renderQuiz();
 renderThreatScan();
 // Coming back to the page via the back button can restore it from the
 // bfcache without re-running this module; refresh the progress lines then.
-window.addEventListener('pageshow', (e) => { if (e.persisted) { renderOpenings(); renderThreatScan(); } });
+window.addEventListener('pageshow', (e) => { if (e.persisted) { renderOpenings(); renderQuiz(); renderThreatScan(); } });
 registerApp();

@@ -94,3 +94,38 @@ cg-container, cg-board {
 .chip-progress { background: #e3edf9; color: #1f5fa8; }
 .chip-due      { background: #fdebd3; color: #b45f06; }
 .chip-learned  { background: #dcefdc; color: #23682c; }
+
+/* The note bar under the board: the coach's words (opening trainer, quiz). */
+#note-bar {
+  text-align: center;
+  margin-top: 8px;
+  padding: 6px 12px;
+  font-size: 0.88rem;
+  font-style: italic;
+  color: #555;
+  background: #fffbe6;
+  border-left: 3px solid #f0c040;
+  border-radius: 4px;
+}
+
+/* Explanations written for the trainer, as opposed to the coach's own words:
+   cool blue-grey instead of the coach's warm yellow, upright instead of italic,
+   and tagged «пояснение». */
+#note-bar.editor {
+  font-style: normal;
+  color: #3d4a5c;
+  background: #eef3f9;
+  border-left-color: #7a9cc6;
+}
+
+#note-bar .note-tag {
+  display: inline-block;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: #7a9cc6;
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  vertical-align: 1px;
+}

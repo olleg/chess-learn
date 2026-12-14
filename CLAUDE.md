@@ -1,6 +1,6 @@
 # Chess Trainer (chess-learn) — Architecture Reference
 
-A client-side chess trainer with four pages: a **home page** (`index.html`) to pick a trainer, the **opening trainer** (`openings.html`), the **Threat Scan** board-awareness trainer (`threat-scan.html`, see its own section below), and a combined **stats page** (`stats.html`). The opening trainer offers ten lines: for Black, the coach's three Dragons, Alapin and two Closed Sicilians, and an English against 1.c4; for White, the coach's Chekhover (1.e4 c5 2.Nf3 d6 3.d4 cxd4 4.Qxd4) and two King's Indian Attack lines against the French («Староиндийское начало», the coach's name for it). Seven more are archived — see **Archived lines** below. Designed for a single user on a tablet.
+A client-side chess trainer with five pages: a **home page** (`index.html`) to pick a trainer, the **opening trainer** (`openings.html`), the coach's quiz **«Вопрос тренера»** (`quiz.html`, see its own section below), the **Threat Scan** board-awareness trainer (`threat-scan.html`, see its own section below), and a combined **stats page** (`stats.html`). The opening trainer offers ten lines: for Black, the coach's three Dragons, Alapin and two Closed Sicilians, and an English against 1.c4; for White, the coach's Chekhover (1.e4 c5 2.Nf3 d6 3.d4 cxd4 4.Qxd4) and two King's Indian Attack lines against the French («Староиндийское начало», the coach's name for it). Seven more are archived — see **Archived lines** below. Designed for a single user on a tablet.
 
 ## Running the project
 
@@ -9,7 +9,7 @@ npm install
 npm run dev        # Vite dev server → http://localhost:5173
 npm run build      # production build → dist/
 npm run validate   # replay every move of every line through chess.js
-npm test           # unit tests: Threat Scan analysis, opening progress rules (node:test)
+npm test           # unit tests: Threat Scan analysis, opening progress, the quiz (node:test)
 ```
 
 ## Stack
@@ -31,6 +31,7 @@ chess-learn/
 ├── index.html                  # home page: pick a trainer
 ├── openings.html               # opening trainer shell
 ├── stats.html                  # combined stats page
+├── quiz.html                   # «Вопрос тренера» shell
 ├── threat-scan.html            # Threat Scan shell (second Vite entry), PWA head tags
 ├── public/
 │   ├── manifest.webmanifest    # PWA manifest for the whole app
@@ -39,7 +40,7 @@ chess-learn/
 ├── src/
 │   ├── shared/
 │   │   ├── board.js            # chessground init + setPosition wrapper
-│   │   ├── base.css            # reset, page frame, header, buttons, board, phone fixes
+│   │   ├── base.css            # reset, page frame, header, buttons, board, note bar, phone fixes
 │   │   ├── pwa.js              # service-worker registration + storage.persist, every page
 │   │   ├── sw.js               # service-worker TEMPLATE, filled in at build time
 │   │   └── ru.js               # Russian plural and «вчера / 3 дня назад» helpers
@@ -54,6 +55,11 @@ chess-learn/
 │   │   ├── store.js            # progress: clean streaks, «выучено», what is due
 │   │   ├── main.js             # opening trainer state and all game logic
 │   │   └── openings.css        # layout, touch polish, side-line chrome
+│   ├── quiz/
+│   │   ├── items.js            # pure: one question per drilled player move, keyed by FEN
+│   │   ├── store.js            # Leitner boxes per position, the day's count
+│   │   ├── main.js             # quiz UI
+│   │   └── quiz.css
 │   └── threat-scan/
 │       ├── analysis.js         # pure chess logic: hanging, forcing moves, SEE, blunder check
 │       ├── store.js            # localStorage: settings, difficulty, seen ids, stats
@@ -61,7 +67,8 @@ chess-learn/
 │       └── threat-scan.css
 ├── test/
 │   ├── threat-scan.test.js     # unit tests for threat-scan/analysis.js
-│   └── openings-store.test.js  # unit tests for openings/store.js
+│   ├── openings-store.test.js  # unit tests for openings/store.js
+│   └── quiz.test.js            # quiz positions from the real lines + scheduling
 ├── data/
 │   ├── openings/
 │   │   ├── dragon-kb1.json         # 76 half-moves, 11.Kb1 main line + variations
@@ -303,11 +310,21 @@ The commentary was then transcribed locally with whisper.cpp (`brew install whis
 
 **Only the author's own commentary becomes a `note`.** The generated English diagram captions in the PDFs ("zwischenzug wins the exchange") are not the annotator's words and are left out; a move the source marks with `!` gets a `glyph` instead.
 
+## «Вопрос тренера» (quiz)
+
+Added December 2026 for the problem Practice does not solve: Aleksei could finish most lines in Practice and forgot them days later, and in lessons the coach asks out of order — «ты сыграл так-то, ты в этой позиции — твой ход?». Practice only ever reaches a position by playing the whole line up to it. The quiz asks single positions, shuffled across lines.
+
+- **Questions** (`items.js`, pure): one per player move on a main line or a *drilled* top-level side line — exactly what Practice drills — of the lines he has **started** in Practice (a line never practised is not asked). The first player move of a line is skipped. Positions are keyed by the first four FEN fields, so a position two lines share is asked once, and every move the lines play there is right (a drilled improvement and the game move it improves on are both accepted; the `?!` glyph shows which is which). 402 positions over the ten lines.
+- **Screen:** the line, the moves that led here (scrolled to the end), «Ты в этой позиции. Твой ход?», the board from his side. One try: a right move shows «Верно!» and the coach's note on it; a wrong move or «Не помню» puts the board back, draws the right move(s) as green arrows and shows the note.
+- **Session:** `SESSION_SIZE` (10) positions; the missed ones come back once at the end («Ещё раз»).
+- **Scheduling** (`store.js`, `quiz.v1`): a Leitner box per position. Right → up a box, asked again in `BOX_DAYS` (0, 1, 3, 7, 14, 30) days; wrong → box 0, due today; a missed position got right on its re-ask moves to tomorrow (box stays 0). Only first answers are counted. A session takes due positions first (most overdue), then new ones round-robin across lines and in line order, then the soonest-due; then shuffles.
+- **Daily task:** `isDayDone` — `SESSION_SIZE` first answers today. The home card shows «Сегодня: N из 10» or «Задание дня выполнено ✓», and how many positions are due.
+
 ## Home page and home-screen app (PWA)
 
-`index.html` is the home page: one big card per trainer (`openings.html`, `threat-scan.html`), each with a line of progress read straight from that trainer's localStorage, so the home page keeps no state of its own (it re-reads on `pageshow` too, since the back button can restore it from the bfcache). Under the cards a «Статистика» button opens `stats.html`: every opening line with its status chip, completions, clean runs, mistakes, when it was last practised and its most-missed move (each row links into the line), then a Threat Scan summary — level, positions, clean positions, hints, the most-missed category and the per-category counts — with a link to that trainer's own, more detailed stats screen. Like the home page it only reads the trainers' stores. Every page has a «← Главная» link in a shared `.page-header`, because an app launched from the home screen has no browser back button.
+`index.html` is the home page: one big card per trainer (`openings.html`, `quiz.html`, `threat-scan.html`), each with a line of progress read straight from that trainer's localStorage, so the home page keeps no state of its own (it re-reads on `pageshow` too, since the back button can restore it from the bfcache). Under the cards a «Статистика» button opens `stats.html`: every opening line with its status chip, completions, clean runs, mistakes, when it was last practised and its most-missed move (each row links into the line), then a Threat Scan summary — level, positions, clean positions, hints, the most-missed category and the per-category counts — with a link to that trainer's own, more detailed stats screen. Like the home page it only reads the trainers' stores. Every page has a «← Главная» link in a shared `.page-header`, because an app launched from the home screen has no browser back button.
 
-The **whole app** installs to a phone home screen as «Шахматы»; the **iPhone** is the primary device. There is no install button on iOS — it is Safari → Share → *На экран «Домой»*, ideally from the home page. iOS reads the head of whichever page is added — `apple-touch-icon` (180 px, must be opaque: iOS renders transparency black and rounds the corners itself), `apple-mobile-web-app-capable`, `-title`, `-status-bar-style: default` — so **all three pages carry the same PWA head block**. `public/manifest.webmanifest` (`id` and `scope` `./`, `start_url` `./index.html`, standalone, portrait; URLs relative to the manifest so the Pages base path works) serves Android/desktop and gives iOS 16.4+ the display mode. Absolute `/icons/…` and `/manifest.webmanifest` hrefs in the HTML are rewritten with the base by Vite — check `dist/*.html` if the base changes.
+The **whole app** installs to a phone home screen as «Шахматы»; the **iPhone** is the primary device. There is no install button on iOS — it is Safari → Share → *На экран «Домой»*, ideally from the home page. iOS reads the head of whichever page is added — `apple-touch-icon` (180 px, must be opaque: iOS renders transparency black and rounds the corners itself), `apple-mobile-web-app-capable`, `-title`, `-status-bar-style: default` — so **every page carries the same PWA head block**. `public/manifest.webmanifest` (`id` and `scope` `./`, `start_url` `./index.html`, standalone, portrait; URLs relative to the manifest so the Pages base path works) serves Android/desktop and gives iOS 16.4+ the display mode. Absolute `/icons/…` and `/manifest.webmanifest` hrefs in the HTML are rewritten with the base by Vite — check `dist/*.html` if the base changes.
 
 The icon is original artwork (not the board's CC BY-SA piece set): a magnifying glass over a blue board finds a knight, and the four squares it attacks glow red with move dots — the threat you are meant to spot. The knight faces those squares. Sources are `public/icons/icon.svg` and `icon-maskable.svg` (board and art scaled together into the 80 % safe zone, for Android), rendered to PNG at 180/192/512 and 32 for the favicon. They were rendered with headless Chrome; any SVG rasteriser will do, but re-check the 180 has no alpha (`sips -g hasAlpha`).
 
