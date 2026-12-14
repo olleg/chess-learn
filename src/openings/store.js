@@ -2,10 +2,11 @@
 // The rules are pure functions over a plain state object with the date passed
 // in, so they are unit-tested in test/openings-store.test.js.
 //
-// Restart-on-mistake shapes the definitions: a run that reaches the end is
-// always mistake-free (any mistake restarts it), so "clean" has to mean the
-// line was completed with no mistake and no hint since practice on it began —
-// the mistakes that caused restarts count against it.
+// A completed run is always mistake-free: after a mistake only a run from move 1
+// counts (the shorter «Повторить с хода N» retry is partial and records no
+// completion). So "clean" has to mean the line was completed with no mistake
+// and no hint since practice on it began — the mistakes along the way count
+// against it.
 
 const KEY = 'openings.v1';
 
@@ -25,7 +26,7 @@ export function emptyLine() {
     clean: 0,          // of those, with no mistake or hint since practice began
     streak: 0,         // clean completions in a row; a mistake resets it
     bestStreak: 0,
-    mistakes: 0,       // wrong moves in total (each one restarted a run)
+    mistakes: 0,       // wrong moves in total
     hints: 0,          // hint presses in total
     mistakesAt: {},    // move key → { n, label }: where the mistakes happen
     lastPracticed: null, // 'YYYY-MM-DD' of the last completion or mistake

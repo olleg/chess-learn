@@ -46,6 +46,14 @@ test('the child changing a checked day sends it back to pending; the parent does
   assert.equal(day(s, T).status, 'pending');
 });
 
+test('a rejection survives the child editing the day', () => {
+  const s = emptyState();
+  fill(s, T, 1, 'rejected');
+  updateDay(s, T, { tactics: 9 });
+  assert.equal(day(s, T).status, 'rejected');
+  assert.equal(counts(s, T, allQuiz), false);
+});
+
 test('the streak ends today, or yesterday while today is unfinished', () => {
   const s = emptyState();
   fill(s, addDays(T, -1), 4);

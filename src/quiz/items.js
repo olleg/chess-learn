@@ -26,10 +26,9 @@ export function positionKey(fen) {
 export function buildItems(lines) {
   const byKey = new Map();
 
-  const visit = (line, path, move, firstPlayerMove) => {
+  // `chess` holds the position before `move`; `path` is the moves that led there.
+  const visit = (line, chess, path, move, firstPlayerMove) => {
     if (move.player !== line.playerColor || firstPlayerMove) return;
-    const chess = new Chess();
-    for (const m of path) chess.move({ from: m.from, to: m.to, promotion: 'q' });
     const key = positionKey(chess.fen());
     let item = byKey.get(key);
     if (!item) {
@@ -54,16 +53,25 @@ export function buildItems(lines) {
     }
   };
 
+  // One walk per line, and one per drilled side line from where it branches —
+  // replaying every position from move 1 took most of a second.
+  const play = (chess, m) => chess.move({ from: m.from, to: m.to, promotion: 'q' });
   for (const line of lines) {
+    const chess = new Chess();
     let seenPlayerMove = false;
     line.moves.forEach((move, i) => {
       const before = line.moves.slice(0, i);
       for (const alt of (move.alternatives || []).filter(a => a.drill === true)) {
-        alt.moves.forEach((m, j) => visit(line, [...before, ...alt.moves.slice(0, j)], m, false));
+        const side = new Chess(chess.fen());
+        alt.moves.forEach((m, j) => {
+          visit(line, side, [...before, ...alt.moves.slice(0, j)], m, false);
+          play(side, m);
+        });
       }
       const first = move.player === line.playerColor && !seenPlayerMove;
       if (move.player === line.playerColor) seenPlayerMove = true;
-      visit(line, before, move, first);
+      visit(line, chess, before, move, first);
+      play(chess, move);
     });
   }
   return [...byKey.values()];

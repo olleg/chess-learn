@@ -159,9 +159,17 @@ function conclude(correct, hit) {
   store.save(state);
   renderDayLine();
   const others = item.answers.filter(a => a !== hit);
+  const dubious = (a) => a.glyph.includes('?');
   if (correct) {
-    const also = others.length ? ` Можно и ${others.map(a => answerLabel(item, a)).join(', ')}.` : '';
-    setPrompt(`Верно! ${answerLabel(item, hit)}${also}`, 'right');
+    // A game move the coach marked ?! is what was played, and the line keeps
+    // it — but where he gave a stronger move, say so rather than just «Верно!».
+    const better = dubious(hit) ? others.filter(a => !dubious(a)) : [];
+    if (better.length) {
+      setPrompt(`Так было в партии: ${answerLabel(item, hit)}. Сильнее — ${better.map(a => answerLabel(item, a)).join(', ')}`, 'right');
+    } else {
+      const also = others.length ? ` Можно и ${others.map(a => answerLabel(item, a)).join(', ')}.` : '';
+      setPrompt(`Верно! ${answerLabel(item, hit)}${also}`, 'right');
+    }
     showNote(hit);
   } else {
     setPosition(cg, {
@@ -170,7 +178,8 @@ function conclude(correct, hit) {
       movableColor: 'none',
       autoShapes: item.answers.map(a => ({ orig: a.from, dest: a.to, brush: 'green' })),
     });
-    setPrompt(`Правильно: ${item.answers.map(a => answerLabel(item, a)).join(' или ')}`, 'wrong');
+    const best = [...item.answers].sort((x, y) => dubious(x) - dubious(y));
+    setPrompt(`Правильно: ${best.map(a => answerLabel(item, a)).join(' или ')}`, 'wrong');
     showNote(item.answers.find(a => a.note));
   }
   $('quiz-show-btn').hidden = true;

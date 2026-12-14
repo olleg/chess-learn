@@ -62,13 +62,14 @@ export function day(state, date) {
 }
 
 /**
- * Change a day's entry. Any change by the child after the parent has looked at
- * the day sends it back to «ждёт проверки» — an approval covers the numbers it
- * was given for. The parent's own edits pass `byParent` and keep the status.
+ * Change a day's entry. A change by the child after the parent approved the
+ * day sends it back to «ждёт проверки» — an approval covers the numbers it was
+ * given for. A rejection stays: only the parent can lift it, or one tap on «+»
+ * would undo it. The parent's own edits pass `byParent` and keep the status.
  */
 export function updateDay(state, date, patch, { byParent = false } = {}) {
   const d = { ...day(state, date), ...patch };
-  if (!byParent && !('status' in patch)) d.status = 'pending';
+  if (!byParent && d.status === 'verified') d.status = 'pending';
   state.days[date] = d;
   return d;
 }
