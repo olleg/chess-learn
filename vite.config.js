@@ -42,13 +42,14 @@ export default defineConfig({
   plugins: [serviceWorker()],
   build: {
     rollupOptions: {
-      // Five pages: home, the two trainers, the coach's quiz, and the stats page.
+      // Six pages: home, the two trainers, the coach's quiz, the diary, and stats.
       input: {
         home: resolve(import.meta.dirname, 'index.html'),
         stats: resolve(import.meta.dirname, 'stats.html'),
         openings: resolve(import.meta.dirname, 'openings.html'),
         threatScan: resolve(import.meta.dirname, 'threat-scan.html'),
         quiz: resolve(import.meta.dirname, 'quiz.html'),
+        diary: resolve(import.meta.dirname, 'diary.html'),
       },
     },
   },

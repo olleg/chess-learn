@@ -8,6 +8,7 @@ import * as openingsStore from '../openings/store.js';
 import * as threatStore from '../threat-scan/store.js';
 import * as quizStore from '../quiz/store.js';
 import { buildItems } from '../quiz/items.js';
+import * as diaryStore from '../diary/store.js';
 import { plural } from '../shared/ru.js';
 import { registerApp } from '../shared/pwa.js';
 
@@ -41,6 +42,20 @@ function renderOpenings() {
   }
 }
 
+function renderDiary() {
+  const st = diaryStore.load();
+  const quiz = quizStore.load();
+  const today = diaryStore.todayKey();
+  const quizDone = (date) => quizStore.isDayDone(quiz, date);
+  const d = diaryStore.day(st, today);
+  const q = Math.min(quizStore.dayStats(quiz, today).answered, quizStore.SESSION_SIZE);
+  $('diary-line').textContent = diaryStore.isComplete(st, today, quizDone)
+    ? 'Сегодня всё сделано ✓'
+    : `Вопросы ${q}/${quizStore.SESSION_SIZE} · тактика ${d.tactics}/${diaryStore.TACTICS_GOAL} · эндшпиль ${d.endgames}/${diaryStore.ENDGAMES_GOAL}`;
+  const n = diaryStore.streak(st, today, quizDone);
+  showHint('diary-hint', n ? `Серия: ${n} ${plural(n, 'день', 'дня', 'дней')} подряд` : null);
+}
+
 function renderQuiz() {
   const progress = openingsStore.load();
   const started = LINES.filter(l => openingsStore.isStarted(openingsStore.lineStats(progress, l.id)));
@@ -72,10 +87,11 @@ function renderThreatScan() {
   showHint('threat-hint', count > 0 && count < len ? `Серия: ${count} из ${len} — продолжить` : null);
 }
 
+renderDiary();
 renderOpenings();
 renderQuiz();
 renderThreatScan();
 // Coming back to the page via the back button can restore it from the
 // bfcache without re-running this module; refresh the progress lines then.
-window.addEventListener('pageshow', (e) => { if (e.persisted) { renderOpenings(); renderQuiz(); renderThreatScan(); } });
+window.addEventListener('pageshow', (e) => { if (e.persisted) { renderDiary(); renderOpenings(); renderQuiz(); renderThreatScan(); } });
 registerApp();

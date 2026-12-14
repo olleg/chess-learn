@@ -1,6 +1,6 @@
 # Chess Trainer (chess-learn) — Architecture Reference
 
-A client-side chess trainer with five pages: a **home page** (`index.html`) to pick a trainer, the **opening trainer** (`openings.html`), the coach's quiz **«Вопрос тренера»** (`quiz.html`, see its own section below), the **Threat Scan** board-awareness trainer (`threat-scan.html`, see its own section below), and a combined **stats page** (`stats.html`). The opening trainer offers ten lines: for Black, the coach's three Dragons, Alapin and two Closed Sicilians, and an English against 1.c4; for White, the coach's Chekhover (1.e4 c5 2.Nf3 d6 3.d4 cxd4 4.Qxd4) and two King's Indian Attack lines against the French («Староиндийское начало», the coach's name for it). Seven more are archived — see **Archived lines** below. Designed for a single user on a tablet.
+A client-side chess trainer with six pages: a **home page** (`index.html`) to pick a trainer, the **diary** of the daily task (`diary.html`), the **opening trainer** (`openings.html`), the coach's quiz **«Вопрос тренера»** (`quiz.html`, see its own section below), the **Threat Scan** board-awareness trainer (`threat-scan.html`, see its own section below), and a combined **stats page** (`stats.html`). The opening trainer offers ten lines: for Black, the coach's three Dragons, Alapin and two Closed Sicilians, and an English against 1.c4; for White, the coach's Chekhover (1.e4 c5 2.Nf3 d6 3.d4 cxd4 4.Qxd4) and two King's Indian Attack lines against the French («Староиндийское начало», the coach's name for it). Seven more are archived — see **Archived lines** below. Designed for a single user on a tablet.
 
 ## Running the project
 
@@ -9,7 +9,7 @@ npm install
 npm run dev        # Vite dev server → http://localhost:5173
 npm run build      # production build → dist/
 npm run validate   # replay every move of every line through chess.js
-npm test           # unit tests: Threat Scan analysis, opening progress, the quiz (node:test)
+npm test           # unit tests: Threat Scan analysis, opening progress, the quiz, the diary (node:test)
 ```
 
 ## Stack
@@ -32,6 +32,7 @@ chess-learn/
 ├── openings.html               # opening trainer shell
 ├── stats.html                  # combined stats page
 ├── quiz.html                   # «Вопрос тренера» shell
+├── diary.html                  # «Дневник»: daily task, streak, medals, parent's screen
 ├── threat-scan.html            # Threat Scan shell (second Vite entry), PWA head tags
 ├── public/
 │   ├── manifest.webmanifest    # PWA manifest for the whole app
@@ -60,6 +61,11 @@ chess-learn/
 │   │   ├── store.js            # Leitner boxes per position, the day's count
 │   │   ├── main.js             # quiz UI
 │   │   └── quiz.css
+│   ├── diary/
+│   │   ├── store.js            # pure: day complete, streak, medals, prize, PIN hash
+│   │   ├── shots.js            # IndexedDB for the ChessTempo screenshots, downscaling
+│   │   ├── main.js             # the child's view and the parent's, behind the PIN
+│   │   └── diary.css
 │   └── threat-scan/
 │       ├── analysis.js         # pure chess logic: hanging, forcing moves, SEE, blunder check
 │       ├── store.js            # localStorage: settings, difficulty, seen ids, stats
@@ -68,7 +74,8 @@ chess-learn/
 ├── test/
 │   ├── threat-scan.test.js     # unit tests for threat-scan/analysis.js
 │   ├── openings-store.test.js  # unit tests for openings/store.js
-│   └── quiz.test.js            # quiz positions from the real lines + scheduling
+│   ├── quiz.test.js            # quiz positions from the real lines + scheduling
+│   └── diary-store.test.js     # unit tests for diary/store.js
 ├── data/
 │   ├── openings/
 │   │   ├── dragon-kb1.json         # 76 half-moves, 11.Kb1 main line + variations
@@ -320,9 +327,21 @@ Added December 2026 for the problem Practice does not solve: Aleksei could finis
 - **Scheduling** (`store.js`, `quiz.v1`): a Leitner box per position. Right → up a box, asked again in `BOX_DAYS` (0, 1, 3, 7, 14, 30) days; wrong → box 0, due today; a missed position got right on its re-ask moves to tomorrow (box stays 0). Only first answers are counted. A session takes due positions first (most overdue), then new ones round-robin across lines and in line order, then the soonest-due; then shuffles.
 - **Daily task:** `isDayDone` — `SESSION_SIZE` first answers today. The home card shows «Сегодня: N из 10» or «Задание дня выполнено ✓», and how many positions are due.
 
+## «Дневник» (daily task)
+
+Added December 2026 at the parent's request: a daily habit with streak medals, and a prize the parent gives. Aleksei also solves puzzles on chesstempo.com, so the task spans both:
+
+- **The day's task:** the quiz (`SESSION_SIZE` first answers today, read from `quiz.v1` — the diary does not copy it), ChessTempo tactics ≥ `TACTICS_GOAL` (3) and endgames ≥ `ENDGAMES_GOAL` (5).
+- **ChessTempo has no API** (only a manual spreadsheet export in its user guide), and with no backend nothing could fetch it anyway. So he enters the counts with − / + and attaches a **screenshot of his ChessTempo history** as evidence. Screenshots are downscaled to JPEG (≤ 1100 px) and kept in IndexedDB (`chess-diary` / `shots`, keyed by date), not localStorage, which they would fill. He can fill in **yesterday** too, for a day recorded late; the quiz itself can only be taken on the day.
+- **Verification:** «Для родителей» opens the parent's screen behind a PIN (set on first use, 4–8 digits). There the parent sees every day — quiz count, the two numbers (editable), the screenshot (tap to enlarge) — and approves or rejects it. The PIN only keeps a child out, so it is stored as a small FNV hash (`crypto.subtle` does not exist over plain http, i.e. the LAN dev address). If the child changes a day after it was checked, it goes back to «ждёт проверки».
+- **Streak and medals count at once** — every complete day not rejected — so the reward is immediate. The streak ends today, or yesterday while today is unfinished (so it does not read 0 each morning). Medals go by the **best** streak, so a broken streak never takes one away: ♟ Пешка 3, ♞ Конь 7, ♝ Слон 14, ♜ Ладья 30, ♛ Ферзь 60, ♚ Король 100 days.
+- **The prize counts only approved days**, in total (not consecutive) since the parent set it. Consecutive was considered and dropped: a pending day sitting between approved ones would make the count jump until it was checked; the streak already rewards consecutive days.
+- A five-week calendar colours each day: approved, done (awaiting the check), partial, rejected.
+- `diary.v1` = `{ days: { date: { tactics, endgames, shot, status } }, pinHash, prize: { text, days, setOn } }`. Pure rules in `store.js`, tested in `test/diary-store.test.js`.
+
 ## Home page and home-screen app (PWA)
 
-`index.html` is the home page: one big card per trainer (`openings.html`, `quiz.html`, `threat-scan.html`), each with a line of progress read straight from that trainer's localStorage, so the home page keeps no state of its own (it re-reads on `pageshow` too, since the back button can restore it from the bfcache). Under the cards a «Статистика» button opens `stats.html`: every opening line with its status chip, completions, clean runs, mistakes, when it was last practised and its most-missed move (each row links into the line), then a Threat Scan summary — level, positions, clean positions, hints, the most-missed category and the per-category counts — with a link to that trainer's own, more detailed stats screen. Like the home page it only reads the trainers' stores. Every page has a «← Главная» link in a shared `.page-header`, because an app launched from the home screen has no browser back button.
+`index.html` is the home page: a «Задание дня» card for the diary, then one big card per trainer (`openings.html`, `quiz.html`, `threat-scan.html`), each with a line of progress read straight from that trainer's localStorage, so the home page keeps no state of its own (it re-reads on `pageshow` too, since the back button can restore it from the bfcache). Under the cards a «Статистика» button opens `stats.html`: every opening line with its status chip, completions, clean runs, mistakes, when it was last practised and its most-missed move (each row links into the line), then a Threat Scan summary — level, positions, clean positions, hints, the most-missed category and the per-category counts — with a link to that trainer's own, more detailed stats screen. Like the home page it only reads the trainers' stores. Every page has a «← Главная» link in a shared `.page-header`, because an app launched from the home screen has no browser back button.
 
 The **whole app** installs to a phone home screen as «Шахматы»; the **iPhone** is the primary device. There is no install button on iOS — it is Safari → Share → *На экран «Домой»*, ideally from the home page. iOS reads the head of whichever page is added — `apple-touch-icon` (180 px, must be opaque: iOS renders transparency black and rounds the corners itself), `apple-mobile-web-app-capable`, `-title`, `-status-bar-style: default` — so **every page carries the same PWA head block**. `public/manifest.webmanifest` (`id` and `scope` `./`, `start_url` `./index.html`, standalone, portrait; URLs relative to the manifest so the Pages base path works) serves Android/desktop and gives iOS 16.4+ the display mode. Absolute `/icons/…` and `/manifest.webmanifest` hrefs in the HTML are rewritten with the base by Vite — check `dist/*.html` if the base changes.
 

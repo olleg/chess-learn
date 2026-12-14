@@ -1,0 +1,168 @@
+/* «Дневник». */
+
+.diary-card {
+  margin: 0 0 14px;
+  padding: 12px 14px;
+  border: 1px solid #d6dde8;
+  border-radius: 14px;
+  background: #f7f9fc;
+}
+.diary-h { margin: 18px 0 8px; font-size: 1.1rem; }
+.row-btns { display: flex; justify-content: center; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
+
+/* Streak */
+#streak-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 4px 0 14px;
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: #eceff3;
+  color: #555;
+}
+#streak-card.active { background: #fff1db; color: #8a4a05; }
+#streak-num { font-size: 2.6rem; font-weight: 800; line-height: 1; min-width: 1.2em; text-align: center; }
+#streak-text { font-size: 0.98rem; }
+
+/* Prize */
+#prize-card {
+  margin: 0 0 14px;
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: #e3edf9;
+  color: #1f3a5f;
+}
+#prize-card.earned { background: #dcefdc; color: #23682c; }
+.prize-title { font-weight: 700; font-size: 1.05rem; }
+.prize-bar { height: 10px; margin: 8px 0 4px; border-radius: 5px; background: rgba(255, 255, 255, 0.8); overflow: hidden; }
+.prize-bar > div { height: 100%; background: currentColor; border-radius: 5px; }
+.prize-sub { font-size: 0.88rem; }
+
+/* Today */
+#day-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 6px; }
+#day-tabs .tab-btn.active { background: #333; color: #fff; border-color: #333; }
+#day-date { text-align: center; color: #666; font-size: 0.9rem; margin-bottom: 6px; }
+
+.task-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 4px 0;
+  border-top: 1px solid #e3e8ef;
+  color: inherit;
+  text-decoration: none;
+}
+a.task-row[href] .task-name::after { content: ' →'; color: #1f5fa8; }
+.task-check {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: 2px solid #b9c3d1;
+  border-radius: 50%;
+  font-weight: 800;
+  color: #fff;
+}
+.task-row.done .task-check { background: #2e8b3d; border-color: #2e8b3d; }
+.task-name { flex: 1; min-width: 0; }
+.task-count { font-variant-numeric: tabular-nums; font-weight: 600; min-width: 3.2em; text-align: center; }
+
+.stepper { display: inline-flex; align-items: center; gap: 6px; }
+.step-btn { min-width: 44px; min-height: 44px; padding: 0; font-size: 1.3rem; }
+
+.shot-btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  background: #f5f5f5;
+  cursor: pointer;
+}
+#shot-preview { display: block; max-width: 100%; max-height: 220px; margin: 8px auto 0; border-radius: 8px; border: 1px solid #ddd; }
+#shot-preview[hidden] { display: none; }
+
+#day-status { margin-top: 10px; padding: 8px 10px; border-radius: 8px; text-align: center; background: #eceff3; color: #555; }
+#day-status.done { background: #e3edf9; color: #1f3a5f; }
+#day-status.verified { background: #dcefdc; color: #23682c; font-weight: 600; }
+#day-status.rejected { background: #fdebd3; color: #8a4a05; }
+
+/* Medals */
+#medals { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+.medal {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 8px 2px;
+  border-radius: 12px;
+  background: #eceff3;
+  color: #a5adb9;
+  text-align: center;
+}
+.medal.earned { background: #fff1db; color: #8a4a05; }
+.medal-icon { font-size: 2rem; line-height: 1.1; }
+.medal-name { font-size: 0.78rem; font-weight: 600; }
+.medal-days { font-size: 0.7rem; }
+#medal-next { margin: 8px 0 0; font-size: 0.9rem; color: #555; text-align: center; }
+
+/* Calendar */
+#calendar { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.cal-head { text-align: center; font-size: 0.75rem; color: #888; }
+.cal-day {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 1;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+.cal-empty { background: #f0f2f5; color: #999; }
+.cal-future { color: #ccc; }
+.cal-partial { background: #fff4c2; color: #7a6200; }
+.cal-done { background: #bfe3c2; color: #1d5a26; }
+.cal-verified { background: #2e8b3d; color: #fff; font-weight: 700; }
+.cal-rejected { background: #f6c9a8; color: #8a4a05; text-decoration: line-through; }
+.cal-today { outline: 2px solid #1f5fa8; outline-offset: -2px; }
+#calendar-legend { display: flex; flex-wrap: wrap; gap: 4px 12px; justify-content: center; margin-top: 8px; font-size: 0.78rem; color: #666; }
+#calendar-legend i { display: inline-block; width: 12px; height: 12px; margin-right: 4px; border-radius: 3px; vertical-align: -1px; }
+#calendar-legend .cal-verified { background: #2e8b3d; }
+#calendar-legend .cal-done { background: #bfe3c2; }
+#calendar-legend .cal-partial { background: #fff4c2; }
+#calendar-legend .cal-rejected { background: #f6c9a8; }
+
+#parent-btn { display: block; margin: 24px auto 8px; color: #666; }
+
+/* PIN */
+#pin { text-align: center; margin-top: 24px; }
+#pin-input { font-size: 1.6rem; letter-spacing: 0.3em; width: 8em; text-align: center; padding: 6px; border: 1px solid #bbb; border-radius: 8px; }
+#pin-error { min-height: 1.2em; color: #b3261e; margin: 6px 0 0; }
+
+/* Parent */
+.field { display: flex; flex-direction: column; gap: 4px; margin: 8px 0; font-size: 0.9rem; color: #555; }
+.field input { font-size: 1rem; padding: 8px; border: 1px solid #bbb; border-radius: 8px; }
+#prize-save { width: 100%; margin-top: 4px; }
+.parent-day.status-verified { border-color: #8fc79a; }
+.parent-day.status-rejected { border-color: #f0b98f; }
+.parent-day-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.parent-nums { display: flex; flex-direction: column; gap: 4px; margin: 6px 0; font-size: 0.92rem; }
+.parent-shot { display: block; max-width: 100%; max-height: 260px; margin: 6px auto; border-radius: 8px; border: 1px solid #ddd; cursor: zoom-in; }
+.parent-noshot { color: #999; font-size: 0.88rem; margin: 4px 0; }
+
+#shot-viewer {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px;
+  background: rgba(0, 0, 0, 0.85);
+}
+#shot-viewer[hidden] { display: none; }
+#shot-viewer img { max-width: 100%; max-height: 100%; }
